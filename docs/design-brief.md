@@ -8,7 +8,7 @@ Each section is marked **Confirmed** (the team decided it) or **Proposed** (a st
 
 The player is Marta or Rodolfo, 72 years old. Their grandson's phone was stolen. Two unknown numbers write, and both claim to be him. One is the real grandson, who also asks for money. The other is the scammer.
 
-The player reads both chats, picks replies, asks one question of their own, and then decides for each number: **help** or **block**.
+The player picks 3 of 6 prepared questions, and each one goes to **both** numbers so the answers can be compared. They also type one free question, answered by AI. Then they decide for each number: **help** or **block**.
 
 | Decision | Ending |
 |---|---|
@@ -17,7 +17,7 @@ The player reads both chats, picks replies, asks one question of their own, and 
 | Block both | The grandson is left stranded |
 | Help only the scammer | Worst ending |
 
-**What the player should take away:** stop, do not let anyone rush you, and verify through another channel, such as calling the number you have always had.
+**What the player should take away:** stop, do not let anyone rush you, and verify through another channel: call another relative on a number you already had. Never suggest calling the grandson's usual number, because the thief has that phone.
 
 Rules that shape the design:
 
@@ -49,7 +49,7 @@ Home ──> How it works ──> Level intro ──> Chats ──> Decision ─
 | Home | Title, one-line premise, choice of Marta or Rodolfo, start button |
 | How it works | Three short steps. Says that the story is fictional and that an AI writes some of the answers (**this notice is mandatory**) |
 | Level intro | Level number and the situation, in two or three sentences |
-| Chats | Two conversations, reply options, the free question, and a way to go to the decision |
+| Chats | Two conversations, one shared list of questions, how many of the 3 are left, the free question, and a way to go to the decision |
 | Decision | Both numbers side by side, each with "help" or "block". Can be changed until confirmed |
 | Ending + lesson | What happened, who was who, the clue that gave it away, the educational message, and the anonymous statistic |
 | Final summary | Results of the 3 levels, the advice worth remembering, play again |
@@ -65,13 +65,15 @@ Rough sketch of the chat screen on a phone. It shows content, not style:
 │ Hola abue, soy yo, me    [▶] │  <- [▶] listen to the message
 │ robaron el celu              │
 │                              │
-│         ¿Quién sos?          │  <- player's reply
+│     ¿De quién es este        │  <- player's question, shown in
+│     teléfono?                │     both chats
 │                              │
 │ Number A is typing...        │
 ├──────────────────────────────┤
-│ ( Reply option 1           ) │
-│ ( Reply option 2           ) │
-│ ( Ask your own question    ) │  <- once per level, goes to both
+│ Ask both (2 questions left)  │
+│ ( Question 1               ) │  <- same list for both chats
+│ ( Question 2               ) │
+│ ( Write your own question  ) │  <- once per level, goes to both
 ├──────────────────────────────┤
 │ [ I'm ready to decide      ] │
 └──────────────────────────────┘
@@ -87,6 +89,8 @@ The easy ones to forget, and the ones that make it feel finished:
 - **The AI fails or is slow.** A pre-written answer is shown instead and the game goes on. The player should never see a technical error or get stuck.
 - **The free question is rejected**, for example because it contains personal data. A short, friendly notice asks the player to write it again, without spending the question.
 - **The free question was already used.** Visible but disabled, saying why.
+- **The 3 questions were used.** The list closes and the next step is clear.
+- **The player wants to decide without using the free question.** One gentle reminder.
 - **Listen button:** ready, loading, playing, unavailable.
 - **Unread message** in the chat that is not open.
 - **No statistic available:** the block is hidden, with no empty space left behind.
@@ -129,34 +133,31 @@ Limits:
 
 The visual components receive data and report clicks. They never decide an ending, and they are never told who the scammer is until the ending screen. That lets you build every screen with sample data without waiting for the backend.
 
-Draft of the data you will receive. Names may change in the technical design:
+Draft of the data you will receive. The final version lives in `src/game/types.ts`:
 
 ```ts
 type ContactId = 'A' | 'B'
 type Decision = 'help' | 'block'
 type Ending = 'win' | 'moneyLost' | 'stranded' | 'worst'
 
-type ChatMessage = {
-  id: string
-  from: 'contact' | 'player'
-  text: string
-}
+type ChatMessage = { id: string; from: 'contact' | 'player'; text: string }
 
 type ChatView = {
   id: ContactId
-  phoneLabel: string
+  label: string // "Número A"
   messages: ChatMessage[]
   isTyping: boolean
-  hasUnread: boolean
-  replies: { id: string; text: string }[]
 }
+
+type QuestionOption = { id: string; text: string; asked: boolean }
 
 type EndingView = {
   ending: Ending
+  endingText: string
   scammer: ContactId
   clue: string
   lesson: string
-  fellForItPercent?: number
+  fellForItPercent?: number // hide the block when it is missing
 }
 ```
 
@@ -185,11 +186,9 @@ Dates (Proposed, Argentina time):
 
 The video shows the game on screen, so the chat, the free question and the ending are the three moments worth the most polish.
 
-## 9. Still open
+## 9. Already decided
 
-- Names and details of the two characters, and whether Marta and Rodolfo differ in more than the avatar.
-- The story and the warning sign of each level.
-- How many questions each chat has.
-- Whether levels show a score, stars or only the ending.
-
-If one of these blocks you, propose an answer in your plan.
+- The grandson is Tomás, 19. Marta and Rodolfo differ only in the name and the picture.
+- The stories, warning signs, endings and notices are in [levels.md](levels.md), with the exact text of each screen.
+- There is no score. The final summary shows the ending of each level and how many of the 3 were solved.
+- After an ending, the player can retry the level or continue.
