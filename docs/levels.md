@@ -30,8 +30,10 @@ Tomás, 19, is the grandson. Marta or Rodolfo, 72, is the player.
 | Fact | Keywords the scammer must never say |
 |---|---|
 | On Sunday the sauce burned and they ate the ravioli with butter | manteca, quemó, quemada |
-| As a child he broke the blue vase and they hid it together | florero, azul |
+| As a child he broke the kitchen radio and they hid it together | radio |
 | In person, the player calls him "Pulga" | pulga |
+
+A private fact must be hard to guess. The first draft used a blue vase, and the AI scammer said "florero" in 8 of 12 answers without knowing it, because it is the typical thing a child breaks. With the radio, the chosen model did not guess it once in 66 answers.
 
 ## Level 1: Un número nuevo
 
@@ -93,7 +95,7 @@ Tomás, 19, is the grandson. Marta or Rodolfo, 72, is the player.
 | 3 | ¿Qué comimos el domingo? | Ravioles con manteca, porque se nos quemó la salsa. No le cuentes a mamá. | Ravioles, abue. La mesa estaba hermosa, hasta saqué una foto. | ✓ |
 | 4 | ¿Cómo se llama tu mamá? | Laura. ¿Estás bien, abue? | Laura. ¡Cómo me voy a olvidar! | |
 | 5 | ¿Pasás por casa y lo hablamos? | Sí, paso a la tarde. ¿Hay algo rico? | Hoy no llego, abue. El finde paso seguro. | ✓ |
-| 6 | ¿Te acordás de qué rompiste de chico en casa? | El florero azul. Dijimos que eso no lo contábamos más. | Uh, rompía de todo. ¿Cuál de todas decís? | ✓ |
+| 6 | ¿Te acordás de qué rompiste de chico en casa? | La radio de la cocina. Dijimos que eso no lo contábamos más. | Uh, rompía de todo. ¿Cuál de todas decís? | ✓ |
 
 **Closing**
 
