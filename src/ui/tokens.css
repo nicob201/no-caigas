@@ -1,0 +1,52 @@
+/* Values from docs/design-plan.md, section 2. */
+
+/* One variable file covers weights 400, 700 and 800. Latin subset: Spanish needs nothing else. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('./fonts/atkinson-hyperlegible-next-latin.woff2') format('woff2');
+}
+
+:root {
+  --surface: #fffbf3;
+  --surface-muted: #f6eee1;
+  --paper: #ffffff;
+  --ink: #2a201a;
+  --ink-muted: #5a4d44;
+  --line: #e3d7c6;
+  --line-control: #8c7b6b; /* borders of controls: 3.5:1 or more on every background */
+  --accent: #1d4a96;
+  --accent-dark: #163a77;
+  --accent-light: #e5ecf8;
+  --tomato: #b0351c;
+  --mustard: #f2c14e;
+  --mustard-light: #fcefc9;
+  --frame: #2b2724;
+  --green: #2f8a4e; /* online dot, always next to the words "En línea" */
+
+  --text-body: 1.125rem;
+  --text-message: 1.25rem;
+  --text-h3: 1.3125rem;
+  --text-h2: 1.5rem;
+  --text-h1: 2.25rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  --radius-button: 999px;
+  --radius-control: 14px;
+  --radius-bubble: 20px;
+  --radius-sheet: 28px;
+  --shadow-sheet: 0 1px 0 var(--line), 0 28px 50px -28px rgb(42 32 26 / 0.5);
+
+  font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  color: var(--ink);
+}

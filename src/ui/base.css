@@ -1,0 +1,190 @@
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  display: flow-root; /* keeps the sheet's margins inside, so the page does not scroll for nothing */
+  margin: 0;
+  min-height: 100dvh;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  /* Hydraulic tile, drawn for this project. Text never sits on it, only on the sheet. */
+  background-color: #efe6d6;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%23EFE6D6'/%3E%3Cg fill='%23E2CFA8'%3E%3Ccircle r='20'/%3E%3Ccircle cx='96' r='20'/%3E%3Ccircle cy='96' r='20'/%3E%3Ccircle cx='96' cy='96' r='20'/%3E%3C/g%3E%3Cpath fill='%23CCD6E6' d='M48 20c9 11 9 17 0 28-9-11-9-17 0-28zM48 76c9-11 9-17 0-28-9 11-9 17 0 28zM20 48c11-9 17-9 28 0-11 9-17 9-28 0zM76 48c-11-9-17-9-28 0 11 9 17 9 28 0z'/%3E%3Ccircle cx='48' cy='48' r='5' fill='%23B4C2D9'/%3E%3Crect x='.5' y='.5' width='95' height='95' fill='none' stroke='%23E2D6C2'/%3E%3C/svg%3E");
+  background-size: 96px 96px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--text-h1);
+}
+h2 {
+  font-size: var(--text-h2);
+}
+h3 {
+  font-size: var(--text-h3);
+}
+legend {
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+}
+/* The focus moves to the title on every screen change; it is not a control, so no ring. */
+h1:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.icon {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sheet {
+  max-width: 44rem;
+  margin: var(--space-7) auto;
+  padding: var(--space-7);
+  background: var(--surface);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--shadow-sheet);
+}
+.sheet-wide {
+  max-width: 75rem;
+  margin-block: var(--space-5);
+  padding: var(--space-6);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.stack-small {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.stack > .btn,
+.stack > .actions {
+  align-self: flex-start;
+}
+.level-label {
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.text-large {
+  font-size: var(--text-message);
+}
+.hint {
+  color: var(--ink-muted);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 3.5rem;
+  min-width: 3rem;
+  padding: var(--space-3) var(--space-5);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-button);
+  cursor: pointer;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+.btn-secondary {
+  background: var(--paper);
+  color: var(--accent);
+}
+.btn-secondary:hover {
+  background: var(--accent-light);
+}
+/* aria-disabled, not disabled: the button stays focusable and can say why it is off. */
+.btn[aria-disabled='true'] {
+  background: var(--surface-muted);
+  border-color: var(--line);
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+.btn-wide {
+  width: 100%;
+}
+.btn-large {
+  min-height: 4rem;
+  padding-inline: var(--space-7);
+  font-size: var(--text-message);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Tile strip plus sheet add up to the screen height exactly, so the page never scrolls by itself. */
+@media (max-width: 47.99rem) {
+  .sheet,
+  .sheet-wide {
+    margin: var(--space-4) 0 0;
+    padding: var(--space-5) var(--space-4) var(--space-6);
+    min-height: calc(100dvh - var(--space-4));
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    box-shadow: none;
+  }
+  .stack > .btn,
+  .stack > .actions {
+    align-self: stretch;
+  }
+  .actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
