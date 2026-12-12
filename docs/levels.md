@@ -1,6 +1,6 @@
 # Levels: story and dialogue
 
-Status: **first draft, waiting for approval**. Dialogue is in Rioplatense Spanish because that is what the player reads. Rules are in [technical-design.md](technical-design.md).
+Status: **approved on 2026-12-12**. Wording can still be tuned while testing. Dialogue is in Rioplatense Spanish because that is what the player reads. Rules are in [technical-design.md](technical-design.md).
 
 ## Writing rules
 

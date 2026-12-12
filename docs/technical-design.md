@@ -1,6 +1,6 @@
 # Technical design: No caigas
 
-Status: **waiting for approval**. No product code is written before this document is approved.
+Status: **approved by the team on 2026-12-12**. The tasks are in [implementation-plan.md](implementation-plan.md).
 
 Related documents: [levels.md](levels.md) (story and dialogue), [design-brief.md](design-brief.md) (visual side), [challenge.md](challenge.md) (rules and judging criteria).
 
@@ -242,6 +242,21 @@ The model ID is a single constant, and the Converse API is the same for all of t
 - At least 9 out of 10 answers sound natural to both Nico and Pau.
 - 9 out of 10 requests finish in under 8 seconds.
 
+### Plan B: a model outside AWS
+
+The rules do not require Bedrock, so the game can also use an external model with a free API key. We try Bedrock first, for three reasons:
+
+- AWS usage is the heaviest criterion (35%), and Bedrock is the service that shows it best.
+- Permissions come from IAM, so there is no key to store, leak or rotate.
+- Free API plans have low or changing limits, and some use the data they receive to improve their products. The demo must answer while the judges try it.
+
+**Decision rule:** if none of the candidate models answers in the Bedrock Playground of this account, switch to plan B. Only `amplify/functions/ask-both/model.ts` changes:
+
+- It calls the provider with `fetch`, without adding an SDK.
+- The key is an Amplify secret (`secret('MODEL_API_KEY')`), read only by that Lambda. It never reaches the browser, the repository or the logs.
+- Everything else stays on AWS: hosting, API, functions, guardrail, limits, statistics and audio. `ApplyGuardrail` checks text without needing a Bedrock model.
+- The privacy notice in the game and the README name the provider.
+
 ### Guardrail
 
 - Blocks email, phone and card numbers, plus patterns for Argentine ID and bank account numbers.
@@ -364,7 +379,7 @@ Left out on purpose: router, state library, CSS framework, component library, an
 
 | Risk | Response |
 |---|---|
-| The plan includes none of the candidate models | Change the constant to any included text model. With none at all, the prepared answers keep the game playable, but the AI argument is lost, so this is checked first |
+| The plan includes none of the candidate models | Plan B in section 9: an external model called from the same Lambda |
 | The model acts poorly in Rioplatense Spanish | Compare the candidates, then add example answers to the prompt |
 | The model refuses to play the scammer | The prompt states the educational and fictional frame. Otherwise, next candidate |
 | The guardrail blocks the scammer | Misconduct set to `NONE`, tested in step 2 |
@@ -372,10 +387,34 @@ Left out on purpose: router, state library, CSS framework, component library, an
 | The standard voice sounds robotic | Listen to it in step 2. If it does not help, cut the audio |
 | A deployment breaks near the deadline | `main` only receives what worked on staging, and visuals freeze on Monday at 14:00 |
 
-## 16. Changes this brings to the design brief
+## 16. Check against the judging criteria
+
+| Criterion | How the project answers it | What is still missing |
+|---|---|---|
+| AWS services, 35% | Nine services, each one with a reason (section 5), defined as code in the repository | Prove it on the real account (step 2) |
+| Technological impact, 25% | Older adults are targeted by message scams. The game trains a concrete habit, is free, needs no sign-up and works on a phone | Sourced figures in the README, use cases, and a test with at least one older adult |
+| Innovation, 25% | AI at one single moment, so it is cheap and survives an outage. Serverless, so it scales alone and costs nothing idle. Levels are data, so adding one needs no new code | A comparison with existing alternatives and **measured** latency and cost |
+| Software and deliverables, 15% | Public repository, demo on Amplify, README in two languages | Demo and video |
+
+The missing parts are covered by the tasks for the README and the release. The README must include:
+
+1. The problem, with figures whose source we opened and checked.
+2. Three use cases: a person practicing alone, a family playing together, and a workshop in a community center or library.
+3. The architecture diagram and the reason for each service.
+4. A comparison with reading advice and with other scam games, only with claims we can support.
+5. Measured figures from staging: answer time, and cost of 1,000 games.
+
+Rules that can disqualify us:
+
+- The video lasts 5 minutes at most. We aim for **4:30**.
+- The video must show the goals, the main components and a working demo, and explain how AWS was used.
+- Every member registered in the final submission must have contributed. Pau commits her own work with her own account.
+- Everything is created inside the official window, is original or properly licensed, and has not been presented elsewhere.
+
+## 17. Changes this brought to the design brief
 
 - Questions are one shared list, not one list per chat, because each question goes to both numbers. `replies` moves from `ChatView` to the screen.
 - The chat screen shows how many of the 3 questions are left.
 - There is no score. The final summary shows the three endings.
 
-The brief will be updated once this document is approved.
+The brief already includes them.
