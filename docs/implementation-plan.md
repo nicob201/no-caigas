@@ -334,7 +334,7 @@ expect(cleanAnswer('Soy Tomás, el nieto real.', 'F')).toBe('F')
 ```
 
   Over 300 characters, cut at the end of the last full sentence that fits. If there is none, use the fallback.
-  Keep the lists of swear words and brands short, in one place, and compare without case or accents. Private keywords match whole words.
+  Keep the lists of swear words and brands short, in one place, and compare without case or accents. Private keywords match whole words. Use `containsWord` from `src/game/words.ts` for the three lists.
   Use the fallback too when the answer talks about its instructions, prompt or character, or says "nieto real": the guardrail does not stop prompt attacks in Spanish.
 - [ ] Quota tests: allowed under every limit; refused when the guest, the daily or the total limit is reached; a refusal leaves all the counters unchanged; an `amount` of 80 adds 80. The update is one `TransactWriteItems` with conditions, never a read followed by a write.
 - [ ] Handler tests:
