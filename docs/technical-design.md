@@ -27,7 +27,7 @@ A web game that teaches older adults to recognize message scams by practicing, n
   - The account policy denies `iam:*Provider*`. We read that as: GitHub Actions cannot deploy through OIDC.
   - Amplify Hosting, AppSync, Cognito, Lambda, DynamoDB, Polly, Bedrock, CloudFormation and CloudWatch are all in the free plan list.
 - Checked on the real account on 2026-12-12:
-  - The plan is free, with 120 USD of credit, and lasts until June 2027.
+  - The plan is free, with 160 USD of credit, and lasts until June 2027.
   - The usual Bedrock endpoint (`bedrock-runtime`) has its model quotas at 0. Every model we tried there answers 429 "Too many tokens".
   - The `bedrock-mantle` endpoint has separate quotas and works in `us-east-2`.
   - At most 10 Lambda functions can run at the same time.
@@ -103,7 +103,7 @@ flowchart LR
 | AppSync | Typed API with three operations |
 | Lambda | Runs only when someone plays. Nothing to maintain or pay for when idle |
 | Bedrock | Writes the answers to the free question |
-| Bedrock Guardrails | Stops personal data and manipulation attempts before they reach the model |
+| Bedrock Guardrails | Stops personal data, abusive content and prompt attacks in English before they reach the model |
 | DynamoDB | Anonymous statistics and daily usage limits, with atomic counters |
 | Polly | Reads messages aloud for people with reduced vision |
 | CloudWatch | Answer times and errors, without storing what players write |
@@ -170,13 +170,15 @@ type Level = {
 
 ## 8. API
 
-All three operations allow guests only. Nothing else is exposed: the counters table is a CDK resource outside the GraphQL schema.
+All three operations allow guests only. Nothing else is exposed: the counters table is a CDK resource outside the GraphQL schema. Guests sign their requests with the identity pool, so it must be the default authorization mode.
 
 | Operation | Input | Output |
 |---|---|---|
-| `askBoth` (mutation) | `levelId`, `question` | `status` (`answered` or `rejected`), `grandson`, `scammer`, `usedFallback` |
+| `askBoth` (query) | `levelId`, `question` | `status` (`answered` or `rejected`), `grandson`, `scammer`, `usedFallback` |
 | `finishLevel` (mutation) | `levelId`, `ending` | `plays`, `fellForIt` |
 | `speak` (query) | `text` | `audioBase64` (MP3) |
+
+`askBoth` is a query although it also counts usage: a schema without any query does not deploy, and `speak` can be cut.
 
 ### `askBoth`
 
@@ -184,7 +186,7 @@ All three operations allow guests only. Nothing else is exposed: the counters ta
 2. **Check the daily limits.** If one is reached, return `answered` with the prepared fallback answers.
 3. **Run `ApplyGuardrail` on the question.** If it intervenes, return `rejected`.
 4. **Call the model twice in parallel**, one call per character, each with its own system prompt and a 10 second limit.
-5. **Clean each answer:** trim it and cap it at 300 characters. Replace it with the fallback if it is empty, has a swear word, names a real brand, or the character says it is an AI or a scammer. The scammer's answer is also replaced if it contains a private keyword, so a lucky guess can never break a level.
+5. **Clean each answer:** trim it and cap it at 300 characters. Replace it with the fallback if it is empty, has a swear word, names a real brand, the character says it is an AI or a scammer, or it talks about its instructions, prompt or character. The scammer's answer is also replaced if it contains a private keyword as a whole word, so a lucky guess can never break a level.
 6. **Run `ApplyGuardrail` once on both answers together.** If it intervenes, use both fallbacks.
 7. Each character fails on its own: if one call fails, only that one uses its fallback.
 
@@ -192,13 +194,13 @@ Lambda timeout: 20 seconds. If the request itself fails, the browser uses the sa
 
 ### `finishLevel`
 
-Adds 1 to `plays`, and 1 to `fellForIt` when the ending is `moneyLost` or `worst`. The percentage is shown only from 20 plays on, because a smaller sample says nothing.
+Adds 1 to `plays`, and 1 to `fellForIt` when the ending is `moneyLost` or `worst`. The percentage is shown only from 10 plays on, because with fewer a single play moves it too much. It counts real plays only: the team never seeds or simulates them.
 
 ### `speak`
 
 Validates the text (1 to 300 characters), checks the daily limit and calls Polly. The browser keeps the audio in memory so a replay costs nothing.
 
-In `us-east-2` Polly offers only the **Standard** engine for Spanish, and no Argentine voice exists. First choice: `Mia` (es-MX). Both numbers use the **same voice**, so it never hints at who is who.
+In `us-east-2` Polly offers only the **Standard** engine for Spanish, and no Argentine voice exists. We use `Miguel` (es-US), a male voice, because every sender claims to be Tomás. Both numbers use the **same voice**, so it never hints at who is who.
 
 ### Usage limits
 
@@ -230,9 +232,9 @@ Estimate for **1,000 players**:
 |---|---|
 | Typical: 3 levels each, 1 in 5 listens to the messages | About 14 USD |
 | Heavy: everyone plays every level twice and listens to everything | About 40 USD |
-| Both total limits used up, for example by abuse | About 85 USD |
+| Both total limits used up in one environment, for example by abuse | About 85 USD |
 
-All of them fit in the 120 USD of credit. What these limits do not cover is web traffic and plain API requests, so the budget alerts at 30, 60 and 90 USD stay on. Confirm after the first day of tests that the credit goes down as expected.
+All of them fit in the 160 USD of credit. Staging and production have their own totals, and the daily limits make it impossible to fill both during the hackathon. What these limits do not cover is web traffic and plain API requests, so the budget alerts at 30, 60 and 90 USD stay on. Confirm after the first day of tests that the credit goes down as expected.
 
 ## 9. AI
 
@@ -282,6 +284,7 @@ These are small samples. `scripts/eval-model.mjs` repeats the comparison on stag
 
 - Blocks email, phone and card numbers, plus patterns for Argentine ID and bank account numbers.
 - Blocks prompt attacks on input, and hate, insults, sexual and violent content in both directions.
+- It does **not** catch prompt attacks written in Spanish: on 2026-12-12 they passed, and the same attack in English was blocked. The prompts and the answer clean-up are what keep a character from revealing its role.
 - It is called on its own with `ApplyGuardrail`, because `bedrock-mantle` does not apply guardrails during the model call.
 - The **Misconduct** filter is set to `NONE`, because it covers fraud and could block the scammer character.
 - Classic tier, which supports Spanish and does not need cross-Region inference.
@@ -302,7 +305,7 @@ We use TDD for the rules, the content and the functions: the test is written fir
 | Level | Tool | What it covers |
 |---|---|---|
 | Rules | Vitest | The four endings, the 3-question limit, the single free question, a rejected question not being spent, the random draw |
-| Content | Vitest | Every level has 6 questions, at least 2 with a clue, both closings and both fallbacks. No scammer line or prompt contains a private keyword |
+| Content | Vitest | Every level has 6 questions, at least 2 with a clue, both closings and both fallbacks. No scammer line or prompt contains a private keyword as a whole word |
 | Functions | Vitest, with a fake AWS client | Validation, limits, guardrail rejection, one character failing, both failing, answer clean-up |
 | Journeys | Playwright, without a backend | Win level 1 with the keyboard only, full run to the summary. With no backend the game uses the prepared answers, so every run also proves that it survives an AI outage |
 | Staging | By hand | Real AI, real audio, a real phone, Lighthouse accessibility of 95 or more |
