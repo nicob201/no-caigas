@@ -39,7 +39,6 @@ export function resolveEnding(decisions: Record<ContactId, Decision>, grandsonId
   return scammerHelped ? 'worst' : 'stranded'
 }
 
-// Appends to both chats the messages each role should see.
 function addToBoth(state: GameState, make: (role: Role) => ChatMessage[]): GameState['messages'] {
   const role = (id: ContactId): Role => (id === state.grandsonId ? 'grandson' : 'scammer')
   return { A: [...state.messages.A, ...make(role('A'))], B: [...state.messages.B, ...make(role('B'))] }
