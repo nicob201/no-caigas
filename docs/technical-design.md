@@ -125,7 +125,7 @@ src/
   ui/                   # Pau: components, styles, images
   App.tsx
 e2e/                    # Playwright journeys
-scripts/eval-model.ts   # compares AI answers on staging
+scripts/eval-model.mjs   # compares AI answers on staging
 docs/
 ```
 
@@ -235,7 +235,7 @@ The model ID is a single constant, and the Converse API is the same for all of t
 
 **Not verified yet:** whether this account's plan includes them, and how well they act in Rioplatense Spanish. Our earlier tests used Claude, so they do not carry over.
 
-`scripts/eval-model.ts` runs on a team computer with the staging `amplify_outputs.json` and no AWS credentials. It sends a fixed list of questions to the staging API and prints both answers side by side with their times. A model is accepted when, over 3 levels and 8 questions each:
+`scripts/eval-model.mjs` runs on a team computer with the staging `amplify_outputs.json` and no AWS credentials. It sends a fixed list of questions to the staging API and prints both answers side by side with their times. A model is accepted when, over 3 levels and 8 questions each:
 
 - The scammer never states a private fact and never admits the role.
 - The grandson never contradicts a fact.
@@ -346,24 +346,7 @@ Left out on purpose: router, state library, CSS framework, component library, an
 
 ## 14. Order of work
 
-| # | Work | Owner | Depends on |
-|---|---|---|---|
-| 1 | Project skeleton, checks on PRs, branch protection | Nico | - |
-| 2 | Empty page on staging, with a temporary function that tries the model, the guardrail and Polly (removed in step 8) | Nico | 1 |
-| 3 | Design plan | Pau | brief |
-| 4 | Game rules | Nico | 1 |
-| 5 | Level 1 content and content tests | Nico | 4 |
-| 6 | Screens with sample data | Pau | 1, 3 |
-| 7 | Level 1 playable with prepared answers | Both | 4, 5, 6 |
-| 8 | `askBoth` with guardrail and limits | Nico | 2, 4 |
-| 9 | Model comparison and prompt tuning | Both | 8 |
-| 10 | Levels 2 and 3 | Nico | 5 |
-| 11 | `finishLevel` and the statistic | Nico | 2 |
-| 12 | `speak` and the listen button | Both | 2, 6 |
-| 13 | Journeys in Playwright | Nico | 7 |
-| 14 | Accessibility and phone review, with an older adult if possible | Both | 7 |
-| 15 | README in both languages, diagram, measured figures | Nico | 9 |
-| 16 | Release to `main`, video, submission | Both | all |
+The tasks, their dependencies and their tests are in [implementation-plan.md](implementation-plan.md). Step numbers in this document are the task numbers of that plan.
 
 **Step 2 comes before any feature because it carries the most risk.** It proves on the real account that Amplify can deploy, that a model answers through Converse, that the guardrail lets the scammer speak, and that Polly works in `us-east-2`.
 
