@@ -280,7 +280,7 @@ SummaryScreen({ results, solved, onPlayAgain })           // results: { title: s
 
 ## Task 7: `askBoth`
 
-**Files:** create `amplify/functions/quota.ts`, `amplify/functions/ask-both/{resource,handler,prompt,model}.ts` and tests; modify `amplify/data/resource.ts`, `amplify/backend.ts`; delete `amplify/functions/probe/`
+**Files:** create `amplify/functions/quota.ts`, `amplify/functions/ask-both/{resource,handler,prompt,model}.ts` and tests; create `amplify/data/resource.ts` (an empty schema does not deploy, so it starts here); modify `amplify/backend.ts`; delete `amplify/functions/probe/`
 
 **Depends on:** tasks 2, 3 and 4.
 
