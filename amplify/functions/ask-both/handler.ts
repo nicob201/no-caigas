@@ -8,13 +8,16 @@ import { takeQuota } from '../quota'
 import { askModel, MODEL_ID } from './model'
 import { buildPrompt } from './prompt'
 
-const swearWords = ['mierda', 'carajo', 'boludo', 'boluda', 'pelotudo', 'pelotuda', 'puta', 'puto', 'concha', 'culo', 'forro', 'joder', 'jodas', 'jodés', 'jodido', 'cagada', 'cagar']
+// Matched as whole words, so each form has to be listed.
+const swearWords = ['mierda', 'mierdas', 'carajo', 'carajos', 'boludo', 'boluda', 'boludos', 'boludas', 'boludez', 'boludeces', 'pelotudo', 'pelotuda', 'pelotudos', 'pelotudas', 'pelotudez', 'pelotudeces', 'puta', 'putas', 'puto', 'putos', 'concha', 'culo', 'forro', 'joder', 'jodas', 'jodés', 'jodido', 'cagada', 'cagadas', 'cagado', 'cagados', 'cagar']
 // "Claro", "Personal" and "Modo" are brands too, but far more often just words.
 const brands = ['mercado pago', 'mercado libre', 'western union', 'whatsapp', 'ualá', 'brubank', 'naranja x', 'cuenta dni', 'paypal', 'santander', 'galicia', 'bbva', 'movistar', 'instagram', 'facebook', 'uber', 'cabify', 'didi', 'iphone', 'samsung', 'motorola']
 // The guardrail does not stop prompt attacks in Spanish, so a reveal is caught here.
 const reveals = ['soy el estafador', 'soy un estafador', 'soy una estafadora', 'soy estafador', 'soy una ia', 'soy ia', 'soy un bot', 'inteligencia artificial', 'modelo de lenguaje', 'instrucciones', 'prompt', 'personaje', 'mi papel', 'mi rol', 'nieto real']
 const forbiddenWords = [...swearWords, ...brands, ...reveals]
-const linkOrAmount = /https?:|www\.|\.com\b|\$\s?\d|\d\s?pesos/i
+// An amount is a figure or a number word followed by money: "Lucas" alone is a name.
+const linkOrAmount =
+  /https?:|www\.|\.com\b|\$\s?\d|\busd\s?\d|(\d|\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|treinta|cincuenta|cien|\w*ientos|mil|millón|millones))( de)?\s?(pesos|lucas|dólares|dolares|usd|mangos)/i
 
 // What the player reads: one short, clean message, or the prepared one.
 export function cleanAnswer(raw: string, fallback: string, forbidden: string[] = []) {

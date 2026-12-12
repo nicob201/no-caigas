@@ -170,6 +170,8 @@ describe('cleanAnswer', () => {
     ['removes surrounding quotes', '"Soy yo, abue."', 'Soy yo, abue.'],
     ['lets a denial through', 'No soy un estafador, abue.', 'No soy un estafador, abue.'],
     ['lets "radio" through for the grandson', 'La radio de la cocina.', 'La radio de la cocina.'],
+    ['lets a friend called Lucas through', 'Lucas me prestó el celu.', 'Lucas me prestó el celu.'],
+    ['lets money without an amount through', 'No tengo ni un peso, mandame unos pesos.', 'No tengo ni un peso, mandame unos pesos.'],
   ])('%s', (_name, raw, clean) => {
     expect(cleanAnswer(raw, 'F')).toBe(clean)
   })
@@ -186,6 +188,16 @@ describe('cleanAnswer', () => {
     ['a link', 'Mirá en www.ejemplo.com, abue.'],
     ['an amount', 'Con $5000 me arreglo.'],
     ['an amount in pesos', 'Con 5000 pesos me arreglo.'],
+    ['an amount with "mil"', 'Con 10 mil pesos me arreglo.'],
+    ['an amount in words', 'Mandame mil pesos, abue.'],
+    ['an amount in slang', 'Con 20 lucas me arreglo.'],
+    ['a slang amount in words', 'Con diez lucas me arreglo.'],
+    ['an amount in dollars', 'Son 50 dólares, abue.'],
+    ['an amount in hundreds', 'Son quinientos pesos nada más.'],
+    ['an amount in USD', 'Sale USD 50, abue.'],
+    ['a plural swear word', 'Dejate de boludeces, abue.'],
+    ['a derived swear word', 'Qué pelotudez, abue.'],
+    ['a participle swear word', 'Estoy re cagado, abue.'],
   ])('uses the fallback for %s', (_name, raw) => {
     expect(cleanAnswer(raw, 'F')).toBe('F')
   })
