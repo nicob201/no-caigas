@@ -1,11 +1,13 @@
 import { defineBackend } from '@aws-amplify/backend'
 import { Names, Stack } from 'aws-cdk-lib'
 import { CfnGuardrail } from 'aws-cdk-lib/aws-bedrock'
+import { AttributeType, BillingMode, Table } from 'aws-cdk-lib/aws-dynamodb'
 import { PolicyStatement } from 'aws-cdk-lib/aws-iam'
 import { auth } from './auth/resource'
-import { probe } from './functions/probe/resource'
+import { data } from './data/resource'
+import { askBoth } from './functions/ask-both/resource'
 
-const backend = defineBackend({ auth, probe })
+const backend = defineBackend({ auth, data, askBoth })
 
 // The game has no accounts, so nobody may create one through the public API.
 backend.auth.resources.cfnResources.cfnUserPool.adminCreateUserConfig = {
@@ -48,14 +50,22 @@ const guardrail = new CfnGuardrail(ai, 'Guardrail', {
   },
 })
 
-backend.probe.addEnvironment('GUARDRAIL_ID', guardrail.attrGuardrailId)
+// Usage limits and, later, the anonymous statistic. Not part of the GraphQL schema.
+const counters = new Table(backend.createStack('counters'), 'Counters', {
+  partitionKey: { name: 'pk', type: AttributeType.STRING },
+  billingMode: BillingMode.PAY_PER_REQUEST,
+  timeToLiveAttribute: 'expiresAt',
+})
+
+backend.askBoth.addEnvironment('GUARDRAIL_ID', guardrail.attrGuardrailId)
+backend.askBoth.addEnvironment('COUNTERS_TABLE', counters.tableName)
 
 const allow = (actions: string[], resource: string) =>
-  backend.probe.resources.lambda.addToRolePolicy(new PolicyStatement({ actions, resources: [resource] }))
+  backend.askBoth.resources.lambda.addToRolePolicy(new PolicyStatement({ actions, resources: [resource] }))
 
 const { region, account, partition } = Stack.of(ai)
 allow(['bedrock-mantle:CreateInference'], `arn:${partition}:bedrock-mantle:${region}:${account}:project/*`)
-// The Lambda signs a short-term token; neither of these has a resource to name.
+// The Lambda signs a short-term token, and that action has no resource to name.
 allow(['bedrock-mantle:CallWithBearerToken'], '*')
-allow(['polly:SynthesizeSpeech'], '*')
 allow(['bedrock:ApplyGuardrail'], guardrail.attrGuardrailArn)
+allow(['dynamodb:UpdateItem'], counters.tableArn)
