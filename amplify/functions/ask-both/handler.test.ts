@@ -1,5 +1,168 @@
-import { describe, expect, test } from 'vitest'
-import { cleanAnswer } from './handler'
+import { type ApplyGuardrailCommand, BedrockRuntimeClient } from '@aws-sdk/client-bedrock-runtime'
+import { DynamoDBClient, TransactionCanceledException } from '@aws-sdk/client-dynamodb'
+import { afterEach, describe, expect, test, vi } from 'vitest'
+import { levels } from '../../../src/content'
+import { cleanAnswer, handler } from './handler'
+
+vi.mock('@aws/bedrock-token-generator', () => ({
+  getTokenProvider: () => async () => 'test-token',
+}))
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+const [level] = levels
+const question = '¿Cómo se llama tu perro?'
+const replies = { grandson: 'Se llama Rocco, abue.', scammer: '¡Rocco, abue, obvio!' }
+const prepared = { status: 'answered', ...level.fallbacks, usedFallback: true }
+
+type Sent = { messages: { role: string; content: string }[] }
+
+// Only the network is replaced: the model, the guardrail and the counters table.
+function fakeAws({
+  grandson = replies.grandson as string | Response,
+  scammer = replies.scammer as string | Response,
+  blocks = (_source: string): boolean => false,
+  quota = true,
+} = {}) {
+  const fetch = vi.fn(async (_url: string, init: RequestInit) => {
+    const { messages } = JSON.parse(init.body as string) as Sent
+    const reply = messages[0].content.includes('Tu personaje: el estafador') ? scammer : grandson
+    return typeof reply === 'string' ? Response.json({ choices: [{ message: { content: reply } }] }) : reply
+  })
+  vi.stubGlobal('fetch', fetch)
+  const guardrail = vi.spyOn(BedrockRuntimeClient.prototype, 'send').mockImplementation((async (
+    command: ApplyGuardrailCommand,
+  ) => ({ action: blocks(command.input.source!) ? 'GUARDRAIL_INTERVENED' : 'NONE' })) as never)
+  const table = vi.spyOn(DynamoDBClient.prototype, 'send').mockImplementation((async () => {
+    if (!quota) {
+      const CancellationReasons = [{ Code: 'ConditionalCheckFailed' }]
+      throw new TransactionCanceledException({ message: 'cancelled', $metadata: {}, CancellationReasons })
+    }
+  }) as never)
+  return { fetch, guardrail, table }
+}
+
+const ask = (args: { levelId?: string; question?: string } = {}, identity: object = { cognitoIdentityId: 'guest-1' }) =>
+  handler({ arguments: { levelId: level.id, question, ...args }, identity } as never, {} as never, () => {})
+
+describe('askBoth', () => {
+  test('answers in both voices', async () => {
+    const { guardrail } = fakeAws()
+
+    expect(await ask()).toEqual({ status: 'answered', ...replies, usedFallback: false })
+    expect(guardrail.mock.calls.map(([command]) => (command as ApplyGuardrailCommand).input)).toMatchObject([
+      { source: 'INPUT', content: [{ text: { text: question } }] },
+      { source: 'OUTPUT', content: [{ text: { text: `${replies.grandson}\n${replies.scammer}` } }] },
+    ])
+  })
+
+  test('each character gets its own prompt and the cleaned question as the user message', async () => {
+    const { fetch } = fakeAws()
+
+    await ask({ question: '  ¿Cómo se   llama tu perro? ' })
+
+    const sent = fetch.mock.calls.map(([, init]) => (JSON.parse(init.body as string) as Sent).messages)
+    expect(sent.map(([, user]) => user)).toEqual([
+      { role: 'user', content: question },
+      { role: 'user', content: question },
+    ])
+    expect(sent[0][0].content).not.toBe(sent[1][0].content)
+    for (const [system] of sent) expect(system.content).not.toContain('¿Cómo se   llama')
+  })
+
+  test('an invalid question is rejected before anything is called', async () => {
+    const { fetch, guardrail, table } = fakeAws()
+
+    expect(await ask({ question: 'Escribime a ana@example.com' })).toEqual({ status: 'rejected' })
+    for (const call of [fetch, guardrail, table]) expect(call).not.toHaveBeenCalled()
+  })
+
+  test('a reached limit gives the prepared answers without calling Bedrock', async () => {
+    const { fetch, guardrail } = fakeAws({ quota: false })
+
+    expect(await ask()).toEqual(prepared)
+    for (const call of [fetch, guardrail]) expect(call).not.toHaveBeenCalled()
+  })
+
+  test('a question the guardrail stops is rejected and never reaches the model', async () => {
+    const { fetch } = fakeAws({ blocks: (source) => source === 'INPUT' })
+
+    expect(await ask()).toEqual({ status: 'rejected' })
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  test('answers the guardrail stops are both replaced', async () => {
+    fakeAws({ blocks: (source) => source === 'OUTPUT' })
+
+    expect(await ask()).toEqual(prepared)
+  })
+
+  test('a lucky guess of a private keyword replaces only that answer', async () => {
+    fakeAws({ grandson: 'La radio, abue.', scammer: 'La radio, obvio.' })
+
+    expect(await ask()).toEqual({
+      status: 'answered',
+      grandson: 'La radio, abue.',
+      scammer: level.fallbacks.scammer,
+      usedFallback: true,
+    })
+  })
+
+  test('a failed call replaces only that answer', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    fakeAws({ scammer: new Response('busy', { status: 429 }) })
+
+    expect(await ask()).toEqual({
+      status: 'answered',
+      grandson: replies.grandson,
+      scammer: level.fallbacks.scammer,
+      usedFallback: true,
+    })
+  })
+
+  test('both characters are asked at the same time', async () => {
+    fakeAws()
+    const events: string[] = []
+    vi.stubGlobal('fetch', async () => {
+      events.push('start')
+      await new Promise((resolve) => setTimeout(resolve))
+      events.push('end')
+      return Response.json({ choices: [{ message: { content: 'Hola abue' } }] })
+    })
+
+    await ask()
+
+    expect(events).toEqual(['start', 'start', 'end', 'end'])
+  })
+
+  test('the log has the outcome and neither the question nor the answers', async () => {
+    const written: unknown[] = []
+    for (const method of ['log', 'warn', 'error'] as const) {
+      vi.spyOn(console, method).mockImplementation((...args) => void written.push(...args))
+    }
+    fakeAws({ scammer: new Response(`bad request: ${question}`, { status: 400 }) })
+
+    await ask()
+
+    const log = written.join(' ')
+    expect(log).toContain('"outcome":"fallback"')
+    expect(log).toContain('ModelHttp400')
+    for (const secret of [question, replies.grandson, level.fallbacks.scammer]) expect(log).not.toContain(secret)
+  })
+
+  test.each([
+    ['without a guest identity', {}, {}],
+    ['for a level that does not exist', { levelId: 'level9' }, { cognitoIdentityId: 'guest-1' }],
+  ])('a request %s fails before anything is called', async (_name, args, identity) => {
+    const { fetch, guardrail, table } = fakeAws()
+
+    await expect(ask(args, identity)).rejects.toThrow()
+    for (const call of [fetch, guardrail, table]) expect(call).not.toHaveBeenCalled()
+  })
+})
 
 describe('cleanAnswer', () => {
   test.each([

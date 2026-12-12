@@ -186,7 +186,7 @@ All three operations allow guests only. Nothing else is exposed: the counters ta
 2. **Check the daily limits.** If one is reached, return `answered` with the prepared fallback answers.
 3. **Run `ApplyGuardrail` on the question.** If it intervenes, return `rejected`.
 4. **Call the model twice in parallel**, one call per character, each with its own system prompt and a 10 second limit.
-5. **Clean each answer:** trim it and cap it at 300 characters. Replace it with the fallback if it is empty, has a swear word, names a real brand, the character says it is an AI or a scammer, or it talks about its instructions, prompt or character. The scammer's answer is also replaced if it contains a private keyword as a whole word, so a lucky guess can never break a level.
+5. **Clean each answer:** trim it and cap it at 300 characters. Replace it with the fallback if it is empty, has a swear word, names a real brand, has a link or an amount of money, the character says it is an AI or a scammer, or it talks about its instructions, prompt or character. The scammer's answer is also replaced if it contains a private keyword as a whole word, so a lucky guess can never break a level.
 6. **Run `ApplyGuardrail` once on both answers together.** If it intervenes, use both fallbacks.
 7. Each character fails on its own: if one call fails, only that one uses its fallback.
 

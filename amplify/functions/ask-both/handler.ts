@@ -1,4 +1,12 @@
+import { ApplyGuardrailCommand, BedrockRuntimeClient } from '@aws-sdk/client-bedrock-runtime'
+import { levels } from '../../../src/content'
+import { validateQuestion } from '../../../src/game/question'
+import type { Role } from '../../../src/game/types'
 import { containsWord } from '../../../src/game/words'
+import type { Schema } from '../../data/resource'
+import { takeQuota } from '../quota'
+import { askModel, MODEL_ID } from './model'
+import { buildPrompt } from './prompt'
 
 const swearWords = ['mierda', 'carajo', 'boludo', 'boluda', 'pelotudo', 'pelotuda', 'puta', 'puto', 'concha', 'culo', 'forro', 'joder', 'jodas', 'jodés', 'jodido', 'cagada', 'cagar']
 // "Claro", "Personal" and "Modo" are brands too, but far more often just words.
@@ -24,4 +32,68 @@ export function cleanAnswer(raw: string, fallback: string, forbidden: string[] =
 
   if (text.length <= 300) return text
   return text.match(/^.{0,299}[.!?…](?= )/)?.[0] ?? fallback
+}
+
+const bedrock = new BedrockRuntimeClient({ region: 'us-east-2' })
+
+// The guardrail is used as a draft: an edit applies as soon as it deploys.
+async function isBlocked(source: 'INPUT' | 'OUTPUT', text: string) {
+  const { action } = await bedrock.send(
+    new ApplyGuardrailCommand({
+      guardrailIdentifier: process.env.GUARDRAIL_ID,
+      guardrailVersion: 'DRAFT',
+      source,
+      content: [{ text: { text } }],
+    }),
+  )
+  return action === 'GUARDRAIL_INTERVENED'
+}
+
+// Nothing the player types, and nothing answered to it, goes to the log.
+export const handler: Schema['askBoth']['functionHandler'] = async (event) => {
+  const start = Date.now()
+  const { identity } = event
+  const guestId = identity && 'cognitoIdentityId' in identity ? identity.cognitoIdentityId : undefined
+  const level = levels.find(({ id }) => id === event.arguments.levelId)
+  if (!guestId || !level) throw new Error(guestId ? 'unknown level' : 'not a guest')
+
+  const log = (outcome: string) =>
+    console.log(JSON.stringify({ operation: 'askBoth', levelId: level.id, outcome, ms: Date.now() - start, model: MODEL_ID }))
+  const { fallbacks } = level
+  const prepared = { status: 'answered', ...fallbacks, usedFallback: true }
+
+  const question = validateQuestion(event.arguments.question)
+  if (!question.ok) {
+    log('invalid question')
+    return { status: 'rejected' }
+  }
+  if (!(await takeQuota('askBoth', guestId, new Date()))) {
+    log('limit reached')
+    return prepared
+  }
+  if (await isBlocked('INPUT', question.text)) {
+    log('blocked question')
+    return { status: 'rejected' }
+  }
+
+  const keywords = level.privateFacts.flatMap((fact) => fact.keywords)
+  const answer = async (role: Role) => {
+    try {
+      const raw = await askModel(buildPrompt(role, level), question.text)
+      return cleanAnswer(raw, fallbacks[role], role === 'scammer' ? keywords : [])
+    } catch (error) {
+      // The name only: a parse error message can quote the reply.
+      console.error(JSON.stringify({ operation: 'askBoth', levelId: level.id, role, error: (error as Error).name }))
+      return fallbacks[role]
+    }
+  }
+  const [grandson, scammer] = await Promise.all([answer('grandson'), answer('scammer')])
+
+  if (await isBlocked('OUTPUT', `${grandson}\n${scammer}`)) {
+    log('blocked answers')
+    return prepared
+  }
+  const usedFallback = grandson === fallbacks.grandson || scammer === fallbacks.scammer
+  log(usedFallback ? 'fallback' : 'answered')
+  return { status: 'answered', grandson, scammer, usedFallback }
 }
