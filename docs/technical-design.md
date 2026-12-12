@@ -169,7 +169,7 @@ All three operations allow guests only. Nothing else is exposed: the counters ta
 
 | Operation | Input | Output |
 |---|---|---|
-| `askBoth` (mutation) | `levelId`, `question` | `status` (`answered` or `rejected`), `grandson`, `scammer` |
+| `askBoth` (mutation) | `levelId`, `question` | `status` (`answered` or `rejected`), `grandson`, `scammer`, `usedFallback` |
 | `finishLevel` (mutation) | `levelId`, `ending` | `plays`, `fellForIt` |
 | `speak` (query) | `text` | `audioBase64` (MP3) |
 
@@ -269,7 +269,7 @@ The rules do not require Bedrock, so the game can also use an external model wit
 - The game says before the first level that the story is fictional and that an AI writes some answers.
 - Nothing the player types is stored or logged. Logs keep the operation, level, outcome, duration and model ID.
 - Each function can do only what it needs: the chosen model, the one guardrail, the one table, `polly:SynthesizeSpeech`.
-- No secrets exist in this project. `amplify_outputs.json` holds public identifiers and is still kept out of git, because each environment generates its own.
+- No secrets exist in this project, unless plan B for the model is used (section 9). `amplify_outputs.json` holds public identifiers and is still kept out of git, because each environment generates its own.
 - Text from the AI is rendered as plain text, never as HTML.
 - A budget alert is set on the account.
 
@@ -282,7 +282,7 @@ We use TDD for the rules, the content and the functions: the test is written fir
 | Rules | Vitest | The four endings, the 3-question limit, the single free question, a rejected question not being spent, the random draw |
 | Content | Vitest | Every level has 6 questions, at least 2 with a clue, both closings and both fallbacks. No scammer line or prompt contains a private keyword |
 | Functions | Vitest, with a fake AWS client | Validation, limits, guardrail rejection, one character failing, both failing, answer clean-up |
-| Journeys | Playwright, with the API simulated | Win level 1 with the keyboard only, AI failure falls back and the game continues, full run to the summary |
+| Journeys | Playwright, without a backend | Win level 1 with the keyboard only, full run to the summary. With no backend the game uses the prepared answers, so every run also proves that it survives an AI outage |
 | Staging | By hand | Real AI, real audio, a real phone, Lighthouse accessibility of 95 or more |
 
 Visual components are covered by the journeys, not by a test per component.
@@ -332,7 +332,7 @@ To work locally against staging, download `amplify_outputs.json` from the Amplif
 3. Documentation is updated if behavior changed.
 4. Anything visible was checked on a phone-sized screen and with the keyboard.
 
-## 13. Dependencies to approve
+## 13. Approved dependencies
 
 | Use | Packages |
 |---|---|
@@ -391,7 +391,7 @@ Left out on purpose: router, state library, CSS framework, component library, an
 
 | Criterion | How the project answers it | What is still missing |
 |---|---|---|
-| AWS services, 35% | Nine services, each one with a reason (section 5), defined as code in the repository | Prove it on the real account (step 2) |
+| AWS services, 35% | Eight services, each one with a reason (section 5), defined as code in the repository | Prove it on the real account (step 2) |
 | Technological impact, 25% | Older adults are targeted by message scams. The game trains a concrete habit, is free, needs no sign-up and works on a phone | Sourced figures in the README, use cases, and a test with at least one older adult |
 | Innovation, 25% | AI at one single moment, so it is cheap and survives an outage. Serverless, so it scales alone and costs nothing idle. Levels are data, so adding one needs no new code | A comparison with existing alternatives and **measured** latency and cost |
 | Software and deliverables, 15% | Public repository, demo on Amplify, README in two languages | Demo and video |
