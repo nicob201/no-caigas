@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { askBoth } from './api/client'
+import { askBoth, finishLevel } from './api/client'
 import { Game } from './Game'
 import { Preview } from './ui/Preview'
 
@@ -12,5 +12,5 @@ export default function App() {
     return () => removeEventListener('hashchange', update)
   }, [])
 
-  return hash ? <Preview hash={hash} /> : <Game ask={askBoth} />
+  return hash ? <Preview hash={hash} /> : <Game ask={askBoth} finish={finishLevel} />
 }

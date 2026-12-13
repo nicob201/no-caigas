@@ -1,7 +1,7 @@
 import type { AskResult } from '../api/client'
 import { levels } from '../content'
 import { createInitialState, createReducer, drawGrandson } from '../game/engine'
-import type { ContactId, Decision, Ending, GameAction, GameState, Level, Player } from '../game/types'
+import type { ContactId, Decision, Ending, GameAction, GameState, Level, LevelId, Player } from '../game/types'
 import { Game } from '../Game'
 import { notices } from './text'
 
@@ -68,6 +68,7 @@ type Sample = {
   aiNeverAnswers?: boolean
   aiRejects?: boolean
   noStat?: boolean
+  finish?: 'arrives' | 'fails' // the figure is asked for when the decisions are confirmed, and answers 41 or nothing
 }
 
 const samples: Record<string, Sample> = {
@@ -98,6 +99,8 @@ const samples: Record<string, Sample> = {
   'chat-ai-rejects': { label: 'Chat donde la IA rechaza la pregunta libre', state: opened, aiRejects: true },
   'chat-no-audio': { label: 'Chat sin audio', state: () => play(opened(), ...ask('where')), noAudio: true },
   decision: { label: 'Decisión', state: atDecision },
+  'stat-arrives': { label: 'Decisión: la estadística llega después del final', state: atDecision, finish: 'arrives' },
+  'stat-fails': { label: 'Decisión: la estadística falla', state: atDecision, finish: 'fails' },
   'ending-win': { label: 'Final: lo resolviste', state: ended('win') },
   'ending-moneyLost': { label: 'Final: ayudaste a los dos', state: ended('moneyLost') },
   'ending-stranded': { label: 'Final: bloqueaste a los dos', state: ended('stranded') },
@@ -140,13 +143,21 @@ function GamePreview({ sample }: { sample: Sample }) {
     const result: AskResult = sample.aiRejects ? { status: 'rejected' } : { status: 'answered', ...level.fallbacks }
     return wait(sample.aiRejects ? 1500 : 3500).then(() => result)
   }
+  // Writes what it was asked to the console, for the specs, and answers after a while like the real one.
+  const finish =
+    sample.finish &&
+    ((levelId: LevelId, ending: Ending) => {
+      console.info(`finish ${levelId} ${ending}`)
+      return wait(800).then(() => (sample.finish === 'arrives' ? 41 : undefined))
+    })
   return (
     <Game
       start={sample.state}
       notice={sample.notice}
       ask={ask}
       onListen={() => wait(600).then(() => (sample.noAudio ? undefined : silence()))}
-      fellForItPercent={sample.noStat ? undefined : 41}
+      finish={finish}
+      fellForItPercent={sample.noStat || sample.finish ? undefined : 41}
     />
   )
 }

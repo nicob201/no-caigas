@@ -409,7 +409,7 @@ function askBoth(level: Level, question: string): Promise<AskResult>   // never 
 
 ## Task 11: Anonymous statistic
 
-**Files:** create `amplify/functions/finish-level/{resource,handler}.ts` and its test; modify `amplify/data/resource.ts`, `amplify/backend.ts`, `src/api/client.ts`, `src/App.tsx`
+**Files:** create `amplify/functions/finish-level/{resource,handler}.ts` and its test; modify `amplify/data/resource.ts`, `amplify/backend.ts`, `src/api/client.ts`, `src/Game.tsx`, `src/App.tsx`, `src/ui/Preview.tsx`, `e2e/game.spec.ts`
 
 **Depends on:** task 7.
 
@@ -419,7 +419,7 @@ function askBoth(level: Level, question: string): Promise<AskResult>   // never 
 - [ ] Client tests: 9 plays give `undefined`; 10 plays with 3 give `30`; an error gives `undefined`.
 - [ ] Never seed or simulate plays: the figure comes from real ones.
 - [ ] One item per level, `pk = stats#<levelId>`, updated with a single `ADD`.
-- [ ] Call it once, when the decisions are confirmed. The ending screen does not wait for it.
+- [ ] `Game` calls it once, from the confirm handler (not an effect: `StrictMode` runs effects twice) and passes it as the prop `finish`, like `ask`. The ending screen does not wait for it. The screen preview has two samples with a fake `finish`, and `e2e/game.spec.ts` checks that the figure arrives after the ending and that a failure leaves the ending without it.
 
 ---
 
@@ -449,6 +449,8 @@ function askBoth(level: Level, question: string): Promise<AskResult>   // never 
   2. Play all the levels to the summary, which says how many were solved.
   3. Write a free question with an email, see the notice, then send a valid one and get two answers.
   4. Choose the worst ending, retry the level and win.
+
+  The four are in `e2e/game.spec.ts`. Journey 2 wins levels 1 and 3 and blocks both numbers in level 2, so the summary says "2 de 3" and not just "all of them".
 - [ ] Move the screen specs from the screen preview onto the game. (`e2e` already runs in the `checks` job, installing only Chromium.)
 
 ---
