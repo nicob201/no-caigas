@@ -47,8 +47,11 @@ export function ListenButton({
     playing = next
     setStatus('playing')
     next.play().catch((error: unknown) => {
-      // Stopped before it started: the pause already set the button back.
-      if (!(error instanceof DOMException && error.name === 'AbortError')) setStatus('unavailable')
+      const name = error instanceof DOMException ? error.name : undefined
+      // AbortError: stopped before it started, the pause already set the button back.
+      // NotAllowedError: the audio arrived too long after the tap; the next tap plays it at once.
+      if (name === 'NotAllowedError') setStatus('ready')
+      else if (name !== 'AbortError') setStatus('unavailable')
     })
   }
 

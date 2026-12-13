@@ -78,3 +78,48 @@ export async function finishLevel(levelId: LevelId, ending: Ending): Promise<num
     clearTimeout(timer)
   }
 }
+
+// The function has 10 seconds; past this, the audio is not coming.
+const SPEAK_TIMEOUT_MS = 12_000
+
+// Kept for the whole visit: playing a message again costs nothing.
+const audios = new Map<string, Promise<string | undefined>>()
+
+// Never throws: without audio the button says so. The warnings never carry the text.
+export function speak(text: string): Promise<string | undefined> {
+  let audio = audios.get(text)
+  if (!audio) {
+    audio = readAloud(text)
+    audios.set(text, audio)
+    // A failure is not kept: the next button with this text asks again.
+    void audio.then((url) => url ?? audios.delete(text))
+  }
+  return audio
+}
+
+async function readAloud(text: string): Promise<string | undefined> {
+  if (!outputs) return undefined
+  const noAudio = (reason: string) => {
+    console.warn(`speak: no audio, ${reason}`)
+    return undefined
+  }
+
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const tooLate = new Promise<'timed out'>((resolve) => {
+    timer = setTimeout(() => resolve('timed out'), SPEAK_TIMEOUT_MS)
+  })
+  try {
+    Amplify.configure(outputs)
+    const request = generateClient<Schema>({ authMode: 'identityPool' }).queries.speak({ text })
+    const reply = await Promise.race([request, tooLate])
+    if (reply === 'timed out') return noAudio(reply)
+    const { data, errors } = reply
+    if (errors?.length) return noAudio(`the request returned ${errors[0].errorType ?? 'no type, likely the network'}`)
+    if (!data?.audioBase64) return noAudio('the backend sent none, likely the usage limit')
+    return `data:audio/mpeg;base64,${data.audioBase64}`
+  } catch (error) {
+    return noAudio(`the request failed with ${error instanceof Error ? error.name : 'an unknown error'}`)
+  } finally {
+    clearTimeout(timer)
+  }
+}

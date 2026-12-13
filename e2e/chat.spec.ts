@@ -108,6 +108,19 @@ test('stopping an audio before it starts leaves "Escuchar" ready', async ({ page
   await expect(listen).toBeEnabled()
 })
 
+test('a browser that asks for another tap leaves "Escuchar" ready, not unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    // A phone that waited too long for the audio to count the tap.
+    HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('play() needs a user gesture', 'NotAllowedError'))
+  })
+  await page.goto('/#chat')
+  const listen = chatA(page).locator('.listen').first()
+  await listen.click()
+
+  await expect(listen).toHaveText('Escuchar')
+  await expect(listen).toBeEnabled()
+})
+
 test('a valid free question gets both answers after the typing', async ({ page }, testInfo) => {
   await page.goto('/#chat')
   await waitUntilIdle(page)
