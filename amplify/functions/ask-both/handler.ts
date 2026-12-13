@@ -28,6 +28,9 @@ export function cleanAnswer(raw: string, fallback: string, forbidden: string[] =
     // After an article, "tu" or "su" it is someone talked about, so it stays. Not after "mi": "mi abuelita" is the player.
     .replace(/\s+/g, ' ')
     .replace(/(?<!\b(?:la|el|del|al|tu|su|una?) )\b(a)buel(?:a|o|ita|ito)\b/gi, '$1bue')
+    // "No te hagas la que no te acordás" is a reproach and genders the player. The prompt could not stop it, and
+    // only that sentence goes, so the rest of the answer survives. "No te hagas problema" stays.
+    .replace(/(,)?\s*(?:\bdale, )?\bno te hag[aá]s (?:la|el)\b[^.!?…]*([.!?…]*)/gi, (_, comma, end) => (comma ? end : ''))
     .trim()
     .replace(/^["“«](.*)["”»]$/, '$1')
 

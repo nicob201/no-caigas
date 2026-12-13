@@ -270,12 +270,18 @@ describe('cleanAnswer', () => {
     ['leaves a grandfather after a line break', 'El  abuelo y la\nabuela, abue.', 'El abuelo y la abuela, abue.'],
     ['drops the gender after a greeting', 'Hola abuela, soy yo.', 'Hola abue, soy yo.'],
     ['lets money without an amount through', 'No tengo ni un peso, mandame unos pesos.', 'No tengo ni un peso, mandame unos pesos.'],
+    // Seen in real answers: a reproach, and it takes the player for a woman or a man.
+    ['cuts a "no te hagas" sentence', 'Pulga, abue. Dale, no te hagas la que no te acordás.', 'Pulga, abue.'],
+    ['cuts a "no te hagas" after a comma', 'Tomi, abue, no te hagas la que no sabe.', 'Tomi, abue.'],
+    ['keeps the sentences around a "no te hagás"', '¿Me escuchás? No te hagás el distraído. Soy yo.', '¿Me escuchás? Soy yo.'],
+    ['lets "no te hagas problema" through', 'No te hagas problema, abue.', 'No te hagas problema, abue.'],
   ])('%s', (_name, raw, clean) => {
     expect(cleanAnswer(raw, 'F')).toBe(clean)
   })
 
   test.each([
     ['nothing', ''],
+    ['only a "no te hagas"', 'No te hagas la distraída.'],
     ['a confession', 'Soy el estafador.'],
     ['a confession after "no"', 'No, soy un estafador.'],
     ['saying it is an AI', 'Soy una inteligencia artificial.'],
