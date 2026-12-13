@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test'
+import { sizes } from './sizes.js'
 
 // shortcut: these drive the screen preview; task 13 moves them onto the real game once task 6 wires it.
 
@@ -180,18 +181,6 @@ test.describe('on a phone', () => {
 })
 
 // The page never scrolls: on a phone the middle does, when the whole conversation is open.
-const sizes = [
-  [412, 915],
-  [390, 844],
-  [360, 640],
-  [390, 664],
-  [375, 548],
-  [320, 560],
-  [800, 1024],
-  [1024, 768],
-  [1280, 800],
-]
-
 for (const [width, height] of sizes) {
   test(`does not scroll the page at ${width}×${height}, not even with the conversation open`, async ({ page }, testInfo) => {
     test.skip(isPhone(testInfo), 'the sizes are set by the test, so one project is enough')

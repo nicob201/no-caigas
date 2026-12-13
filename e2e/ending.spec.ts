@@ -1,4 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { cutOff, isTiny, sizes } from './sizes.js'
 
 // shortcut: these drive the screen preview; task 13 moves them onto the real game once task 6 wires it.
 
@@ -93,16 +94,34 @@ test('on the last level the button leads to the summary', async ({ page }, testI
   await expect(page.getByRole('button', { name: /Seguir al nivel/ })).toHaveCount(0)
 })
 
-test('"Volver a jugar este nivel" and "Seguir" each report their own click', async ({ page }, testInfo) => {
+test('"Volver a jugar este nivel" restarts the level, from its intro', async ({ page }, testInfo) => {
   await page.goto('/#ending-win')
   await seeLesson(page, testInfo)
-  await page.getByRole('button', { name: 'Volver a jugar este nivel' }).click()
-  await expect(title(page, 'Un número nuevo')).toBeVisible() // the preview reopens the chat
 
+  await page.getByRole('button', { name: 'Volver a jugar este nivel' }).click()
+
+  await expect(title(page, 'Un número nuevo')).toBeFocused()
+  await expect(page.getByText('Nivel 1 de 3')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ver los mensajes' })).toBeVisible()
+})
+
+test('"Seguir al nivel 2" opens the intro of level 2', async ({ page }, testInfo) => {
   await page.goto('/#ending-win')
   await seeLesson(page, testInfo)
+
   await page.getByRole('button', { name: 'Seguir al nivel 2' }).click()
-  await expect(title(page, 'Vista previa')).toBeVisible() // the preview goes back to its list
+
+  await expect(title(page, 'Sabe todo de vos')).toBeFocused()
+  await expect(page.getByText('Nivel 2 de 3')).toBeVisible()
+})
+
+test('on the last level "Ver el resumen" opens the summary', async ({ page }, testInfo) => {
+  await page.goto('/#ending-last-level')
+  await seeLesson(page, testInfo)
+
+  await page.getByRole('button', { name: 'Ver el resumen' }).click()
+
+  await expect(title(page, 'Resolviste 3 de 3 casos')).toBeFocused()
 })
 
 test.describe('on a phone', () => {
@@ -159,18 +178,6 @@ test.describe('on a computer', () => {
 })
 
 // The page never scrolls: on a phone, each step is as tall as the screen.
-const sizes = [
-  [412, 915],
-  [390, 844],
-  [360, 640],
-  [390, 664],
-  [375, 548],
-  [320, 560],
-  [800, 1024],
-  [1024, 768],
-  [1280, 800],
-]
-
 for (const [width, height] of sizes) {
   for (const ending of ['win', 'worst']) {
     test(`does not scroll the page at ${width}×${height}, "${ending}", on either step`, async ({ page }, testInfo) => {
@@ -185,6 +192,7 @@ for (const [width, height] of sizes) {
 
       await expect.poll(overflow).toBeLessThanOrEqual(0)
       await expect(page.getByRole('button', { name: 'Seguir al nivel 2' })).toBeInViewport() // the buttons stay in view
+      if (!isTiny(width)) expect(await cutOff(page)).toBeLessThanOrEqual(0) // the whole lesson shows
     })
   }
 }
