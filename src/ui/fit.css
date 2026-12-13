@@ -1,0 +1,99 @@
+/* Screens as tall as the screen, so the page itself never scrolls: one step (.fit) or two (.steps), each made of a
+   body (.fit-body, .step-body) and its buttons. */
+
+/* Computer and tablet: the two steps sit side by side, in one screen. */
+.steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: var(--space-7);
+}
+.step {
+  display: grid;
+  gap: var(--space-5);
+}
+.step-next {
+  display: none;
+}
+
+/* Set for a moment when step 2 opens (useSecondStep): the second tap of a double tap on its button lands here. */
+[data-settling] .actions {
+  pointer-events: none;
+}
+
+/* Phone: the sheet is as tall as the screen and only the body scrolls, when it must, so the buttons stay in view. */
+@media (max-width: 47.99rem) {
+  .fit,
+  .steps {
+    height: calc(100dvh - var(--space-4));
+    padding-block: var(--space-4);
+  }
+  .fit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .steps {
+    display: block;
+  }
+  .steps[data-step='1'] .step:last-child,
+  .steps[data-step='2'] .step:first-child {
+    display: none;
+  }
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    height: 100%;
+  }
+  .fit-body,
+  .step-body {
+    flex: 1;
+    min-height: 0;
+    gap: var(--space-3);
+    overflow-y: auto;
+  }
+  /* Room inside the scrolling area, so the focus ring of what sits at its edge is not cut. */
+  .fit-body {
+    padding: 0.4rem;
+    margin: -0.4rem;
+  }
+  .step-next {
+    display: inline-flex;
+  }
+  .steps h1 {
+    font-size: var(--text-h2);
+  }
+}
+
+/* Low phones, like an iPhone SE with the browser bars: the tile strip goes, as in the chat, and the button is a bit lower. */
+@media (max-width: 47.99rem) and (max-height: 44rem) {
+  .fit,
+  .steps {
+    height: 100dvh;
+    margin-top: 0;
+  }
+  .fit,
+  .step {
+    gap: var(--space-3);
+  }
+  .step-body {
+    gap: var(--space-2);
+  }
+  .fit > .btn-large,
+  .step .btn-large {
+    min-height: 3.5rem;
+  }
+}
+
+/* Short screens, or 200% zoom: the page scrolls instead. */
+@media (max-height: 31.25rem) {
+  .fit,
+  .steps {
+    height: auto;
+  }
+  .fit-body,
+  .step-body {
+    overflow: visible;
+  }
+}

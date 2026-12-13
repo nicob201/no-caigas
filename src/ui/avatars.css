@@ -9,6 +9,10 @@
   height: 100%;
   border-radius: 50%;
 }
+.avatar-xl {
+  width: 6.5rem;
+  height: 6.5rem;
+}
 .avatar-l {
   width: 4rem;
   height: 4rem;

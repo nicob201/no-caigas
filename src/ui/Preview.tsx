@@ -13,6 +13,10 @@ import type { ChatView, ContactId, Decision, Ending, GameAction, GameState } fro
 import { ChatScreen } from './ChatScreen'
 import { DecisionScreen } from './DecisionScreen'
 import { EndingScreen } from './EndingScreen'
+import { HomeScreen } from './HomeScreen'
+import { HowItWorksScreen } from './HowItWorksScreen'
+import { LevelIntroScreen } from './LevelIntroScreen'
+import { SummaryScreen } from './SummaryScreen'
 import { notices } from './text'
 
 // shortcut: a gallery of screens with sample data, for review on a phone; task 6 replaces it with the game.
@@ -42,16 +46,32 @@ const choicesFor: Record<Ending, [Decision, Decision]> = {
   stranded: ['block', 'block'],
   worst: ['block', 'help'],
 }
-const ended = (ending: Ending, levelIndex = 0) => () => {
-  const state = atDecision(levelIndex)
-  const [grandson, scammer] = choicesFor[ending]
-  return play(
-    state,
-    { type: 'decide', contact: state.grandsonId, decision: grandson },
-    { type: 'decide', contact: other(state.grandsonId), decision: scammer },
-    { type: 'confirmDecisions' },
+// Plays the levels in order, each to the ending listed for it, and stops at the last ending.
+const played = (endings: Ending[]) => () =>
+  endings.reduce((state, ending, levelIndex) => {
+    const [grandson, scammer] = choicesFor[ending]
+    const decision = play(
+      state,
+      { type: 'startLevel', levelIndex, grandsonId: drawGrandson(Math.random()) },
+      { type: 'openChat' },
+      ...ask(...levels[levelIndex].questions.slice(0, 2).map((q) => q.id)),
+      { type: 'readyToDecide' },
+    )
+    return play(
+      decision,
+      { type: 'decide', contact: decision.grandsonId, decision: grandson },
+      { type: 'decide', contact: other(decision.grandsonId), decision: scammer },
+      { type: 'confirmDecisions' },
+    )
+  }, play(createInitialState(), { type: 'start', player: 'Marta' }))
+const ended = (ending: Ending, levelIndex = 0) => played([...Array<Ending>(levelIndex).fill('win'), ending])
+const summarized = (endings: Ending[]) => () => play(played(endings)(), { type: 'showSummary' })
+const intro = (levelIndex: number) => () =>
+  play(
+    createInitialState(),
+    { type: 'start', player: 'Marta' },
+    { type: 'startLevel', levelIndex, grandsonId: drawGrandson(Math.random()) },
   )
-}
 
 type Sample = {
   label: string
@@ -64,6 +84,14 @@ type Sample = {
 }
 
 const samples: Record<string, Sample> = {
+  home: { label: 'Inicio', state: createInitialState },
+  'how-it-works': {
+    label: 'Cómo se juega',
+    state: () => play(createInitialState(), { type: 'start', player: 'Marta' }),
+  },
+  intro: { label: 'Intro del nivel 1', state: intro(0) },
+  'intro-2': { label: 'Intro del nivel 2', state: intro(1) },
+  'intro-3': { label: 'Intro del nivel 3', state: intro(2) },
   chat: { label: 'Chat recién abierto', state: opened },
   'chat-asked': { label: 'Chat con una pregunta hecha', state: () => play(opened(), ...ask('where')) },
   'chat-waiting': {
@@ -89,6 +117,9 @@ const samples: Record<string, Sample> = {
   'ending-worst': { label: 'Final: ayudaste al estafador', state: ended('worst') },
   'ending-last-level': { label: 'Final del último nivel', state: ended('win', levels.length - 1) },
   'ending-no-stat': { label: 'Final sin estadística', state: ended('win'), noStat: true },
+  summary: { label: 'Resumen: 2 de 3', state: summarized(['win', 'stranded', 'win']) },
+  'summary-none': { label: 'Resumen: ninguno', state: summarized(['worst', 'stranded', 'moneyLost']) },
+  'summary-all': { label: 'Resumen: los 3', state: summarized(['win', 'win', 'win']) },
 }
 
 // Two seconds of silence, so "Escuchar" can go through all its states without the backend.
@@ -133,16 +164,40 @@ function GamePreview({ sample }: { sample: Sample }) {
     return () => clearTimeout(id)
   }, [state.freeQuestion, sample.aiNeverAnswers, sample.aiRejects, level])
 
-  // The level intro and the summary come in the next pull request, so "retry" reopens the chat sample.
-  const retry = () => {
-    location.hash = 'chat'
-  }
-  const next = () => {
-    location.hash = ''
-  }
+  const startLevel = (levelIndex: number) =>
+    dispatch({ type: 'startLevel', levelIndex, grandsonId: drawGrandson(Math.random()) })
+  const retry = () => startLevel(state.levelIndex)
+  const next = () => (state.levelIndex + 1 < levels.length ? startLevel(state.levelIndex + 1) : dispatch({ type: 'showSummary' }))
   const onListen = () => wait(600).then(() => (sample.noAudio ? undefined : silence()))
   const chats: [ChatView, ChatView] = [toChatView(state, 'A'), toChatView(state, 'B')]
   const ending = state.endings[level.id]
+
+  if (state.phase === 'home') return <HomeScreen onStart={(player) => dispatch({ type: 'start', player })} />
+
+  if (state.phase === 'howItWorks') return <HowItWorksScreen onContinue={() => startLevel(0)} />
+
+  if (state.phase === 'intro')
+    return (
+      <LevelIntroScreen
+        levelNumber={state.levelIndex + 1}
+        totalLevels={levels.length}
+        title={level.title}
+        intro={level.intro}
+        onContinue={() => dispatch({ type: 'openChat' })}
+      />
+    )
+
+  if (state.phase === 'summary')
+    return (
+      <SummaryScreen
+        results={levels.flatMap((l) => {
+          const ending = state.endings[l.id]
+          return ending ? [{ title: l.title, ending }] : []
+        })}
+        solved={levels.filter((l) => state.endings[l.id] === 'win').length}
+        onPlayAgain={() => dispatch({ type: 'playAgain' })}
+      />
+    )
 
   if (state.phase === 'decision')
     return (

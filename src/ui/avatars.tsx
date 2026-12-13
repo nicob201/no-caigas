@@ -1,7 +1,7 @@
 import type { ContactId, Player } from '../game/types'
 import './avatars.css'
 
-type Size = 'xs' | 's' | 'm' | 'l'
+type Size = 'xs' | 's' | 'm' | 'l' | 'xl'
 
 const hair = '#CFC8C0'
 

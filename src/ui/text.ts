@@ -93,3 +93,42 @@ export const endingScreenText = {
   summary: 'Ver el resumen',
   retry: 'Volver a jugar este nivel',
 }
+
+export const homeText = {
+  name: 'No caigas',
+  premise: 'Dos números dicen ser tu nieto. Uno miente.',
+  goal: 'Descubrí a quién ayudar y a quién bloquear.',
+  whoPlays: '¿Con quién jugás?',
+  start: 'Empezar',
+}
+
+export const howItWorksText = {
+  title: 'Cómo se juega',
+  steps: [
+    'Te escriben dos números. Los dos dicen ser Tomás.',
+    'Elegí 3 preguntas y escribí una tuya. Les llegan a los dos, así podés comparar.',
+    'Decidí a quién ayudar y a quién bloquear.',
+  ],
+  noClock: 'No hay reloj. Tomate el tiempo que necesites.',
+  start: 'Empezar el nivel 1',
+}
+
+export const introText = {
+  open: 'Ver los mensajes',
+}
+
+// The advice and the closing line are copied word for word from the "Final summary" section of docs/levels.md.
+export const summaryText = {
+  solved: (solved: number, total: number) => `Resolviste ${solved} de ${total} casos`,
+  level: (levelNumber: number, title: string) => `Nivel ${levelNumber}: ${title}`,
+  seeAdvice: 'Ver qué recordar',
+  rememberTitle: 'Para recordar',
+  advice: [
+    { lead: 'Frená.', text: 'Si te apuran, es una señal de alerta.' },
+    { lead: 'Verificá.', text: 'Llamá vos a alguien de la familia, a un número que ya tenías agendado.' },
+    { lead: 'Contalo.', text: 'Hablalo con alguien antes de mandar plata.' },
+    { lead: 'Acuerden una palabra clave', text: 'en familia. No la escriban en ningún chat.' },
+  ],
+  closing: 'Mostrale este juego a alguien que quieras cuidar.',
+  playAgain: 'Jugar de nuevo',
+}

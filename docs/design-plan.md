@@ -159,6 +159,8 @@ Same layout on both sizes. The numbers are yellow circles, because this content 
 └──────────────────────────────────────┘
 ```
 
+Home, how it works and the level intro are as tall as the phone, with their button at the bottom, within reach of the thumb. On a low phone they get tighter, and on a 320 px wide one the middle scrolls if it still does not fit. The mandatory notice always shows on a phone as low as an iPhone SE with the browser bars.
+
 ### Chat
 
 ```text
@@ -289,6 +291,8 @@ On a phone it does not fit in one screen, so it comes in two steps, each as tall
 └──────────────────────────────────────┘
 ```
 
+Like the ending, on a computer it is one screen in two columns: the title and the results on the left; the fridge note, the closing line and the button on the right. On a phone it comes in two steps, each as tall as the phone: the title and the results, then "Ver qué recordar"; and the note, the closing line and "Jugar de nuevo". The same 0.6 s rule applies, so a double tap on "Ver qué recordar" cannot restart the game. A solved level has a check mark and the others an empty circle, and the words carry the same meaning.
+
 ### Interface text not in levels.md yet
 
 Proposals made while designing. Nico decides, and the wording can change while testing.
@@ -302,6 +306,7 @@ Proposals made while designing. Nico decides, and the wording can change while t
 | Reminder | Todavía tenés tu pregunta libre · Antes de decidir, podés preguntarles a los dos algo que se te ocurra. · Hacer mi pregunta · Decidir igual |
 | Decision | ¿A quién ayudás? · Su último mensaje · Ver toda la conversación · ¿Qué hacés con el Número A? · Sin elegir · Confirmar mi decisión |
 | Ending titles | `win` Lo resolviste · `moneyLost` Ayudaste a los dos · `stranded` Bloqueaste a los dos · `worst` Ayudaste al estafador |
+| Summary | Resolviste N de 3 casos · Nivel N: título · Ver qué recordar · Para recordar · Jugar de nuevo |
 | Ending | Era Tomás, tu nieto · Era el estafador · La pista · Ver qué hacer · Si te pasa de verdad · El N % de las personas que jugaron este nivel le mandó plata al estafador. |
 | Status bar time | Level 1 21:00 · Level 2 17:40 · Level 3 23:40 |
 

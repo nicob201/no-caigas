@@ -1,0 +1,35 @@
+import { Icon } from './icons'
+import { howItWorksText as t, notices } from './text'
+import { useTitleFocus } from './useTitleFocus'
+import './fit.css'
+import './HowItWorksScreen.css'
+
+export function HowItWorksScreen({ onContinue }: { onContinue: () => void }) {
+  const titleRef = useTitleFocus()
+
+  return (
+    <main className="sheet stack fit">
+      <div className="fit-body stack">
+        <h1 ref={titleRef} className="how-title" tabIndex={-1}>
+          {t.title}
+        </h1>
+        <ol className="how-list">
+          {t.steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+        <p className="no-clock text-large">
+          <Icon name="clock" />
+          {t.noClock}
+        </p>
+        <div className="story-notice" role="note">
+          <Icon name="info" />
+          <p>{notices.beforeFirstLevel}</p>
+        </div>
+      </div>
+      <button type="button" className="btn btn-primary btn-large" onClick={onContinue}>
+        {t.start}
+      </button>
+    </main>
+  )
+}
