@@ -105,6 +105,10 @@ h1:focus {
 .text-large {
   font-size: var(--text-message);
 }
+.story-text {
+  font-size: 1.375rem;
+  line-height: 1.45;
+}
 .hint {
   color: var(--ink-muted);
 }

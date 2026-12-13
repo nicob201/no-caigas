@@ -437,7 +437,7 @@ function askBoth(level: Level, question: string): Promise<AskResult>   // never 
 
 ## Task 13: Full journeys
 
-**Files:** create `e2e/game.spec.ts`; modify `e2e/chat.spec.ts`, `e2e/decision.spec.ts` and `e2e/ending.spec.ts`. `playwright.config.ts` and the `e2e` step in `checks.yml` came with the chat screen tests (#37).
+**Files:** create `e2e/game.spec.ts`; modify the screen specs (`e2e/chat.spec.ts`, `e2e/decision.spec.ts`, `e2e/ending.spec.ts`, `e2e/home.spec.ts`, `e2e/how-it-works.spec.ts`, `e2e/level-intro.spec.ts` and `e2e/summary.spec.ts`). `playwright.config.ts` and the `e2e` step in `checks.yml` came with the chat screen tests (#37).
 
 **Depends on:** task 8.
 
@@ -447,7 +447,7 @@ function askBoth(level: Level, question: string): Promise<AskResult>   // never 
   2. Play all the levels to the summary, which says how many were solved.
   3. Write a free question with an email, see the notice, then send a valid one and get two answers.
   4. Choose the worst ending, retry the level and win.
-- [ ] Move `e2e/chat.spec.ts`, `e2e/decision.spec.ts` and `e2e/ending.spec.ts` from the screen preview onto the game. (`e2e` already runs in the `checks` job, installing only Chromium.)
+- [ ] Move the screen specs from the screen preview onto the game. (`e2e` already runs in the `checks` job, installing only Chromium.)
 
 ---
 
