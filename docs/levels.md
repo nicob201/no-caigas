@@ -32,7 +32,7 @@ Tomás, 19, is the grandson. Marta or Rodolfo, 72, is the player.
 |---|---|
 | On Sunday the sauce burned and they ate the ravioli with butter | manteca, quemó, quemada |
 | As a child he broke the kitchen radio and they hid it together | radio |
-| In person, the player calls him "Pulga" | pulga |
+| His nickname is "Pulga": the player calls him that in person | pulga |
 
 A private fact must be hard to guess. The first draft used a blue vase, and the AI scammer said "florero" in 8 of 12 answers without knowing it, because it is the typical thing a child breaks. With the radio, the chosen model did not guess it once in 66 answers.
 

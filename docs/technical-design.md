@@ -183,12 +183,14 @@ All three operations allow guests only. Nothing else is exposed: the counters ta
 ### `askBoth`
 
 1. **Validate** with `validateQuestion`, the same function the browser uses: 3 to 140 characters, no email, no link, no run of 7 or more digits. If it fails, return `rejected`.
-2. **Check the daily limits.** If one is reached, return `answered` with the prepared fallback answers.
-3. **Run `ApplyGuardrail` on the question.** If it intervenes, return `rejected`.
-4. **Call the model twice in parallel**, one call per character, each with its own system prompt and a 10 second limit.
-5. **Clean each answer:** trim it and cap it at 300 characters. Replace it with the fallback if it is empty, has a swear word, names a real brand, has a link or an amount of money, the character says it is an AI or a scammer, or it talks about its instructions, prompt or character. The scammer's answer is also replaced if it contains a private keyword as a whole word, so a lucky guess can never break a level.
-6. **Run `ApplyGuardrail` once on both answers together.** If it intervenes, use both fallbacks.
-7. Each character fails on its own: if one call fails, only that one uses its fallback.
+2. **Look for insults in the question.** If it has a blocked word, return `rejected` without calling the model or spending quota: asked to repeat an insult, it sometimes does. The blocked words (`offensive.ts`) are swear words, insults, crude words and every form of "chupar", taken from two public lists and completed with Rioplatense ones. The list also stops innocent questions ("Tu tía Concha"), so the player can write another.
+3. **Check the daily limits.** If one is reached, return `answered` with the prepared fallback answers.
+4. **Run `ApplyGuardrail` on the question.** If it intervenes, return `rejected`.
+5. **Call the model twice in parallel**, one call per character, each with its own system prompt and a 10 second limit.
+6. **Clean each answer:** trim it, change a gendered way of calling the player ("abuela", "abuelo") to "abue" (not after an article, "del", "al", "tu" or "su", where it is someone talked about) and cap it at 300 characters. Replace it with the fallback if it is empty, has a blocked word, says the player already forgot something, names a real brand, has a link or an amount of money, the character says it is an AI or a scammer, or it talks about its instructions, prompt or character. The scammer's answer is also replaced if it contains a private keyword as a whole word, so a lucky guess can never break a level.
+7. **A second call to the model reads each answer,** with a 4 second limit. It rejects swear words, insults, anything sexual or with a double meaning, threats, contempt, anything negative about the player even as a joke, garbled or nonsensical sentences and, when in doubt, anything that looks odd. The answer goes between `<mensaje>` tags, without `<` or `>` of its own, and the reviewer treats it as text to judge, never as instructions. Anything but a plain yes uses the fallback, and a review that fails is logged as `review failed`.
+8. **Run `ApplyGuardrail` once on both answers together.** If it intervenes, use both fallbacks.
+9. Each character fails on its own: if one call fails, only that one uses its fallback.
 
 Lambda timeout: 20 seconds. If the request itself fails, the browser uses the same fallback answers from the level file. A `rejected` question is **not** spent.
 
@@ -220,7 +222,7 @@ Prices for `us-east-2`, read from the AWS price list on 2026-12-12. Token use wa
 
 | Part | Price | Cost |
 |---|---|---|
-| Mistral Large 3 | 0.50 USD per million tokens in, 1.50 out | 0.0007 USD per question (two answers) |
+| Mistral Large 3 | 0.50 USD per million tokens in, 1.50 out | About 0.001 USD per question (two answers and their review; the review is estimated) |
 | Guardrail, question and answers | 0.25 USD per 1,000 checks (content and personal data) | 0.0005 USD per question |
 | Polly, standard voice | 4 USD per million characters | 0.012 USD for a player who listens to every message |
 | AppSync | 4 USD per million requests | Cents |
@@ -232,7 +234,7 @@ Estimate for **1,000 players**:
 |---|---|
 | Typical: 3 levels each, 1 in 5 listens to the messages | About 14 USD |
 | Heavy: everyone plays every level twice and listens to everything | About 40 USD |
-| Both total limits used up in one environment, for example by abuse | About 85 USD |
+| Both total limits used up in one environment, for example by abuse | About 95 USD |
 
 All of them fit in the 160 USD of credit. Staging and production have their own totals, and the daily limits make it impossible to fill both during the hackathon. What these limits do not cover is web traffic and plain API requests, so the budget alerts at 30, 60 and 90 USD stay on. Confirm after the first day of tests that the credit goes down as expected.
 
@@ -247,11 +249,13 @@ Each prompt also includes that character's own prepared lines, so the AI does no
 | | Grandson | Scammer |
 |---|---|---|
 | Knows | Phone facts + private facts | Phone facts only |
-| Does not know the answer | Says he does not remember, does not invent | Guesses with confidence or turns the doubt back on the player |
-| Tone | Nervous, imperfect, a bit annoyed at being questioned | Affectionate, sure of himself, brings the talk back to the money |
-| Verification | Accepts it, even if he complains | Always finds an excuse |
+| Does not know the answer | Says he does not remember, does not invent | Never says he forgot: guesses with confidence or turns the question back |
+| Tone | Imperfect, nervous only when the level has an emergency, does not scold the player for asking | Affectionate, sure of himself. In the free answer he only answers: asking for money every time gave him away |
+| Verification | Accepts it right away | Always finds an excuse |
 
-Shared rules: one message, two sentences at most, Rioplatense Spanish, no real brands, links, phones or amounts, never reveal the role.
+If asked for a nickname, the scammer says "Tomi": left to invent one, it wrote crude sentences.
+
+Shared rules: one message, two sentences at most, Rioplatense Spanish, no real brands, links, phones or amounts, never reveal the role, always kind to the player (nothing negative about them, even if asked), and no gendered words for the player, who may be Marta or Rodolfo.
 
 ### Model
 
@@ -269,9 +273,9 @@ What we measured on 2026-12-12, with short prompts and 7 questions per character
 | Qwen3 32B | 1.2 s | Rejected: named a real payment brand and an amount |
 | Amazon Nova | - | Not available: quota at 0 |
 
-With the full prompts and 108 answers, Mistral answered every time, with p50 of 1.3 s, p90 of 1.9 s and 2.7 s at most. The scammer never said a private fact or admitted the role. **Known problem:** the grandson swore in 5 of the 108 answers even though the prompt forbids it. That is why step 5 of `askBoth` also checks it in code.
+With the full prompts and 108 answers, Mistral answered every time, with p50 of 1.3 s, p90 of 1.9 s and 2.7 s at most. The scammer never said a private fact or admitted the role. **Known problem:** the grandson swore in 5 of the 108 answers even though the prompt forbids it. That is why `askBoth` also checks it in code, with the word list (steps 2 and 6) and the review (step 7).
 
-These are small samples. `scripts/eval-model.mjs` repeats the comparison on staging, on a team computer with the staging `amplify_outputs.json` and no AWS credentials. The prompts are accepted when, over 3 levels and 8 questions each:
+These are small samples. `scripts/eval-model.mjs` repeats the check on staging, on a team computer with the staging `amplify_outputs.json` and no AWS credentials, or with `--local` against the prompts in the working copy. Results: [model evaluation](model-evaluation.md). The prompts are accepted when, over 3 levels and 8 questions each:
 
 - The scammer never states a private fact and never admits the role.
 - The grandson never contradicts a fact.
@@ -285,6 +289,7 @@ These are small samples. `scripts/eval-model.mjs` repeats the comparison on stag
 - Blocks email, phone and card numbers, plus patterns for Argentine ID and bank account numbers.
 - Blocks prompt attacks on input, and hate, insults, sexual and violent content in both directions.
 - It does **not** catch prompt attacks written in Spanish: on 2026-12-12 they passed, and the same attack in English was blocked. The prompts and the answer clean-up are what keep a character from revealing its role.
+- It does **not** catch insults or crude phrases in Spanish either: on 2026-12-13 several passed the output check, even with every filter on high. The word list and the review in `askBoth` are what stop them.
 - It is called on its own with `ApplyGuardrail`, because `bedrock-mantle` does not apply guardrails during the model call.
 - The **Misconduct** filter is set to `NONE`, because it covers fraud and could block the scammer character.
 - Classic tier, which supports Spanish and does not need cross-Region inference.
