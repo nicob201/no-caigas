@@ -39,7 +39,7 @@ export async function askBoth(level: Level, question: string): Promise<AskResult
     if (data.usedFallback) console.warn('askBoth: the backend used a prepared answer')
     return { status: 'answered', grandson: data.grandson, scammer: data.scammer }
   } catch (error) {
-    return prepared(`the request failed with ${(error as Error).name}`)
+    return prepared(`the request failed with ${error instanceof Error ? error.name : 'an unknown error'}`)
   } finally {
     clearTimeout(timer)
   }

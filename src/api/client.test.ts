@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { levels } from '../content'
 import { askBoth } from './client'
 
-const aws = vi.hoisted(() => ({ outputs: undefined as object | undefined, query: vi.fn() }))
+const aws = vi.hoisted(() => ({
+  outputs: undefined as object | undefined,
+  configure: vi.fn(),
+  generateClient: vi.fn(),
+  query: vi.fn(),
+}))
 
 // Only AWS is replaced: the configuration file, which is not in the repository, and the Amplify client.
 vi.mock('./outputs', () => ({
@@ -10,8 +15,8 @@ vi.mock('./outputs', () => ({
     return aws.outputs
   },
 }))
-vi.mock('aws-amplify', () => ({ Amplify: { configure: vi.fn() } }))
-vi.mock('aws-amplify/data', () => ({ generateClient: () => ({ queries: { askBoth: aws.query } }) }))
+vi.mock('aws-amplify', () => ({ Amplify: { configure: aws.configure } }))
+vi.mock('aws-amplify/data', () => ({ generateClient: aws.generateClient }))
 
 const [level] = levels
 const question = '¿Cómo se llama la señora del kiosco?'
@@ -21,6 +26,8 @@ const warn = vi.fn()
 
 beforeEach(() => {
   aws.outputs = {}
+  aws.configure.mockReset()
+  aws.generateClient.mockReset().mockReturnValue({ queries: { askBoth: aws.query } })
   aws.query.mockReset()
   warn.mockReset()
   vi.spyOn(console, 'warn').mockImplementation(warn)
@@ -50,6 +57,17 @@ describe('askBoth', () => {
     expect(warn).not.toHaveBeenCalled()
   })
 
+  // With another mode or no configuration every player would silently get the prepared answers.
+  test('calls the backend as a guest, with the configuration of the app', async () => {
+    aws.outputs = { version: '1.4' }
+    backendSays({ status: 'answered', ...replies, usedFallback: false })
+
+    await askBoth(level, question)
+
+    expect(aws.configure).toHaveBeenCalledWith(aws.outputs)
+    expect(aws.generateClient).toHaveBeenCalledWith({ authMode: 'identityPool' })
+  })
+
   test('passes a rejection through', async () => {
     backendSays({ status: 'rejected' })
 
@@ -69,6 +87,13 @@ describe('askBoth', () => {
 
     expect(await askBoth(level, question)).toEqual(prepared)
     expectWarning('TypeError')
+  })
+
+  test.each([undefined, null])('uses the prepared answers when the request rejects with %s', async (reason) => {
+    aws.query.mockRejectedValue(reason)
+
+    expect(await askBoth(level, question)).toEqual(prepared)
+    expectWarning('unknown')
   })
 
   test('uses the prepared answers when the backend returns errors', async () => {
