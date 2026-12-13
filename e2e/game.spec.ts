@@ -157,13 +157,24 @@ async function endingButton(page: Page, testInfo: TestInfo, name: string) {
   await button(page, name).click()
 }
 
-// The answers belong to each level, so the journeys that cross several levels only wait for them to arrive.
-async function askAnyFreeQuestion(page: Page, testInfo: TestInfo) {
-  await sendFreeQuestion(page, testInfo, freeQuestion)
+const messagesOfA = (page: Page) => chatA(page).getByRole('listitem').count()
+
+// The answers belong to each level, so these journeys only check that they arrived: the chat of number A grew and was written out.
+// "Ir a decidir" alone is not proof, since it is enabled before sending too.
+async function answersArrived(page: Page, before: number) {
+  await expect.poll(() => messagesOfA(page)).toBeGreaterThan(before)
   await expect(button(page, 'Ir a decidir')).not.toHaveAttribute('aria-disabled', 'true')
 }
 
+async function askAnyFreeQuestion(page: Page, testInfo: TestInfo) {
+  await expect(button(page, 'Ir a decidir')).not.toHaveAttribute('aria-disabled', 'true') // the first messages are written out
+  const before = await messagesOfA(page)
+  await sendFreeQuestion(page, testInfo, freeQuestion)
+  await answersArrived(page, before)
+}
+
 test('the three levels can be played to the summary, which counts the cases solved', async ({ page }, testInfo) => {
+  test.slow() // the messages of three levels are written out one by one: about 20 s of pauses against the 30 s default
   await page.goto('/')
   await button(page, 'Empezar').click()
   await button(page, 'Empezar el nivel 1').click()
@@ -214,15 +225,17 @@ test('level 1 can be won using only the keyboard', async ({ page }, testInfo) =>
   await pressKey(page, button(page, 'Empezar el nivel 1'))
   await expect(title(page, 'Un número nuevo')).toBeFocused()
   await pressKey(page, button(page, 'Ver los mensajes'))
+  await expect(title(page, 'Un número nuevo')).toBeFocused() // the chat has the same title as the intro, which is gone
 
   if (isPhone(testInfo)) await pressKey(page, button(page, 'Preguntar'))
   const questions = isPhone(testInfo) ? page.getByRole('dialog', { name: 'Preguntas' }) : page.getByRole('complementary')
   const send = questions.getByRole('button', { name: 'Enviar a los dos' })
   await expect(send).not.toHaveAttribute('aria-disabled', 'true') // a person waits for the messages to arrive; a click would wait for us, a key press does not
+  const before = await messagesOfA(page)
   await focusWithTab(page, questions.getByRole('textbox', { name: 'Escribila acá, sin datos personales' }))
   await page.keyboard.type(freeQuestion)
   await pressKey(page, send)
-  await expect(button(page, 'Ir a decidir')).not.toHaveAttribute('aria-disabled', 'true')
+  await answersArrived(page, before)
 
   await pressKey(page, button(page, 'Ir a decidir'))
   await expect(title(page, '¿A quién ayudás?')).toBeFocused()
