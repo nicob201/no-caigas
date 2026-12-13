@@ -35,6 +35,13 @@ test.each([
   'Forrazo.',
   'Culazo.',
   'Trolazo.',
+  'BoLuUdO.',
+  'Cabroncito.',
+  'Culito.',
+  'Tontito.',
+  'Subnormal.',
+  'Retardada.',
+  'La reconcha.',
 ])('"%s" is offensive', (text) => {
   expect(isOffensive(text)).toBe(true)
 })
@@ -55,6 +62,9 @@ test.each([
   'Jugamos con pelotas los jueves.',
   'Un sándwich de salame y queso.',
   'Me computé mal y disputé la reputación.',
+  'Te llevo las bolas de fraile.',
+  // A jab only in an answer: the player may ask it.
+  '¿Ya te olvidaste de mí?',
 ])('"%s" is fine', (text) => {
   expect(isOffensive(text)).toBe(false)
 })

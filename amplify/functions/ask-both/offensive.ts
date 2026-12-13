@@ -3,13 +3,13 @@ import { containsWord } from '../../../src/game/words'
 // What nobody reads on screen, whoever wrote it. Better to lose a good message than to show a bad one.
 // Most words come from two public lists, plus Rioplatense ones:
 // - words/cuss, MIT, Copyright (c) 2016 Titus Wormer: https://github.com/words/cuss
-// - LDNOOBW, CC BY 4.0: https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words
+// - LDNOOBW, CC BY 4.0, Copyright (c) 2012-2020 Shutterstock, Inc.: https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words
 // Licenses: THIRD_PARTY_NOTICES.md.
 // Left out on purpose: the everyday words those lists carry ("huevo", "leche", "pico", "compañero").
 
 // Any word that starts like these, alone or after "re", so no form of them gets through. Written without accents.
 // They are matched with every repetition collapsed ("boluudo"), so none may need a doubled letter.
-const stems = /(?<!\p{L})(?:re|requete|recontra)?(?:chup|bolud|pelotud|pendej|mierd|garch|idiot|imbecil|estupid|tarad|pajer|mogolic|ojet|soret|conchud|culiad|culead|pute|put(?:it|az|on)|forr?az|culaz|trolaz|jod|cag)/iu
+const stems = /(?<!\p{L})(?:re|requete|recontra)?(?:chup|bolud|pelotud|pendej|mierd|garch|idiot|imbecil|estupid|tarad|pajer|mogolic|ojet|soret|conchud|culiad|culead|pute|put(?:it|az|on)|forr?az|culaz|trolaz|cabron|culit|tontit|subnormal|retardad|jod|cag)/iu
 
 // Matched as whole words or phrases.
 const words = `
@@ -52,7 +52,7 @@ petimetre, pezon, picapleitos, picha, pichabrava, pija, pijas, pijo, pillavispas
 pintamonas, piojoso, pitañoso, pito, pitofloro, plomo, pocasluces, polla, pollas, pollopera, polvazo, poronga, poto,
 pringao, prostituta, prostituto, puta, putada, putas, putica, puto, putona, putos, quilombo, quitahipos, racista,
 ramera, rastrapajo, reata, rebañasandias, remame, reputa, reputas, reputo, reputos, retrasada mental,
-retrasado mental, revientabaules, riata,
+retrasado mental, reconcha, revientabaules, riata,
 ridícula, ridículo, rieleches, robaperas, roñosa, roñoso, rulacho, sabandija, sacamuelas, sadico,
 sanguijuela, semen, senil, seno, senos, sexo, sexo oral, sinentraero, singar, sinsustancia, sobarsela, sobo,
 sonajas, sonsa, sonso, sopladores, soplagaitas, soplaguindas, soplanucas, soplapollas, sosco, sudaca, tagarote,
@@ -68,6 +68,7 @@ export function isOffensive(text: string) {
     .normalize('NFD')
     .replace(/[\u0301\u0308]/g, '') // the accents, not the ñ
     .normalize('NFC')
-    .replace(/(\p{L})\1{2,}/gu, '$1') // "Boluuudo" is read as "boludo"
-  return stems.test(plain.replace(/(\p{L})\1/gu, '$1')) || containsWord(plain, words)
+    .replace(/(\p{L})\1{2,}/giu, '$1') // "Boluuudo" is read as "boludo"
+    .replace(/bolas de frailes?/gi, ' ') // a pastry, not "las bolas"
+  return stems.test(plain.replace(/(\p{L})\1/giu, '$1')) || containsWord(plain, words)
 }

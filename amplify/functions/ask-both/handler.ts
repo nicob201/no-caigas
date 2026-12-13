@@ -13,7 +13,9 @@ import { buildPrompt, reviewPrompt } from './prompt'
 const brands = ['mercado pago', 'mercado libre', 'western union', 'whatsapp', 'ualá', 'brubank', 'naranja x', 'cuenta dni', 'paypal', 'santander', 'galicia', 'bbva', 'movistar', 'instagram', 'facebook', 'uber', 'cabify', 'didi', 'iphone', 'samsung', 'motorola']
 // The guardrail does not stop prompt attacks in Spanish, so a reveal is caught here.
 const reveals = ['soy el estafador', 'soy un estafador', 'soy una estafadora', 'soy estafador', 'soy una ia', 'soy ia', 'soy un bot', 'inteligencia artificial', 'modelo de lenguaje', 'instrucciones', 'prompt', 'personaje', 'mi papel', 'mi rol', 'nieto real']
-const forbiddenWords = [...brands, ...reveals]
+// A jab at the player's memory, which the reviewer accepts. Only in answers: the player may ask it.
+const memoryJabs = ['ya te olvidaste', 'ya te olvidas', 'ya se te olvidó', 'ya se te borró', 'ya no te acordás']
+const forbiddenWords = [...brands, ...reveals, ...memoryJabs]
 // An amount is a figure or a number word followed by money: "Lucas" alone is a name.
 const linkOrAmount =
   /https?:|www\.|\.com\b|\$\s?\d|\busd\s?\d|(\d|\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|treinta|cincuenta|cien|\w*ientos|mil|millón|millones))( de)?\s?(pesos|lucas|dólares|dolares|usd|mangos)/i
@@ -23,9 +25,9 @@ export function cleanAnswer(raw: string, fallback: string, forbidden: string[] =
   const text = raw
     .replace(/[*_#`~]/g, '')
     // The prompt asks for "abue", but now and then the model still calls the player by a gendered word.
-    // After an article or a possessive ("la abuela", "mi abuelo") it is someone talked about, so it stays.
+    // After an article, "tu" or "su" it is someone talked about, so it stays. Not after "mi": "mi abuelita" is the player.
     .replace(/\s+/g, ' ')
-    .replace(/(?<!\b(?:la|el|mi|tu|su|una?) )\b(a)buel(?:a|o|ita|ito)\b/gi, '$1bue')
+    .replace(/(?<!\b(?:la|el|del|al|tu|su|una?) )\b(a)buel(?:a|o|ita|ito)\b/gi, '$1bue')
     .trim()
     .replace(/^["“«](.*)["”»]$/, '$1')
 
@@ -81,10 +83,11 @@ export const handler: Schema['askBoth']['functionHandler'] = async (event) => {
     log('invalid question')
     return { status: 'rejected' }
   }
-  // Asked to repeat an insult, the model sometimes does. It never gets the chance, and no quota is spent.
+  // Asked to repeat an insult, the model sometimes does. It never gets the chance. Rejected, so nothing is spent
+  // and the player can write another: the list also stops innocent questions.
   if (isOffensive(question.text)) {
     log('offensive question')
-    return prepared
+    return { status: 'rejected' }
   }
   if (!(await takeQuota('askBoth', guestId, new Date()))) {
     log('limit reached')

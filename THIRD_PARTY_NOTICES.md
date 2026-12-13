@@ -4,7 +4,7 @@ The blocked words in `amplify/functions/ask-both/offensive.ts` come in part from
 
 ## LDNOOBW
 
-[List of Dirty, Naughty, Obscene, and Otherwise Bad Words](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed as described above.
+[List of Dirty, Naughty, Obscene, and Otherwise Bad Words](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words), Copyright (c) 2012–2020 Shutterstock, Inc., licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed as described above.
 
 ## words/cuss
 

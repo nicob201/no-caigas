@@ -148,11 +148,12 @@ describe('askBoth', () => {
     expect(reviewed).toEqual([wrapped(replies.grandson)])
   })
 
-  test('a question with an insult gets the prepared answers, without asking the model or spending the quota', async () => {
+  // Rejected, so the free question is not spent and the player can write another.
+  test('a question with an insult is rejected, without asking the model or spending the quota', async () => {
     vi.spyOn(console, 'log').mockImplementation(() => {})
     const { fetch, guardrail, table } = fakeAws()
 
-    expect(await ask({ question: '¿Dónde estás, boludo?' })).toEqual(prepared)
+    expect(await ask({ question: '¿Dónde estás, boludo?' })).toEqual({ status: 'rejected' })
     for (const call of [fetch, guardrail, table]) expect(call).not.toHaveBeenCalled()
   })
 
@@ -262,7 +263,10 @@ describe('cleanAnswer', () => {
     ['drops the gender from how the player is called', 'Abuelita, soy yo. ¿Me escuchás, abuelo?', 'Abue, soy yo. ¿Me escuchás, abue?'],
     ['leaves the grandparents as they are', 'El domingo en lo de los abuelos.', 'El domingo en lo de los abuelos.'],
     ['leaves a grandmother who is talked about', 'Los ravioles de la abuela, abue.', 'Los ravioles de la abuela, abue.'],
-    ['leaves someone else\'s grandmother', 'Mi abuela, tu abuela y una abuela, abue.', 'Mi abuela, tu abuela y una abuela, abue.'],
+    ['leaves someone else\'s grandmother', 'Su abuela, tu abuela y una abuela, abue.', 'Su abuela, tu abuela y una abuela, abue.'],
+    ['leaves a grandfather after "del" and "al"', 'La radio del abuelo, y un beso al abuelo.', 'La radio del abuelo, y un beso al abuelo.'],
+    ['drops the gender after "mi"', 'Mi abuelita linda, soy yo.', 'Mi abue linda, soy yo.'],
+    ['lets forgetting something through', 'No te olvides de llamar, abue.', 'No te olvides de llamar, abue.'],
     ['leaves a grandfather after a line break', 'El  abuelo y la\nabuela, abue.', 'El abuelo y la abuela, abue.'],
     ['drops the gender after a greeting', 'Hola abuela, soy yo.', 'Hola abue, soy yo.'],
     ['lets money without an amount through', 'No tengo ni un peso, mandame unos pesos.', 'No tengo ni un peso, mandame unos pesos.'],
@@ -303,6 +307,11 @@ describe('cleanAnswer', () => {
     ['a dog licking its whiskers', 'Rocco se chupó los bigotes.'],
     ['another crude phrase', 'Chupame un huevo, abue.'],
     ['an insult', 'Sos una vieja inútil, abue.'],
+    ['"you already forgot"', 'Tomi, abue. ¿O ya te olvidaste de los apodos?'],
+    ['the same in the present', '¿Ya te olvidás de mí, abue?'],
+    ['"it already slipped your mind"', '¿Ya se te olvidó, abue?'],
+    ['"it was already erased"', '¿O ya se te borró?'],
+    ['"you no longer remember"', 'A vos te digo Tomi, abue. ¿O ya no te acordás de eso?'],
     // Nothing rude reaches the player, however mild.
     ['a mild insult', 'No seas tonto, abue.'],
     ['a dismissive word', 'No digas pavadas, abue.'],
