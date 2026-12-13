@@ -56,12 +56,16 @@ async function choose(page: Page, testInfo: TestInfo, contact: Contact, choice: 
   await group.getByRole('radio', { name: choice === 'help' ? 'Ayudar' : 'Bloquear' }).check()
 }
 
-// The grandson is number A, so the choices are for A first and B second.
-async function decide(page: Page, testInfo: TestInfo, forA: Choice, forB: Choice) {
-  await button(page, 'Ir a decidir').click()
+// From the decision screen. The grandson is number A, so the choices are for A first and B second.
+async function confirmDecision(page: Page, testInfo: TestInfo, forA: Choice, forB: Choice) {
   await choose(page, testInfo, 'A', forA)
   await choose(page, testInfo, 'B', forB)
   await button(page, 'Confirmar mi decisión').click()
+}
+
+async function decide(page: Page, testInfo: TestInfo, forA: Choice, forB: Choice) {
+  await button(page, 'Ir a decidir').click()
+  await confirmDecision(page, testInfo, forA, forB)
 }
 
 test('opens on the home of the game, not on the preview', async ({ page }) => {
@@ -284,4 +288,38 @@ test('level 1 can be won using only the keyboard', async ({ page }, testInfo) =>
   await pressKey(page, button(page, 'Confirmar mi decisión'))
 
   await expect(title(page, 'Lo resolviste')).toBeFocused()
+})
+
+// The statistic, on the screen preview: its fake `finish` writes "finish <level> <ending>" to the console and takes
+// 800 ms to answer, with 41 or with nothing.
+const sentToTheStatistic = (page: Page) => {
+  const sent: string[] = []
+  page.on('console', (message) => message.text().startsWith('finish ') && sent.push(message.text()))
+  return sent
+}
+
+test('the figure arrives after the ending is shown, and the count is sent once', async ({ page }, testInfo) => {
+  const sent = sentToTheStatistic(page)
+  await page.goto('/#stat-arrives')
+
+  await confirmDecision(page, testInfo, 'help', 'block')
+
+  await expect(title(page, 'Lo resolviste')).toBeFocused() // the ending does not wait for the figure
+  if (isPhone(testInfo)) await button(page, 'Ver qué hacer').click()
+  await expect(page.getByText(/El 41\s%/)).toBeVisible()
+  expect(sent).toEqual(['finish level1 win'])
+})
+
+test('when the figure fails the ending is still complete', async ({ page }, testInfo) => {
+  const sent = sentToTheStatistic(page)
+  await page.goto('/#stat-fails')
+
+  await confirmDecision(page, testInfo, 'help', 'help')
+
+  await expect(title(page, 'Ayudaste a los dos')).toBeFocused()
+  if (isPhone(testInfo)) await button(page, 'Ver qué hacer').click()
+  await expect(page.getByRole('heading', { name: 'Si te pasa de verdad' })).toBeVisible()
+  await page.waitForTimeout(1_000) // the fake figure takes 800 ms to fail
+  await expect(page.getByText(/de las personas que jugaron/)).toHaveCount(0)
+  expect(sent).toEqual(['finish level1 moneyLost'])
 })

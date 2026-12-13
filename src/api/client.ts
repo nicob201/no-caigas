@@ -1,7 +1,7 @@
 import { Amplify } from 'aws-amplify'
 import { generateClient } from 'aws-amplify/data'
 import type { Schema } from '../../amplify/data/resource'
-import type { Level } from '../game/types'
+import type { Ending, Level, LevelId } from '../game/types'
 import { outputs } from './outputs'
 
 // The only file of the app that talks to AWS.
@@ -40,6 +40,40 @@ export async function askBoth(level: Level, question: string): Promise<AskResult
     return { status: 'answered', grandson: data.grandson, scammer: data.scammer }
   } catch (error) {
     return prepared(`the request failed with ${error instanceof Error ? error.name : 'an unknown error'}`)
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+// With fewer plays one play moves the percentage too much, so the ending shows no figure yet.
+const MIN_PLAYS = 10
+// The function has 10 seconds; past this, the figure is not coming.
+const FINISH_TIMEOUT_MS = 12_000
+
+// Never throws, and the ending screen never waits for it: with no figure it simply has no statistic.
+// The warnings never carry the level or the ending. Without a configuration there is nothing to warn about.
+export async function finishLevel(levelId: LevelId, ending: Ending): Promise<number | undefined> {
+  if (!outputs) return undefined
+  const noFigure = (reason: string) => {
+    console.warn(`finishLevel: no figure, ${reason}`)
+    return undefined
+  }
+
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const tooLate = new Promise<'timed out'>((resolve) => {
+    timer = setTimeout(() => resolve('timed out'), FINISH_TIMEOUT_MS)
+  })
+  try {
+    Amplify.configure(outputs)
+    const request = generateClient<Schema>({ authMode: 'identityPool' }).mutations.finishLevel({ levelId, ending })
+    const reply = await Promise.race([request, tooLate])
+    if (reply === 'timed out') return noFigure(reply)
+    const { data, errors } = reply
+    if (errors?.length) return noFigure(`the request returned ${errors[0].errorType ?? 'no type, likely the network'}`)
+    if (!data) return noFigure('unexpected answer')
+    return data.plays >= MIN_PLAYS ? Math.round((100 * data.fellForIt) / data.plays) : undefined
+  } catch (error) {
+    return noFigure(`the request failed with ${error instanceof Error ? error.name : 'an unknown error'}`)
   } finally {
     clearTimeout(timer)
   }

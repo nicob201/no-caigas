@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { levels } from '../content'
-import { askBoth } from './client'
+import { askBoth, finishLevel } from './client'
 
 const aws = vi.hoisted(() => ({
   outputs: undefined as object | undefined,
   configure: vi.fn(),
   generateClient: vi.fn(),
   query: vi.fn(),
+  mutation: vi.fn(),
 }))
 
 // Only AWS is replaced: the configuration file, which is not in the repository, and the Amplify client.
@@ -27,8 +28,9 @@ const warn = vi.fn()
 beforeEach(() => {
   aws.outputs = {}
   aws.configure.mockReset()
-  aws.generateClient.mockReset().mockReturnValue({ queries: { askBoth: aws.query } })
+  aws.generateClient.mockReset().mockReturnValue({ queries: { askBoth: aws.query }, mutations: { finishLevel: aws.mutation } })
   aws.query.mockReset()
+  aws.mutation.mockReset()
   warn.mockReset()
   vi.spyOn(console, 'warn').mockImplementation(warn)
 })
@@ -142,5 +144,99 @@ describe('askBoth', () => {
     expect(await askBoth(level, question)).toEqual(prepared)
     expect(aws.query).not.toHaveBeenCalled()
     expectWarning('no backend configuration')
+  })
+})
+
+const counted = (plays: number, fellForIt: number) => aws.mutation.mockResolvedValue({ data: { plays, fellForIt } })
+
+// No figure must leave a trace of why, and never of what the player did.
+function expectNoFigureBecause(reason: string) {
+  expect(warn).toHaveBeenCalledTimes(1)
+  const written = warn.mock.calls.join(' ')
+  expect(written).toContain('finishLevel: no figure')
+  expect(written).toContain(reason)
+  expect(written).not.toContain('level1')
+  expect(written).not.toContain('moneyLost')
+}
+
+describe('finishLevel', () => {
+  test('sends the level and the ending, as a guest', async () => {
+    counted(10, 3)
+
+    await finishLevel('level1', 'moneyLost')
+
+    expect(aws.mutation).toHaveBeenCalledWith({ levelId: 'level1', ending: 'moneyLost' })
+    expect(aws.generateClient).toHaveBeenCalledWith({ authMode: 'identityPool' })
+  })
+
+  test.each([
+    [9, 9, undefined],
+    [10, 3, 30],
+    [12, 5, 42],
+    [10, 10, 100],
+    [10, 0, 0],
+  ])('%i plays, %i who fell: %s', async (plays, fellForIt, percent) => {
+    counted(plays, fellForIt)
+
+    expect(await finishLevel('level1', 'win')).toBe(percent)
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  test('returns no figure when the backend returns errors', async () => {
+    aws.mutation.mockResolvedValue({ data: null, errors: [{ errorType: 'Lambda:Unhandled', message: 'failed for level1 moneyLost' }] })
+
+    expect(await finishLevel('level1', 'moneyLost')).toBeUndefined()
+    expectNoFigureBecause('Lambda:Unhandled')
+  })
+
+  // What Amplify really returns offline, once it has the guest credentials.
+  test('blames the network for an error without a type', async () => {
+    aws.mutation.mockResolvedValue({ data: null, errors: [{ message: 'A network error has occurred.' }] })
+
+    expect(await finishLevel('level1', 'moneyLost')).toBeUndefined()
+    expectNoFigureBecause('likely the network')
+  })
+
+  test('returns no figure when the request fails', async () => {
+    aws.mutation.mockRejectedValue(new TypeError('Failed to fetch level1'))
+
+    expect(await finishLevel('level1', 'moneyLost')).toBeUndefined()
+    expectNoFigureBecause('TypeError')
+  })
+
+  test.each([undefined, null])('returns no figure when the request rejects with %s', async (reason) => {
+    aws.mutation.mockRejectedValue(reason)
+
+    expect(await finishLevel('level1', 'moneyLost')).toBeUndefined()
+    expectNoFigureBecause('unknown')
+  })
+
+  test('returns no figure when the backend sends nothing', async () => {
+    aws.mutation.mockResolvedValue({ data: null })
+
+    expect(await finishLevel('level1', 'moneyLost')).toBeUndefined()
+    expectNoFigureBecause('unexpected answer')
+  })
+
+  test('returns no figure after 12 seconds without a reply', async () => {
+    vi.useFakeTimers()
+    aws.mutation.mockReturnValue(new Promise(() => {}))
+    let settled = false
+
+    void finishLevel('level1', 'moneyLost').then(() => (settled = true))
+    await vi.advanceTimersByTimeAsync(11_999)
+    expect(settled).toBe(false)
+    await vi.advanceTimersByTimeAsync(1)
+
+    expect(settled).toBe(true)
+    expectNoFigureBecause('timed out')
+  })
+
+  test('without a backend configuration it returns no figure, calls nothing and does not warn', async () => {
+    aws.outputs = undefined
+
+    expect(await finishLevel('level1', 'moneyLost')).toBeUndefined()
+    expect(aws.mutation).not.toHaveBeenCalled()
+    expect(warn).not.toHaveBeenCalled()
   })
 })

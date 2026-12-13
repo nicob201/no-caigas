@@ -1,5 +1,6 @@
 import { a, type ClientSchema, defineData } from '@aws-amplify/backend'
 import { askBoth } from '../functions/ask-both/resource'
+import { finishLevel } from '../functions/finish-level/resource'
 
 const schema = a.schema({
   AskBothResult: a.customType({
@@ -15,6 +16,16 @@ const schema = a.schema({
     .returns(a.ref('AskBothResult').required())
     .authorization((allow) => [allow.guest()])
     .handler(a.handler.function(askBoth)),
+  FinishLevelResult: a.customType({
+    plays: a.integer().required(),
+    fellForIt: a.integer().required(),
+  }),
+  finishLevel: a
+    .mutation()
+    .arguments({ levelId: a.string().required(), ending: a.string().required() })
+    .returns(a.ref('FinishLevelResult').required())
+    .authorization((allow) => [allow.guest()])
+    .handler(a.handler.function(finishLevel)),
 })
 
 export type Schema = ClientSchema<typeof schema>
