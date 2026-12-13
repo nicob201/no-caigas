@@ -88,7 +88,7 @@ export const endingScreenText = {
   lesson: 'Si te pasa de verdad',
   seeLesson: 'Ver qué hacer',
   stat: (percent: number) =>
-    `El ${percent} % de las personas que jugaron este nivel le mandó plata al estafador.`,
+    `En el ${percent} % de las partidas de este nivel le mandaron plata al estafador.`,
   next: (levelNumber: number) => `Seguir al nivel ${levelNumber}`,
   summary: 'Ver el resumen',
   retry: 'Volver a jugar este nivel',
