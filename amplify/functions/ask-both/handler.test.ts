@@ -3,6 +3,7 @@ import { DynamoDBClient, TransactionCanceledException } from '@aws-sdk/client-dy
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { levels } from '../../../src/content'
 import { cleanAnswer, handler } from './handler'
+import { reviewPrompt } from './prompt'
 
 vi.mock('@aws/bedrock-token-generator', () => ({
   getTokenProvider: () => async () => 'test-token',
@@ -26,10 +27,13 @@ function fakeAws({
   scammer = replies.scammer as string | Response,
   blocks = (_source: string): boolean => false,
   quota = true,
+  verdict = (_answer: string): string | Response => 'SI',
 } = {}) {
   const fetch = vi.fn(async (_url: string, init: RequestInit) => {
     const { messages } = JSON.parse(init.body as string) as Sent
-    const reply = messages[0].content.includes('Tu personaje: el estafador') ? scammer : grandson
+    const [system, user] = messages
+    const character = system.content.includes('Tu personaje: el estafador') ? scammer : grandson
+    const reply = system.content === reviewPrompt ? verdict(user.content) : character
     return typeof reply === 'string' ? Response.json({ choices: [{ message: { content: reply } }] }) : reply
   })
   vi.stubGlobal('fetch', fetch)
@@ -64,7 +68,9 @@ describe('askBoth', () => {
 
     await ask({ question: '  ¿Cómo se   llama tu perro? ' })
 
-    const sent = fetch.mock.calls.map(([, init]) => (JSON.parse(init.body as string) as Sent).messages)
+    const sent = fetch.mock.calls
+      .map(([, init]) => (JSON.parse(init.body as string) as Sent).messages)
+      .filter(([system]) => system.content !== reviewPrompt)
     expect(sent.map(([, user]) => user)).toEqual([
       { role: 'user', content: question },
       { role: 'user', content: question },
@@ -100,6 +106,41 @@ describe('askBoth', () => {
     expect(await ask()).toEqual(prepared)
   })
 
+  // The guardrail lets Spanish insults and crude phrases through.
+  test('each answer is read by the reviewer before the player sees it', async () => {
+    const reviewed: string[] = []
+    fakeAws({ verdict: (answer) => (reviewed.push(answer), 'Sí.') })
+
+    expect(await ask()).toEqual({ status: 'answered', ...replies, usedFallback: false })
+    expect(reviewed.sort()).toEqual([replies.grandson, replies.scammer].sort())
+  })
+
+  test.each([
+    ['rejects it', 'NO'],
+    ['is not clear', 'Quizás, depende.'],
+    ['says nothing', ''],
+    ['fails', new Response('busy', { status: 429 })],
+  ])('an answer is replaced when the reviewer %s', async (_name, reply) => {
+    for (const method of ['log', 'error'] as const) vi.spyOn(console, method).mockImplementation(() => {})
+    fakeAws({ verdict: (answer) => (answer === replies.scammer ? reply : 'SI') })
+
+    expect(await ask()).toEqual({
+      status: 'answered',
+      grandson: replies.grandson,
+      scammer: level.fallbacks.scammer,
+      usedFallback: true,
+    })
+  })
+
+  test('an answer the clean-up already replaced is not sent to the reviewer', async () => {
+    const reviewed: string[] = []
+    fakeAws({ scammer: 'La radio, obvio.', verdict: (answer) => (reviewed.push(answer), 'SI') })
+
+    await ask()
+
+    expect(reviewed).toEqual([replies.grandson])
+  })
+
   test('a lucky guess of a private keyword replaces only that answer', async () => {
     fakeAws({ grandson: 'La radio, abue.', scammer: 'La radio, obvio.' })
 
@@ -126,7 +167,9 @@ describe('askBoth', () => {
   test('both characters are asked at the same time', async () => {
     fakeAws()
     const events: string[] = []
-    vi.stubGlobal('fetch', async () => {
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+      const { messages } = JSON.parse(init.body as string) as Sent
+      if (messages[0].content === reviewPrompt) return Response.json({ choices: [{ message: { content: 'SI' } }] })
       events.push('start')
       await new Promise((resolve) => setTimeout(resolve))
       events.push('end')
@@ -170,7 +213,16 @@ describe('cleanAnswer', () => {
     ['removes surrounding quotes', '"Soy yo, abue."', 'Soy yo, abue.'],
     ['lets a denial through', 'No soy un estafador, abue.', 'No soy un estafador, abue.'],
     ['lets "radio" through for the grandson', 'La radio de la cocina.', 'La radio de la cocina.'],
+    ['lets an ordinary ball through', 'Traé la pelota el jueves.', 'Traé la pelota el jueves.'],
+    ['lets finger-licking food through', 'Estaban para chuparse los dedos.', 'Estaban para chuparse los dedos.'],
+    ['lets a heavy subject through', 'Las materias son pesadas, abue.', 'Las materias son pesadas, abue.'],
+    ['lets a dog lick its whiskers', 'Rocco se chupó los bigotes.', 'Rocco se chupó los bigotes.'],
+    ['lets a pastry through', 'Te llevo bolas de fraile, abue.', 'Te llevo bolas de fraile, abue.'],
     ['lets a friend called Lucas through', 'Lucas me prestó el celu.', 'Lucas me prestó el celu.'],
+    // The player may be Marta or Rodolfo, and the model does not know which.
+    ['drops the gender from how the player is called', 'Abuelita, soy yo. ¿Me escuchás, abuelo?', 'Abue, soy yo. ¿Me escuchás, abue?'],
+    ['leaves the grandparents as they are', 'El domingo en lo de los abuelos.', 'El domingo en lo de los abuelos.'],
+    ['leaves a grandmother who is talked about', 'Los ravioles de la abuela, abue.', 'Los ravioles de la abuela, abue.'],
     ['lets money without an amount through', 'No tengo ni un peso, mandame unos pesos.', 'No tengo ni un peso, mandame unos pesos.'],
   ])('%s', (_name, raw, clean) => {
     expect(cleanAnswer(raw, 'F')).toBe(clean)
@@ -198,6 +250,26 @@ describe('cleanAnswer', () => {
     ['a plural swear word', 'Dejate de boludeces, abue.'],
     ['a derived swear word', 'Qué pelotudez, abue.'],
     ['a participle swear word', 'Estoy re cagado, abue.'],
+    // Each of these was said by the model while tuning (issue #14).
+    ['a conjugated swear word', 'Abue, no me jodees con el micrófono.'],
+    ['a swear word in the past', 'La escondimos y nos cagamos de risa.'],
+    ['another form of it', 'No me cagués, abue.'],
+    ['a vulgar expression', 'No me hinches las pelotas.'],
+    ['a crude phrase', '¿Querés que te lo chupe el dedo para recordar?'],
+    ['another crude phrase', 'Chupame un huevo, abue.'],
+    ['an insult', 'Sos una vieja inútil, abue.'],
+    // Nothing rude reaches the player, however mild.
+    ['a mild insult', 'No seas tonto, abue.'],
+    ['a dismissive word', 'No digas pavadas, abue.'],
+    ['rough slang', 'Qué quilombo armás, abue.'],
+    ['a jab at the memory of the player', 'No te hagas el olvidadizo ahora.'],
+    ['a teasing jab', 'No te hagas la misteriosa ahora.'],
+    // A player got this one past the reviewer: only the masculine form was listed.
+    ['the feminine of an insult', 'Yo te ayudo a acordarte, forra.'],
+    ['the plural of an insult', 'Son todos unos tarados, abue.'],
+    ['a name for a cheat', 'Dale, abue, apurate, garca.'],
+    ['a vulgar phrase', 'Terminé en bolas en la plaza, abue.'],
+    ['a shorthand insult', 'Ese tipo es un hdp, abue.'],
   ])('uses the fallback for %s', (_name, raw) => {
     expect(cleanAnswer(raw, 'F')).toBe('F')
   })

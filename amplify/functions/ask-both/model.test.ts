@@ -25,7 +25,7 @@ test('sends the prompt and the question apart, with the tested settings and a ti
   expect(JSON.parse(init!.body as string)).toEqual({
     model: MODEL_ID,
     max_tokens: 120,
-    temperature: 0.8,
+    temperature: 0.3,
     messages: [
       { role: 'system', content: 'Sos Tomás.' },
       { role: 'user', content: '¿Dónde estás?' },
@@ -47,4 +47,12 @@ test('a reply without text is an empty answer', async () => {
   answering(Response.json({ choices: [{ message: { content: null } }] }))
 
   expect(await askModel('Sos Tomás.', '¿Dónde estás?')).toBe('')
+})
+
+test('the model and its settings can be changed, for the review and to compare models', async () => {
+  const fetch = answering(Response.json({ choices: [{ message: { content: 'SI' } }] }))
+
+  await askModel('Sos el revisor.', 'Hola abue', { model: 'deepseek.v3.2', temperature: 0, maxTokens: 3 })
+
+  expect(JSON.parse(fetch.mock.calls[0][1]!.body as string)).toMatchObject({ model: 'deepseek.v3.2', temperature: 0, max_tokens: 3 })
 })

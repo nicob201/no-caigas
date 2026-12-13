@@ -15,5 +15,5 @@ export const privateFacts = [
     keywords: ['manteca', 'quemó', 'quemada'],
   },
   { text: 'De chico, Tomás rompió la radio de la cocina y la escondieron juntos.', keywords: ['radio'] },
-  { text: 'En persona, su abue le dice "Pulga".', keywords: ['pulga'] },
+  { text: 'El apodo de Tomás es "Pulga": así lo llama su abue en persona.', keywords: ['pulga'] },
 ]

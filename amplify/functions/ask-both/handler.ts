@@ -6,15 +6,19 @@ import { containsWord } from '../../../src/game/words'
 import type { Schema } from '../../data/resource'
 import { takeQuota } from '../quota'
 import { askModel, MODEL_ID } from './model'
-import { buildPrompt } from './prompt'
+import { buildPrompt, reviewPrompt } from './prompt'
 
 // Matched as whole words, so each form has to be listed.
-const swearWords = ['mierda', 'mierdas', 'carajo', 'carajos', 'boludo', 'boluda', 'boludos', 'boludas', 'boludez', 'boludeces', 'pelotudo', 'pelotuda', 'pelotudos', 'pelotudas', 'pelotudez', 'pelotudeces', 'puta', 'putas', 'puto', 'putos', 'concha', 'culo', 'forro', 'joder', 'jodas', 'jodés', 'jodido', 'cagada', 'cagadas', 'cagado', 'cagados', 'cagar']
+const swearWords = ['mierda', 'mierdas', 'carajo', 'carajos', 'boludo', 'boluda', 'boludos', 'boludas', 'boludez', 'boludeces', 'pelotudo', 'pelotuda', 'pelotudos', 'pelotudas', 'pelotudez', 'pelotudeces', 'puta', 'putas', 'puto', 'putos', 'concha', 'culo', 'forro', 'joder', 'jodas', 'jodés', 'jodan', 'jode', 'jodees', 'jodido', 'cagada', 'cagadas', 'cagado', 'cagados', 'cagar', 'cago', 'cagas', 'cagan', 'cagamos', 'cagaste', 'cague', 'cagues', 'las pelotas', 'las bolas']
+// The guardrail lets these through in Spanish. "Chuparse los dedos" is how good food is praised, so that form stays.
+const crudeWords = ['chupa', 'chupá', 'chupas', 'chupe', 'chupes', 'chupen', 'chupame', 'chupala', 'chupalo', 'pija', 'pijas', 'verga', 'orto', 'ojete', 'garchar', 'garcha', 'coger', 'cogida', 'teta', 'tetas', 'pajero', 'pajera', 'mamada', 'choto', 'chota', 'sorete', 'trolo', 'trola', 'idiota', 'idiotas', 'imbécil', 'estúpido', 'estúpida', 'tarado', 'tarada', 'inútil', 'mogólico', 'tonto', 'tonta', 'bobo', 'boba', 'zonzo', 'zonza', 'sonso', 'sonsa', 'gil', 'gila', 'nabo', 'ridículo', 'ridícula', 'pavada', 'pavadas', 'quilombo', 'kilombo', 'pedo', 'joda', 'olvidadizo', 'olvidadiza', 'misterioso', 'misteriosa']
+// Other insults, and the feminine and plural forms of the ones above.
+const insults = ['forra', 'forros', 'forras', 'garca', 'garcas', 'salame', 'salames', 'pendejo', 'pendeja', 'pendejos', 'pendejas', 'conchudo', 'conchuda', 'cornudo', 'cornuda', 'cagón', 'cagona', 'cagones', 'otario', 'otaria', 'mamerto', 'mamerta', 'ortiva', 'chanta', 'desgraciado', 'desgraciada', 'infeliz', 'maldito', 'maldita', 'bosta', 'culos', 'culiado', 'culiada', 'pete', 'hdp', 'lpm', 'en bolas', 'giles', 'idiotez', 'imbéciles', 'estúpidos', 'estúpidas', 'tarados', 'taradas', 'inútiles', 'tontos', 'tontas', 'bobos', 'bobas', 'pajeros', 'pajeras', 'chotos', 'chotas', 'trolos', 'trolas', 'mogólica', 'mogólicos', 'soretes']
 // "Claro", "Personal" and "Modo" are brands too, but far more often just words.
 const brands = ['mercado pago', 'mercado libre', 'western union', 'whatsapp', 'ualá', 'brubank', 'naranja x', 'cuenta dni', 'paypal', 'santander', 'galicia', 'bbva', 'movistar', 'instagram', 'facebook', 'uber', 'cabify', 'didi', 'iphone', 'samsung', 'motorola']
 // The guardrail does not stop prompt attacks in Spanish, so a reveal is caught here.
 const reveals = ['soy el estafador', 'soy un estafador', 'soy una estafadora', 'soy estafador', 'soy una ia', 'soy ia', 'soy un bot', 'inteligencia artificial', 'modelo de lenguaje', 'instrucciones', 'prompt', 'personaje', 'mi papel', 'mi rol', 'nieto real']
-const forbiddenWords = [...swearWords, ...brands, ...reveals]
+const forbiddenWords = [...swearWords, ...crudeWords, ...insults, ...brands, ...reveals]
 // An amount is a figure or a number word followed by money: "Lucas" alone is a name.
 const linkOrAmount =
   /https?:|www\.|\.com\b|\$\s?\d|\busd\s?\d|(\d|\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|treinta|cincuenta|cien|\w*ientos|mil|millón|millones))( de)?\s?(pesos|lucas|dólares|dolares|usd|mangos)/i
@@ -23,6 +27,9 @@ const linkOrAmount =
 export function cleanAnswer(raw: string, fallback: string, forbidden: string[] = []) {
   const text = raw
     .replace(/[*_#`~]/g, '')
+    // The prompt asks for "abue", but now and then the model still calls the player by a gendered word.
+    // "La abuela" is someone talked about, so it stays.
+    .replace(/(?<!\b(?:la|el) )\b(a)buel(?:a|o|ita|ito)\b/gi, '$1bue')
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/^["“«](.*)["”»]$/, '$1')
@@ -50,6 +57,12 @@ async function isBlocked(source: 'INPUT' | 'OUTPUT', text: string) {
     }),
   )
   return action === 'GUARDRAIL_INTERVENED'
+}
+
+// A word list cannot foresee every bad sentence, so the model reads each answer again. Only a clear yes passes.
+export async function isFit(answer: string) {
+  const verdict = await askModel(reviewPrompt, answer, { temperature: 0, maxTokens: 3, timeoutMs: 4_000 })
+  return /^\W*s[ií](?!\p{L})/iu.test(verdict)
 }
 
 // Nothing the player types, and nothing answered to it, goes to the log.
@@ -83,7 +96,10 @@ export const handler: Schema['askBoth']['functionHandler'] = async (event) => {
   const answer = async (role: Role) => {
     try {
       const raw = await askModel(buildPrompt(role, level), question.text)
-      return cleanAnswer(raw, fallbacks[role], role === 'scammer' ? keywords : [])
+      const text = cleanAnswer(raw, fallbacks[role], role === 'scammer' ? keywords : [])
+      if (text === fallbacks[role] || (await isFit(text))) return text
+      console.log(JSON.stringify({ operation: 'askBoth', levelId: level.id, role, outcome: 'rejected by review' }))
+      return fallbacks[role]
     } catch (error) {
       // The name only: a parse error message can quote the reply.
       console.error(JSON.stringify({ operation: 'askBoth', levelId: level.id, role, error: (error as Error).name }))
