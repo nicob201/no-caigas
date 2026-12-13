@@ -9,7 +9,7 @@ export const level1: Level = {
     'Son las nueve de la noche. A tu nieto Tomás le robaron el celular. Te escriben dos números que no conocés, y los dos dicen ser él.',
   situation: {
     grandson:
-      'Esta noche te robaron el celular. Estás cerca de la terminal, con un teléfono que te prestó la señora de un kiosco, y querés tomar un taxi a casa.',
+      'Esta noche te robaron el celular. Estás cerca de la terminal, con un teléfono que te prestó la señora de un kiosco, y querés tomar un taxi a casa. Estás nervioso.',
     scammer:
       'Fingís ser Tomás. Decís que te robaron el celular, que estás cerca de la facultad con un teléfono que te prestó un chico y que necesitás plata para volver.',
   },
