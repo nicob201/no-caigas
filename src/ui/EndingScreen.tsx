@@ -17,11 +17,13 @@ type Props = {
 }
 
 const contacts: ContactId[] = ['A', 'B']
+const SETTLE_MS = 600
 
 export function EndingScreen({ levelNumber, totalLevels, title, view, decisions, onRetry, onNext }: Props) {
   const uid = useId()
   const titleRef = useTitleFocus()
   const [step, setStep] = useState<1 | 2>(1) // on a phone: what happened, then what to do
+  const [settling, setSettling] = useState(false)
   const lessonTitle = useRef<HTMLHeadingElement>(null)
 
   // The second step is like a new screen, so the focus moves to its title.
@@ -29,8 +31,20 @@ export function EndingScreen({ levelNumber, totalLevels, title, view, decisions,
     if (step === 2) lessonTitle.current?.focus()
   }, [step])
 
+  // The buttons of step 2 sit where "Ver qué hacer" was, so the second tap of a double tap must not reach them.
+  useEffect(() => {
+    if (!settling) return
+    const timer = setTimeout(() => setSettling(false), SETTLE_MS)
+    return () => clearTimeout(timer)
+  }, [settling])
+
+  function seeLesson() {
+    setStep(2)
+    setSettling(true)
+  }
+
   return (
-    <main className="sheet sheet-wide ending" data-step={step}>
+    <main className="sheet sheet-wide ending" data-step={step} data-settling={settling || undefined}>
       <div className="ending-step">
         <div className="ending-body stack">
           <div className="stack-small">
@@ -62,7 +76,7 @@ export function EndingScreen({ levelNumber, totalLevels, title, view, decisions,
             <p className="text-large">{view.clue}</p>
           </section>
         </div>
-        <button type="button" className="btn btn-primary btn-large see-lesson" onClick={() => setStep(2)}>
+        <button type="button" className="btn btn-primary btn-large see-lesson" onClick={seeLesson}>
           {t.seeLesson}
         </button>
       </div>

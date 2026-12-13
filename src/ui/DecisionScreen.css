@@ -30,17 +30,36 @@
   align-content: start;
   gap: var(--space-3);
 }
-.card .msg {
+.card-body > .stack-small .msg {
   max-width: 100%;
   background: var(--surface);
+}
+/* The last message is the end of the conversation, so it steps aside while the conversation is open. */
+.card-body:has(details[open]) > .stack-small {
+  display: none;
 }
 .card summary {
   display: flex;
   align-items: center;
+  gap: var(--space-2);
   min-height: 3rem;
   color: var(--accent);
   font-weight: 700;
   cursor: pointer;
+}
+/* display: flex takes the native triangle away, so the arrow is drawn here. */
+.card summary::after {
+  content: '';
+  width: 0.6em;
+  height: 0.6em;
+  margin-bottom: 0.2em;
+  border-right: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  transform: rotate(45deg);
+}
+.card details[open] > summary::after {
+  margin-bottom: -0.2em;
+  transform: rotate(-135deg);
 }
 .card details .messages {
   margin-top: var(--space-2);
@@ -105,8 +124,9 @@
   display: none;
 }
 
-/* Computer and tablet: the sheet stops at the screen, so a conversation that is opened scrolls inside its card. */
-@media (min-width: 48rem) {
+/* Computer and tablet: the sheet stops at the screen, so a conversation that is opened scrolls inside its card.
+   A window lower than the closed screen (45.5rem at 1180px wide and up) has no room for that, so the page scrolls instead. */
+@media (min-width: 48rem) and (min-height: 46rem) {
   .decision {
     display: flex;
     flex-direction: column;

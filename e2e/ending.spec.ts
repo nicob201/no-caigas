@@ -122,6 +122,27 @@ test.describe('on a phone', () => {
     await expect(title(page, 'Lo resolviste')).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Ver qué hacer' })).toHaveCount(0)
   })
+
+  // The buttons of the second step sit where "Ver qué hacer" was, so a hurried second tap would press one of them.
+  for (const [width, height] of [
+    [412, 915],
+    [390, 844],
+    [360, 640],
+  ]) {
+    test(`a double tap on "Ver qué hacer" keeps the lesson at ${width}×${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('/#ending-win')
+      const box = (await page.getByRole('button', { name: 'Ver qué hacer' }).boundingBox())!
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+
+      await page.touchscreen.tap(x, y)
+      await page.waitForTimeout(120)
+      await page.touchscreen.tap(x, y)
+
+      await expect(lesson(page)).toBeVisible()
+      await expect(page).toHaveURL(/#ending-win$/) // "Volver a jugar" would have left for the chat
+    })
+  }
 })
 
 test.describe('on a computer', () => {

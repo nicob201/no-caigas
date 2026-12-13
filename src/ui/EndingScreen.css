@@ -99,6 +99,11 @@
   border-top: 2px dashed var(--line);
 }
 
+/* Set for a moment when step 2 opens: the second tap of a double tap on "Ver qué hacer" lands here. */
+.ending[data-settling] .actions {
+  pointer-events: none;
+}
+
 /* Phone: one step at a time, as tall as the screen. Only the middle scrolls, on phones too low for it. */
 @media (max-width: 47.99rem) {
   .ending {

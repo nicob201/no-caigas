@@ -1,4 +1,4 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test'
 
 // shortcut: these drive the screen preview; task 13 moves them onto the real game once task 6 wires it.
 
@@ -113,6 +113,48 @@ test('"Ver toda la conversación" shows what the player asked too', async ({ pag
   await expect(cardA.getByText('Sí, fue un susto nomás.')).toBeVisible()
 })
 
+test('"Ver toda la conversación" shows with an arrow whether it is open', async ({ page }) => {
+  await page.goto('/#decision')
+  const summary = page.getByRole('region', { name: 'Número A' }).getByText('Ver toda la conversación')
+  const arrow = () => summary.evaluate((el) => getComputedStyle(el, '::after').transform)
+  const closed = await arrow()
+
+  await summary.click()
+
+  expect(closed).not.toBe('none')
+  expect(await arrow()).not.toBe(closed)
+})
+
+test('while the whole conversation is open, its last message is not shown twice', async ({ page }) => {
+  await page.goto('/#decision')
+  const cardA = page.getByRole('region', { name: 'Número A' })
+  const closingOfA = cardA.getByText('Abue, tengo que devolver el teléfono.').filter({ visible: true })
+  await expect(closingOfA).toHaveCount(1)
+  await expect(cardA.getByRole('button', { name: 'Escuchar' })).toBeVisible()
+
+  await cardA.getByText('Ver toda la conversación').click()
+
+  await expect(closingOfA).toHaveCount(1) // the one in the conversation
+  await expect(cardA.getByRole('button', { name: 'Escuchar' })).toBeHidden()
+
+  await cardA.getByText('Ver toda la conversación').click()
+
+  await expect(cardA.getByText('Su último mensaje')).toBeVisible()
+  await expect(cardA.getByRole('button', { name: 'Escuchar' })).toBeVisible()
+})
+
+test('in the whole conversation, what the player asked keeps its own bubble colour', async ({ page }) => {
+  await page.goto('/#decision')
+  const cardA = page.getByRole('region', { name: 'Número A' })
+  await cardA.getByText('Ver toda la conversación').click()
+  const background = (bubble: Locator) => bubble.evaluate((el) => getComputedStyle(el).backgroundColor)
+
+  const asked = await background(cardA.locator('.messages .msg-player').first())
+  const answered = await background(cardA.locator('.messages .msg-contact').first())
+
+  expect(asked).not.toBe(answered)
+})
+
 test.describe('on a phone', () => {
   test.skip(({ isMobile }) => !isMobile, 'a computer shows both numbers at once')
 
@@ -173,3 +215,55 @@ test('"Confirmar" and its hint sit at the bottom of a tall phone, within reach o
 
   expect(844 - (box.y + box.height)).toBeLessThan(40)
 })
+
+// What of the conversation of Número A shows inside its card right after opening it, in pixels.
+const conversationSeen = (page: Page) =>
+  page.evaluate(() => {
+    const body = document.querySelector('.card-A .card-body')!.getBoundingClientRect()
+    const list = document.querySelector('.card-A .messages')!.getBoundingClientRect()
+    return Math.max(0, Math.min(list.bottom, body.bottom) - Math.max(list.top, body.top))
+  })
+
+// What a card has to scroll inside itself, in pixels: the part of its content that is cut off.
+const cutOffInCards = (page: Page) =>
+  page.evaluate(() => Math.max(...[...document.querySelectorAll('.card-body')].map((body) => body.scrollHeight - body.clientHeight)))
+
+// Below 46rem (736 px) the closed screen no longer fits, so the page scrolls; the first sits just under it.
+const lowComputerWindows = [
+  [1280, 735],
+  [1366, 657],
+  [1280, 600],
+  [1093, 520],
+]
+
+// A 320 px wide phone has room for one message and a half.
+const seenAtLeast = (width: number) => (width < 340 ? 60 : 100)
+
+for (const [width, height] of [...sizes, ...lowComputerWindows]) {
+  test(`at ${width}×${height} the opened conversation shows at least ${seenAtLeast(width)} px of messages`, async ({ page }, testInfo) => {
+    test.skip(isPhone(testInfo), 'the sizes are set by the test, so one project is enough')
+    await page.setViewportSize({ width, height })
+    await page.goto('/#decision')
+
+    await page.getByText('Ver toda la conversación').first().click()
+
+    expect(await conversationSeen(page)).toBeGreaterThanOrEqual(seenAtLeast(width))
+  })
+}
+
+// A low computer window lets the page scroll instead: shrinking the card would cut its messages off.
+// The 736 px one is the lowest window that still keeps the card to the screen: the closed screen has to fit in it.
+for (const [width, height] of [...lowComputerWindows, [1280, 736], [1024, 768], [1280, 800]]) {
+  const low = lowComputerWindows.some(([w, h]) => w === width && h === height)
+  test(`at ${width}×${height} a card cuts nothing off${low ? ', not even with the conversation open' : ' while the conversation is closed'}`, async ({ page }, testInfo) => {
+    test.skip(isPhone(testInfo), 'the sizes are set by the test, so one project is enough')
+    await page.setViewportSize({ width, height })
+    await page.goto('/#decision')
+    expect(await cutOffInCards(page)).toBeLessThanOrEqual(0)
+
+    if (!low) return // a capped card scrolls its open conversation inside itself
+    await page.getByText('Ver toda la conversación').first().click()
+
+    expect(await cutOffInCards(page)).toBeLessThanOrEqual(0)
+  })
+}

@@ -233,7 +233,7 @@ Phone                              Computer
 
 "Ayudar" and "Bloquear" are a radio group with an icon and a label each. The chosen one turns solid blue with a check mark. "Ver toda la conversación" is a native `<details>`. The decision can change until the player confirms it.
 
-On a phone the two cards do not fit in one screen, so it shows one number at a time behind tabs, like the chat. Each tab shows what was chosen for that number. The screen is as tall as the phone: when the whole conversation is open, only the messages scroll, and the choices and "Confirmar" stay in view. On a computer and a tablet the sheet also stops at the screen, so an opened conversation scrolls inside its card.
+On a phone the two cards do not fit in one screen, so it shows one number at a time behind tabs, like the chat. Each tab shows what was chosen for that number. The screen is as tall as the phone: when the whole conversation is open, only the messages scroll, and the choices and "Confirmar" stay in view. While the whole conversation is open, its last message steps aside, since it is the end of it. On a computer and a tablet the sheet also stops at the screen, so an opened conversation scrolls inside its card; in a window lower than the closed screen (46 rem) the page scrolls instead, so the card never cuts its messages off.
 
 ### Ending and lesson
 
@@ -265,7 +265,7 @@ On a phone the two cards do not fit in one screen, so it shows one number at a t
 
 On a computer the ending is one screen in two columns: what happened on the left, the fridge note, the figure and the buttons on the right.
 
-On a phone it does not fit in one screen, so it comes in two steps, each as tall as the phone. Step 1 is what happened: the title, the text, who was who (the two cards side by side) and the clue, then "Ver qué hacer". Step 2 is the fridge note, the figure and the buttons. On phones too low for a step, only its middle scrolls and the buttons stay in view.
+On a phone it does not fit in one screen, so it comes in two steps, each as tall as the phone. Step 1 is what happened: the title, the text, who was who (the two cards side by side) and the clue, then "Ver qué hacer". Step 2 is the fridge note, the figure and the buttons. On phones too low for a step, only its middle scrolls and the buttons stay in view. For 0.6 s after step 2 opens its buttons ignore taps, so the second tap of a double tap on "Ver qué hacer" cannot press the one that takes its place.
 
 ### Final summary
 
