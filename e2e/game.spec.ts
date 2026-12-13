@@ -1,6 +1,6 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test'
 
-// The game itself, from "/". Task 13 grows this into the full journeys and moves the screen specs onto it.
+// The game itself, from "/": the four journeys of task 13. Moving the screen specs onto it is still to do.
 
 type Contact = 'A' | 'B'
 type Choice = 'help' | 'block'
@@ -149,4 +149,91 @@ test('without the AI the free question still gets answers, and the reason is log
 
   expect(warnings).toContain('askBoth: prepared answers used, no backend configuration')
   expect(warnings.join(' ')).not.toContain('kiosco')
+})
+
+// On a phone the buttons of the ending sit on the second step.
+async function endingButton(page: Page, testInfo: TestInfo, name: string) {
+  if (isPhone(testInfo)) await button(page, 'Ver qué hacer').click()
+  await button(page, name).click()
+}
+
+// The answers belong to each level, so the journeys that cross several levels only wait for them to arrive.
+async function askAnyFreeQuestion(page: Page, testInfo: TestInfo) {
+  await sendFreeQuestion(page, testInfo, freeQuestion)
+  await expect(button(page, 'Ir a decidir')).not.toHaveAttribute('aria-disabled', 'true')
+}
+
+test('the three levels can be played to the summary, which counts the cases solved', async ({ page }, testInfo) => {
+  await page.goto('/')
+  await button(page, 'Empezar').click()
+  await button(page, 'Empezar el nivel 1').click()
+
+  const levels: [Choice, Choice, string][] = [
+    ['help', 'block', 'Lo resolviste'],
+    ['block', 'block', 'Bloqueaste a los dos'], // not solved, so the count is not just "all of them"
+    ['help', 'block', 'Lo resolviste'],
+  ]
+  for (const [index, [forA, forB, ending]] of levels.entries()) {
+    await expect(page.getByText(`Nivel ${index + 1} de 3`)).toBeVisible()
+    await button(page, 'Ver los mensajes').click()
+    await askAnyFreeQuestion(page, testInfo)
+    await decide(page, testInfo, forA, forB)
+    await expect(title(page, ending)).toBeFocused()
+    await endingButton(page, testInfo, index < levels.length - 1 ? `Seguir al nivel ${index + 2}` : 'Ver el resumen')
+  }
+
+  await expect(title(page, 'Resolviste 2 de 3 casos')).toBeFocused()
+})
+
+// Keyboard only: Tab until the control has the focus, so nothing is clicked and no number of Tab presses is hard-coded.
+async function focusWithTab(page: Page, target: Locator, key = 'Tab') {
+  for (let presses = 0; presses < 40; presses++) {
+    if (await target.evaluate((element) => element === document.activeElement)) return
+    await page.keyboard.press(key)
+  }
+  await expect(target).toBeFocused()
+}
+
+async function pressKey(page: Page, target: Locator, key = 'Enter') {
+  await focusWithTab(page, target)
+  await page.keyboard.press(key)
+}
+
+// The first radio is where Tab lands in a group with nothing chosen: Space picks it, the arrow moves to the second and picks that one.
+async function chooseWithKeyboard(page: Page, contact: Contact, choice: Choice) {
+  const group = page.getByRole('group', { name: `¿Qué hacés con el Número ${contact}?` })
+  await focusWithTab(page, group.getByRole('radio', { name: 'Ayudar' }))
+  await page.keyboard.press(choice === 'help' ? 'Space' : 'ArrowRight')
+}
+
+test('level 1 can be won using only the keyboard', async ({ page }, testInfo) => {
+  await page.goto('/')
+  await expect(title(page, 'No caigas')).toBeFocused()
+  await pressKey(page, button(page, 'Empezar'))
+  await expect(title(page, 'Cómo se juega')).toBeFocused()
+  await pressKey(page, button(page, 'Empezar el nivel 1'))
+  await expect(title(page, 'Un número nuevo')).toBeFocused()
+  await pressKey(page, button(page, 'Ver los mensajes'))
+
+  if (isPhone(testInfo)) await pressKey(page, button(page, 'Preguntar'))
+  const questions = isPhone(testInfo) ? page.getByRole('dialog', { name: 'Preguntas' }) : page.getByRole('complementary')
+  const send = questions.getByRole('button', { name: 'Enviar a los dos' })
+  await expect(send).not.toHaveAttribute('aria-disabled', 'true') // a person waits for the messages to arrive; a click would wait for us, a key press does not
+  await focusWithTab(page, questions.getByRole('textbox', { name: 'Escribila acá, sin datos personales' }))
+  await page.keyboard.type(freeQuestion)
+  await pressKey(page, send)
+  await expect(button(page, 'Ir a decidir')).not.toHaveAttribute('aria-disabled', 'true')
+
+  await pressKey(page, button(page, 'Ir a decidir'))
+  await expect(title(page, '¿A quién ayudás?')).toBeFocused()
+  await chooseWithKeyboard(page, 'A', 'help')
+  if (isPhone(testInfo)) {
+    // The numbers sit behind tabs: back to the open one, and the arrow opens the other.
+    await focusWithTab(page, page.getByRole('tab', { name: /Número A/ }), 'Shift+Tab')
+    await page.keyboard.press('ArrowRight')
+  }
+  await chooseWithKeyboard(page, 'B', 'block')
+  await pressKey(page, button(page, 'Confirmar mi decisión'))
+
+  await expect(title(page, 'Lo resolviste')).toBeFocused()
 })

@@ -449,6 +449,7 @@ function askBoth(level: Level, question: string): Promise<AskResult>   // never 
   2. Play all the levels to the summary, which says how many were solved.
   3. Write a free question with an email, see the notice, then send a valid one and get two answers.
   4. Choose the worst ending, retry the level and win.
+  The four are in `e2e/game.spec.ts`. Journey 2 wins levels 1 and 3 and blocks both numbers in level 2, so the summary says "2 de 3" and not just "all of them".
 - [ ] Move the screen specs from the screen preview onto the game. (`e2e` already runs in the `checks` job, installing only Chromium.)
 
 ---
