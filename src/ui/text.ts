@@ -1,4 +1,5 @@
 import { MAX_QUESTIONS } from '../game/engine'
+import type { ContactId, Ending } from '../game/types'
 
 // Copied word for word from the "Notices" section of docs/levels.md.
 export const notices = {
@@ -51,4 +52,44 @@ export const listenText = {
   loading: 'Cargando…',
   playing: 'Detener',
   unavailable: 'Audio no disponible',
+}
+
+export const contactLabel = (id: ContactId) => `Número ${id}` // the same label the chats use
+
+export const decisionText = {
+  title: '¿A quién ayudás?',
+  intro: 'Los dos te mandaron un último mensaje. Podés cambiar tu elección hasta confirmar.',
+  numbers: 'Números',
+  notChosen: 'Sin elegir',
+  lastMessage: 'Su último mensaje',
+  wholeConversation: 'Ver toda la conversación',
+  whatToDo: (label: string) => `¿Qué hacés con el ${label}?`,
+  help: 'Ayudar',
+  block: 'Bloquear',
+  confirm: 'Confirmar mi decisión',
+  missingOne: (label: string) => `Falta elegir qué hacer con el ${label}.`,
+  missingBoth: 'Elegí qué hacer con los dos números.',
+}
+
+export const endingScreenText = {
+  titles: {
+    win: 'Lo resolviste',
+    moneyLost: 'Ayudaste a los dos',
+    stranded: 'Bloqueaste a los dos',
+    worst: 'Ayudaste al estafador',
+  } satisfies Record<Ending, string>,
+  levelAndTitle: (levelNumber: number, totalLevels: number, title: string) =>
+    `${levelOf(levelNumber, totalLevels)}: ${title}`,
+  grandson: 'Era Tomás, tu nieto',
+  scammer: 'Era el estafador',
+  helped: 'Lo ayudaste',
+  blocked: 'Lo bloqueaste',
+  clue: 'La pista',
+  lesson: 'Si te pasa de verdad',
+  seeLesson: 'Ver qué hacer',
+  stat: (percent: number) =>
+    `El ${percent} % de las personas que jugaron este nivel le mandó plata al estafador.`,
+  next: (levelNumber: number) => `Seguir al nivel ${levelNumber}`,
+  summary: 'Ver el resumen',
+  retry: 'Volver a jugar este nivel',
 }

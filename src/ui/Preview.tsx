@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useState } from 'react'
-import { levels } from '../content'
+import { endingTexts, levels } from '../content'
 import {
   createInitialState,
   createReducer,
@@ -9,8 +9,10 @@ import {
   toQuestionOptions,
 } from '../game/engine'
 import { validateQuestion } from '../game/question'
-import type { GameAction, GameState } from '../game/types'
+import type { ChatView, ContactId, Decision, Ending, GameAction, GameState } from '../game/types'
 import { ChatScreen } from './ChatScreen'
+import { DecisionScreen } from './DecisionScreen'
+import { EndingScreen } from './EndingScreen'
 import { notices } from './text'
 
 // shortcut: a gallery of screens with sample data, for review on a phone; task 6 replaces it with the game.
@@ -30,6 +32,26 @@ const opened = () =>
     { type: 'openChat' },
   )
 
+const other = (id: ContactId): ContactId => (id === 'A' ? 'B' : 'A')
+const atDecision = () => play(opened(), ...ask('where', 'call'), { type: 'readyToDecide' })
+// What the player chose for the grandson and for the scammer, for each ending.
+const choicesFor: Record<Ending, [Decision, Decision]> = {
+  win: ['help', 'block'],
+  moneyLost: ['help', 'help'],
+  stranded: ['block', 'block'],
+  worst: ['block', 'help'],
+}
+const ended = (ending: Ending) => () => {
+  const state = atDecision()
+  const [grandson, scammer] = choicesFor[ending]
+  return play(
+    state,
+    { type: 'decide', contact: state.grandsonId, decision: grandson },
+    { type: 'decide', contact: other(state.grandsonId), decision: scammer },
+    { type: 'confirmDecisions' },
+  )
+}
+
 type Sample = {
   label: string
   state: () => GameState
@@ -37,6 +59,7 @@ type Sample = {
   noAudio?: boolean
   aiNeverAnswers?: boolean
   aiRejects?: boolean
+  noStat?: boolean
 }
 
 const samples: Record<string, Sample> = {
@@ -58,6 +81,12 @@ const samples: Record<string, Sample> = {
   },
   'chat-ai-rejects': { label: 'Chat donde la IA rechaza la pregunta libre', state: opened, aiRejects: true },
   'chat-no-audio': { label: 'Chat sin audio', state: () => play(opened(), ...ask('where')), noAudio: true },
+  decision: { label: 'Decisión', state: atDecision },
+  'ending-win': { label: 'Final: lo resolviste', state: ended('win') },
+  'ending-moneyLost': { label: 'Final: ayudaste a los dos', state: ended('moneyLost') },
+  'ending-stranded': { label: 'Final: bloqueaste a los dos', state: ended('stranded') },
+  'ending-worst': { label: 'Final: ayudaste al estafador', state: ended('worst') },
+  'ending-no-stat': { label: 'Final sin estadística', state: ended('win'), noStat: true },
 }
 
 // Two seconds of silence, so "Escuchar" can go through all its states without the backend.
@@ -84,7 +113,7 @@ function silence() {
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-function ChatPreview({ sample }: { sample: Sample }) {
+function GamePreview({ sample }: { sample: Sample }) {
   const [state, dispatch] = useReducer(reduce, undefined, sample.state)
   const [notice, setNotice] = useState(sample.notice)
   const level = levels[state.levelIndex]
@@ -102,13 +131,51 @@ function ChatPreview({ sample }: { sample: Sample }) {
     return () => clearTimeout(id)
   }, [state.freeQuestion, sample.aiNeverAnswers, sample.aiRejects, level])
 
+  const backToIndex = () => {
+    location.hash = '' // the intro and summary screens come in the next pull request
+  }
+  const onListen = () => wait(600).then(() => (sample.noAudio ? undefined : silence()))
+  const chats: [ChatView, ChatView] = [toChatView(state, 'A'), toChatView(state, 'B')]
+  const ending = state.endings[level.id]
+
+  if (state.phase === 'decision')
+    return (
+      <DecisionScreen
+        chats={chats}
+        decisions={state.decisions}
+        onDecide={(contact, decision) => dispatch({ type: 'decide', contact, decision })}
+        onConfirm={() => dispatch({ type: 'confirmDecisions' })}
+        onListen={onListen}
+      />
+    )
+
+  if (state.phase === 'ending' && ending)
+    return (
+      <EndingScreen
+        levelNumber={state.levelIndex + 1}
+        totalLevels={3}
+        title={level.title}
+        view={{
+          ending,
+          endingText: endingTexts[ending],
+          scammer: other(state.grandsonId),
+          clue: level.clueText,
+          lesson: level.lesson,
+          fellForItPercent: sample.noStat ? undefined : 41,
+        }}
+        decisions={state.decisions}
+        onRetry={backToIndex}
+        onNext={backToIndex}
+      />
+    )
+
   return (
     <ChatScreen
       levelNumber={state.levelIndex + 1}
       totalLevels={3}
       title={level.title}
       player={state.player}
-      chats={[toChatView(state, 'A'), toChatView(state, 'B')]}
+      chats={chats}
       questions={toQuestionOptions(state, level)}
       questionsLeft={MAX_QUESTIONS - state.askedQuestionIds.length}
       freeQuestion={state.freeQuestion}
@@ -119,10 +186,8 @@ function ChatPreview({ sample }: { sample: Sample }) {
         setNotice(check.ok ? undefined : notices.questionRejected)
         if (check.ok) dispatch({ type: 'freeQuestionSent', text: check.text })
       }}
-      onReady={() => {
-        location.hash = '' // the decision screen comes in the next pull request
-      }}
-      onListen={() => wait(600).then(() => (sample.noAudio ? undefined : silence()))}
+      onReady={() => dispatch({ type: 'readyToDecide' })}
+      onListen={onListen}
     />
   )
 }
@@ -136,7 +201,7 @@ export function Preview() {
   }, [])
 
   const sample = samples[hash]
-  if (sample) return <ChatPreview key={hash} sample={sample} />
+  if (sample) return <GamePreview key={hash} sample={sample} />
   return (
     <main className="sheet stack">
       <h1>Vista previa</h1>

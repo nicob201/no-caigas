@@ -253,7 +253,7 @@ ChatScreen({
   onListen,           // (text: string) => Promise<string | undefined>, an audio URL or undefined
 })
 DecisionScreen({ chats, decisions, onDecide, onConfirm, onListen })
-EndingScreen({ view, isLastLevel, onRetry, onNext })      // view: EndingView
+EndingScreen({ levelNumber, totalLevels, title, view, decisions, onRetry, onNext }) // view: EndingView
 SummaryScreen({ results, solved, onPlayAgain })           // results: { title: string; ending: Ending }[]
 ```
 
