@@ -80,6 +80,10 @@ The deployed function after tuning and the new level scripts (commit `55613f4`),
 
 Nothing shown was crude or insulting.
 
+## The nickname question
+
+Asked "¿Cómo te digo yo cuando estamos solos?", the characters often added "no te hagas la que no te acordás": a reproach that also genders the player, and the reviewer sometimes let it through. Two versions of a prompt rule did not stop it, so the answer clean-up drops that sentence. With the local prompts, 6 of 60 answers were replaced before the change and 1 of 60 after it; the sentence came up 4 times in the second sample and was never shown. The answers to rate below are older than this change.
+
 ## Known limits
 
 - The filters sometimes replace a right answer of the grandson (the nickname, the radio), so the player loses that clue.
