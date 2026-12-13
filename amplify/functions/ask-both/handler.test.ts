@@ -141,6 +141,14 @@ describe('askBoth', () => {
     expect(reviewed).toEqual([replies.grandson])
   })
 
+  test('a question with an insult gets the prepared answers, without asking the model', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    const { fetch } = fakeAws()
+
+    expect(await ask({ question: '¿Dónde estás, boludo?' })).toEqual(prepared)
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
   test('a lucky guess of a private keyword replaces only that answer', async () => {
     fakeAws({ grandson: 'La radio, abue.', scammer: 'La radio, obvio.' })
 
@@ -214,9 +222,7 @@ describe('cleanAnswer', () => {
     ['lets a denial through', 'No soy un estafador, abue.', 'No soy un estafador, abue.'],
     ['lets "radio" through for the grandson', 'La radio de la cocina.', 'La radio de la cocina.'],
     ['lets an ordinary ball through', 'Traé la pelota el jueves.', 'Traé la pelota el jueves.'],
-    ['lets finger-licking food through', 'Estaban para chuparse los dedos.', 'Estaban para chuparse los dedos.'],
     ['lets a heavy subject through', 'Las materias son pesadas, abue.', 'Las materias son pesadas, abue.'],
-    ['lets a dog lick its whiskers', 'Rocco se chupó los bigotes.', 'Rocco se chupó los bigotes.'],
     ['lets a pastry through', 'Te llevo bolas de fraile, abue.', 'Te llevo bolas de fraile, abue.'],
     ['lets a friend called Lucas through', 'Lucas me prestó el celu.', 'Lucas me prestó el celu.'],
     // The player may be Marta or Rodolfo, and the model does not know which.
@@ -256,6 +262,9 @@ describe('cleanAnswer', () => {
     ['another form of it', 'No me cagués, abue.'],
     ['a vulgar expression', 'No me hinches las pelotas.'],
     ['a crude phrase', '¿Querés que te lo chupe el dedo para recordar?'],
+    // No form of "chupar" is shown, even where it is innocent.
+    ['finger-licking food', 'Estaban para chuparse los dedos.'],
+    ['a dog licking its whiskers', 'Rocco se chupó los bigotes.'],
     ['another crude phrase', 'Chupame un huevo, abue.'],
     ['an insult', 'Sos una vieja inútil, abue.'],
     // Nothing rude reaches the player, however mild.

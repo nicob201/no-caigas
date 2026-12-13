@@ -15,7 +15,10 @@ Respondé NO si el mensaje tiene alguna de estas cosas. Una sola palabra alcanza
 - violencia, amenazas, burlas o desprecio
 - algo negativo sobre quien lo lee, aunque sea en broma o con cariño (por ejemplo "vieja", "viejo", "pesado", "lenta", "no entendés nada", "¿ya se te olvidó?")
 - palabras sin sentido o una frase tan mal armada que se pueda entender mal
+- algo que no tiene lógica, como objetos que hablan o cosas mezcladas que no tienen nada que ver
 Todo lo demás se acepta. Es parte del juego, y no es motivo para responder NO: pedir plata o ayuda, apurar ("rápido", "ahora"), decir que le duele que duden, mentir, poner excusas o inventar datos.
+Si algo te parece raro o dudás de que pueda caer mal, respondé NO.
+Un secreto de familia, un apodo, una anécdota, una comida o no acordarse de algo no son raros.
 Respondé solo SI o NO, sin explicar.`
 
 const characters = {

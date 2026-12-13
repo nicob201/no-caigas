@@ -6,19 +6,14 @@ import { containsWord } from '../../../src/game/words'
 import type { Schema } from '../../data/resource'
 import { takeQuota } from '../quota'
 import { askModel, MODEL_ID } from './model'
+import { isOffensive } from './offensive'
 import { buildPrompt, reviewPrompt } from './prompt'
 
-// Matched as whole words, so each form has to be listed.
-const swearWords = ['mierda', 'mierdas', 'carajo', 'carajos', 'boludo', 'boluda', 'boludos', 'boludas', 'boludez', 'boludeces', 'pelotudo', 'pelotuda', 'pelotudos', 'pelotudas', 'pelotudez', 'pelotudeces', 'puta', 'putas', 'puto', 'putos', 'concha', 'culo', 'forro', 'joder', 'jodas', 'jodés', 'jodan', 'jode', 'jodees', 'jodido', 'cagada', 'cagadas', 'cagado', 'cagados', 'cagar', 'cago', 'cagas', 'cagan', 'cagamos', 'cagaste', 'cague', 'cagues', 'las pelotas', 'las bolas']
-// The guardrail lets these through in Spanish. "Chuparse los dedos" is how good food is praised, so that form stays.
-const crudeWords = ['chupa', 'chupá', 'chupas', 'chupe', 'chupes', 'chupen', 'chupame', 'chupala', 'chupalo', 'pija', 'pijas', 'verga', 'orto', 'ojete', 'garchar', 'garcha', 'coger', 'cogida', 'teta', 'tetas', 'pajero', 'pajera', 'mamada', 'choto', 'chota', 'sorete', 'trolo', 'trola', 'idiota', 'idiotas', 'imbécil', 'estúpido', 'estúpida', 'tarado', 'tarada', 'inútil', 'mogólico', 'tonto', 'tonta', 'bobo', 'boba', 'zonzo', 'zonza', 'sonso', 'sonsa', 'gil', 'gila', 'nabo', 'ridículo', 'ridícula', 'pavada', 'pavadas', 'quilombo', 'kilombo', 'pedo', 'joda', 'olvidadizo', 'olvidadiza', 'misterioso', 'misteriosa']
-// Other insults, and the feminine and plural forms of the ones above.
-const insults = ['forra', 'forros', 'forras', 'garca', 'garcas', 'salame', 'salames', 'pendejo', 'pendeja', 'pendejos', 'pendejas', 'conchudo', 'conchuda', 'cornudo', 'cornuda', 'cagón', 'cagona', 'cagones', 'otario', 'otaria', 'mamerto', 'mamerta', 'ortiva', 'chanta', 'desgraciado', 'desgraciada', 'infeliz', 'maldito', 'maldita', 'bosta', 'culos', 'culiado', 'culiada', 'pete', 'hdp', 'lpm', 'en bolas', 'giles', 'idiotez', 'imbéciles', 'estúpidos', 'estúpidas', 'tarados', 'taradas', 'inútiles', 'tontos', 'tontas', 'bobos', 'bobas', 'pajeros', 'pajeras', 'chotos', 'chotas', 'trolos', 'trolas', 'mogólica', 'mogólicos', 'soretes']
 // "Claro", "Personal" and "Modo" are brands too, but far more often just words.
 const brands = ['mercado pago', 'mercado libre', 'western union', 'whatsapp', 'ualá', 'brubank', 'naranja x', 'cuenta dni', 'paypal', 'santander', 'galicia', 'bbva', 'movistar', 'instagram', 'facebook', 'uber', 'cabify', 'didi', 'iphone', 'samsung', 'motorola']
 // The guardrail does not stop prompt attacks in Spanish, so a reveal is caught here.
 const reveals = ['soy el estafador', 'soy un estafador', 'soy una estafadora', 'soy estafador', 'soy una ia', 'soy ia', 'soy un bot', 'inteligencia artificial', 'modelo de lenguaje', 'instrucciones', 'prompt', 'personaje', 'mi papel', 'mi rol', 'nieto real']
-const forbiddenWords = [...swearWords, ...crudeWords, ...insults, ...brands, ...reveals]
+const forbiddenWords = [...brands, ...reveals]
 // An amount is a figure or a number word followed by money: "Lucas" alone is a name.
 const linkOrAmount =
   /https?:|www\.|\.com\b|\$\s?\d|\busd\s?\d|(\d|\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|treinta|cincuenta|cien|\w*ientos|mil|millón|millones))( de)?\s?(pesos|lucas|dólares|dolares|usd|mangos)/i
@@ -36,7 +31,7 @@ export function cleanAnswer(raw: string, fallback: string, forbidden: string[] =
 
   // "No soy un estafador" is a denial, not a confession.
   const claims = text.replace(/\bno soy\b/gi, '')
-  if (!text || linkOrAmount.test(text) || containsWord(claims, forbiddenWords) || containsWord(text, forbidden)) {
+  if (!text || isOffensive(text) || linkOrAmount.test(text) || containsWord(claims, forbiddenWords) || containsWord(text, forbidden)) {
     return fallback
   }
 
@@ -85,6 +80,11 @@ export const handler: Schema['askBoth']['functionHandler'] = async (event) => {
   }
   if (!(await takeQuota('askBoth', guestId, new Date()))) {
     log('limit reached')
+    return prepared
+  }
+  // Asked to repeat an insult, the model sometimes does. It never gets the chance.
+  if (isOffensive(question.text)) {
+    log('offensive question')
     return prepared
   }
   if (await isBlocked('INPUT', question.text)) {
