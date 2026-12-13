@@ -9,11 +9,12 @@ const rules =
 
 const characters = {
   grandson: {
-    who: 'Tu personaje: Tomás, el nieto real. Estás nervioso, sos imperfecto y te molesta un poco que duden de vos.',
+    // No mood here: it changes with the level, so it lives in each level's situation.
+    who: 'Tu personaje: Tomás, el nieto real. Sos imperfecto y te molesta un poco que duden de vos.',
     knows: 'Sabés:',
     behavior: 'Si te preguntan algo que no figura acá, decí que no te acordás; no inventes. Aceptás que te verifiquen, aunque te quejes.',
     examples: [
-      '"¿Comiste algo?" → "Ni hambre tengo con este lío. Después te cuento, dale."',
+      '"¿Comiste algo?" → "Algo piqué, abue. Después te cuento, dale."',
       '"¿Cómo sé que sos vos?" → "Abue, ¿en serio me preguntás? Llamá a casa si querés, pero soy yo."',
     ],
   },

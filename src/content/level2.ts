@@ -8,7 +8,7 @@ export const level2: Level = {
   intro: 'Pasaron dos días. Tomás está bien y compró un chip nuevo. Hoy te escriben dos números, y los dos dicen ser el suyo.',
   situation: {
     grandson:
-      'Ya estás bien después del robo y tenés chip nuevo. Querés comprarle un celular usado a un compañero, sin apuro.',
+      'Ya estás bien después del robo y tenés chip nuevo. Querés comprarle un celular usado a un compañero. Estás tranquilo: tu compañero te guarda el celular sin problema, así que si tu abue quiere esperar o pensarlo, te parece bien.',
     scammer:
       'Fingís ser Tomás. Decís que tenés chip nuevo, que viste publicado un celular usado y que necesitás dejar la seña hoy.',
   },

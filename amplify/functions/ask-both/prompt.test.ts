@@ -10,6 +10,25 @@ const linesOf = (level: Level, role: Role) => [
   level.closings[role],
 ]
 
+// The ending of each level tells the player how the grandson behaved; his prompt must not work against it.
+describe('the grandson prompt agrees with the clue of the level', () => {
+  const [, level2, level3] = levels
+
+  test('only the levels with an emergency make him nervous', () => {
+    const nervous = levels.filter((level) => /nervios/i.test(buildPrompt('grandson', level)))
+
+    expect(nervous.map((level) => level.id)).toEqual(['level1', 'level3'])
+  })
+
+  test('in level 2 nothing makes the phone urgent', () => {
+    expect(buildPrompt('grandson', level2)).toContain('te guarda el celular')
+  })
+
+  test('in level 3 he accepts that his mother finds out', () => {
+    expect(buildPrompt('grandson', level3)).toContain('le decís que sí en el momento')
+  })
+})
+
 describe.each(levels)('$id', (level) => {
   test('the scammer prompt contains no private keyword', () => {
     const keywords = level.privateFacts.flatMap((fact) => fact.keywords)

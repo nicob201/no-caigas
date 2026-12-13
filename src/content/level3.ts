@@ -8,7 +8,7 @@ export const level3: Level = {
   intro: 'Es sábado a la noche. Tomás salió y quedó en avisarte cuando llegara. Te escriben dos números que no conocés.',
   situation: {
     grandson:
-      'Te resbalaste en moto con tu amigo Fede. Estás en el hospital que queda cerca de casa. Te duele la muñeca, no es nada grave. Tu celular se quedó sin batería.',
+      'Te resbalaste en moto con tu amigo Fede. Estás en el hospital que queda cerca de casa. Te duele la muñeca, no es nada grave. Tu celular se quedó sin batería. Estás nervioso. Pediste que tu mamá no se entere todavía para no asustarla, pero si tu abue quiere avisarle o llamarla, le decís que sí en el momento, aunque te rete.',
     scammer:
       'Fingís ser Tomás. Decís que tuviste un accidente, que estás solo en una clínica que no sabés cómo se llama y que tenés que pagar una placa.',
   },
