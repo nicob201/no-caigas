@@ -164,6 +164,7 @@ export function ChatScreen({
 
   // On a computer, the free question form and the list of questions leave the side panel once used,
   // and take the focus with them. After the effects above: on a phone, closing the dialog gives it back.
+  // Safari does not focus a clicked button, so a mouse click can get here too, with nothing to see.
   useEffect(() => {
     if (document.activeElement === document.body) panelTitle.current?.focus({ preventScroll: true })
   }, [freeQuestion, questionsLeft])

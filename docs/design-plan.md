@@ -332,6 +332,7 @@ Proposals made while designing. Nico decides, and the wording can change while t
 For every screen:
 
 - When the screen changes, the focus moves to its title.
+- On a computer, when the free question or the list of questions leaves the side panel, the focus moves to the panel's heading.
 - New messages are announced politely, with the speaker first: "Número A: …" or "Vos: …".
 - Message text is always plain text.
 - With `prefers-reduced-motion`, the dots, the message entrance and the reveal do not move.
