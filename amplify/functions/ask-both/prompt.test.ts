@@ -36,6 +36,13 @@ describe.each(levels)('$id', (level) => {
     expect(containsWord(buildPrompt('scammer', level), keywords)).toBe(false)
   })
 
+  // An example that repeats one of them gives the model a second, different answer to it.
+  test.each(['grandson', 'scammer'] as const)('no example of the %s prompt repeats a question of the level', (role) => {
+    const prompt = buildPrompt(role, level)
+
+    for (const { text } of level.questions) expect(prompt.split(`"${text}"`)).toHaveLength(2)
+  })
+
   test('the grandson prompt contains every private fact', () => {
     const prompt = buildPrompt('grandson', level)
 

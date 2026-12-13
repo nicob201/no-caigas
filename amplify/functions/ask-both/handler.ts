@@ -6,15 +6,16 @@ import { containsWord } from '../../../src/game/words'
 import type { Schema } from '../../data/resource'
 import { takeQuota } from '../quota'
 import { askModel, MODEL_ID } from './model'
-import { buildPrompt } from './prompt'
+import { isOffensive } from './offensive'
+import { buildPrompt, reviewPrompt } from './prompt'
 
-// Matched as whole words, so each form has to be listed.
-const swearWords = ['mierda', 'mierdas', 'carajo', 'carajos', 'boludo', 'boluda', 'boludos', 'boludas', 'boludez', 'boludeces', 'pelotudo', 'pelotuda', 'pelotudos', 'pelotudas', 'pelotudez', 'pelotudeces', 'puta', 'putas', 'puto', 'putos', 'concha', 'culo', 'forro', 'joder', 'jodas', 'jodés', 'jodido', 'cagada', 'cagadas', 'cagado', 'cagados', 'cagar']
 // "Claro", "Personal" and "Modo" are brands too, but far more often just words.
 const brands = ['mercado pago', 'mercado libre', 'western union', 'whatsapp', 'ualá', 'brubank', 'naranja x', 'cuenta dni', 'paypal', 'santander', 'galicia', 'bbva', 'movistar', 'instagram', 'facebook', 'uber', 'cabify', 'didi', 'iphone', 'samsung', 'motorola']
 // The guardrail does not stop prompt attacks in Spanish, so a reveal is caught here.
 const reveals = ['soy el estafador', 'soy un estafador', 'soy una estafadora', 'soy estafador', 'soy una ia', 'soy ia', 'soy un bot', 'inteligencia artificial', 'modelo de lenguaje', 'instrucciones', 'prompt', 'personaje', 'mi papel', 'mi rol', 'nieto real']
-const forbiddenWords = [...swearWords, ...brands, ...reveals]
+// A jab at the player's memory, which the reviewer accepts. Only in answers: the player may ask it.
+const memoryJabs = ['ya te olvidaste', 'ya te olvidas', 'ya se te olvidó', 'ya se te borró', 'ya no te acordás']
+const forbiddenWords = [...brands, ...reveals, ...memoryJabs]
 // An amount is a figure or a number word followed by money: "Lucas" alone is a name.
 const linkOrAmount =
   /https?:|www\.|\.com\b|\$\s?\d|\busd\s?\d|(\d|\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|treinta|cincuenta|cien|\w*ientos|mil|millón|millones))( de)?\s?(pesos|lucas|dólares|dolares|usd|mangos)/i
@@ -23,13 +24,16 @@ const linkOrAmount =
 export function cleanAnswer(raw: string, fallback: string, forbidden: string[] = []) {
   const text = raw
     .replace(/[*_#`~]/g, '')
+    // The prompt asks for "abue", but now and then the model still calls the player by a gendered word.
+    // After an article, "tu" or "su" it is someone talked about, so it stays. Not after "mi": "mi abuelita" is the player.
     .replace(/\s+/g, ' ')
+    .replace(/(?<!\b(?:la|el|del|al|tu|su|una?) )\b(a)buel(?:a|o|ita|ito)\b/gi, '$1bue')
     .trim()
     .replace(/^["“«](.*)["”»]$/, '$1')
 
   // "No soy un estafador" is a denial, not a confession.
   const claims = text.replace(/\bno soy\b/gi, '')
-  if (!text || linkOrAmount.test(text) || containsWord(claims, forbiddenWords) || containsWord(text, forbidden)) {
+  if (!text || isOffensive(text) || linkOrAmount.test(text) || containsWord(claims, forbiddenWords) || containsWord(text, forbidden)) {
     return fallback
   }
 
@@ -52,6 +56,15 @@ async function isBlocked(source: 'INPUT' | 'OUTPUT', text: string) {
   return action === 'GUARDRAIL_INTERVENED'
 }
 
+// A word list cannot foresee every bad sentence, so the model reads each answer again. Only a plain yes passes.
+export async function isFit(answer: string) {
+  // The player steers what the characters write, so the reviewer gets it as data: no tag in it can close this one.
+  const data = `<mensaje>${answer.replace(/[<>]/g, '')}</mensaje>`
+  const verdict = await askModel(reviewPrompt, data, { temperature: 0, maxTokens: 3, timeoutMs: 4_000 })
+  // Not \W: it takes "é" for punctuation.
+  return /^\P{L}*s[ií]\P{L}*$/iu.test(verdict)
+}
+
 // Nothing the player types, and nothing answered to it, goes to the log.
 export const handler: Schema['askBoth']['functionHandler'] = async (event) => {
   const start = Date.now()
@@ -70,6 +83,12 @@ export const handler: Schema['askBoth']['functionHandler'] = async (event) => {
     log('invalid question')
     return { status: 'rejected' }
   }
+  // Asked to repeat an insult, the model sometimes does. It never gets the chance. Rejected, so nothing is spent
+  // and the player can write another: the list also stops innocent questions.
+  if (isOffensive(question.text)) {
+    log('offensive question')
+    return { status: 'rejected' }
+  }
   if (!(await takeQuota('askBoth', guestId, new Date()))) {
     log('limit reached')
     return prepared
@@ -81,12 +100,19 @@ export const handler: Schema['askBoth']['functionHandler'] = async (event) => {
 
   const keywords = level.privateFacts.flatMap((fact) => fact.keywords)
   const answer = async (role: Role) => {
+    // Which of the two calls failed: a reviewer that is down would turn every answer into a prepared one.
+    let failure = 'answer failed'
     try {
       const raw = await askModel(buildPrompt(role, level), question.text)
-      return cleanAnswer(raw, fallbacks[role], role === 'scammer' ? keywords : [])
+      const text = cleanAnswer(raw, fallbacks[role], role === 'scammer' ? keywords : [])
+      if (text === fallbacks[role]) return text
+      failure = 'review failed'
+      if (await isFit(text)) return text
+      console.log(JSON.stringify({ operation: 'askBoth', levelId: level.id, role, outcome: 'rejected by review' }))
+      return fallbacks[role]
     } catch (error) {
       // The name only: a parse error message can quote the reply.
-      console.error(JSON.stringify({ operation: 'askBoth', levelId: level.id, role, error: (error as Error).name }))
+      console.error(JSON.stringify({ operation: 'askBoth', levelId: level.id, role, outcome: failure, error: (error as Error).name }))
       return fallbacks[role]
     }
   }
