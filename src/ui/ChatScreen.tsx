@@ -108,6 +108,7 @@ export function ChatScreen({
   const [reminderOpen, setReminderOpen] = useState(false)
   const [reminded, setReminded] = useState(false)
   const lists = useRef<Partial<Record<ContactId, HTMLOListElement | null>>>({})
+  const panelTitle = useRef<HTMLHeadingElement>(null) // the side panel's, not the dialog's
   const questionsDialog = useRef<HTMLDialogElement>(null)
   const reminderDialog = useRef<HTMLDialogElement>(null)
   const freeInputs = useRef<{ aside?: HTMLTextAreaElement | null; dialog?: HTMLTextAreaElement | null }>({})
@@ -160,6 +161,13 @@ export function ChatScreen({
     if (freeFocus || freeQuestionNotice)
       (questionsDialog.current?.open ? freeInputs.current.dialog : freeInputs.current.aside)?.focus()
   }, [freeFocus, freeQuestionNotice])
+
+  // On a computer, the free question form and the list of questions leave the side panel once used,
+  // and take the focus with them. After the effects above: on a phone, closing the dialog gives it back.
+  // Safari does not focus a clicked button, so a mouse click can get here too, with nothing to see.
+  useEffect(() => {
+    if (document.activeElement === document.body) panelTitle.current?.focus({ preventScroll: true })
+  }, [freeQuestion, questionsLeft])
 
   function switchTo(id: ContactId) {
     if (id === open) return
@@ -225,7 +233,9 @@ export function ChatScreen({
     const id = (name: string) => `${uid}-${where}-${name}`
     return (
       <>
-        <h2 id={id('title')}>{t.askBoth}</h2>
+        <h2 id={id('title')} ref={where === 'aside' ? panelTitle : undefined} tabIndex={-1}>
+          {t.askBoth}
+        </h2>
         {questionsLeftLine}
         {questionsLeft > 0 && (
           <ul className="questions">

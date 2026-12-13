@@ -40,8 +40,9 @@ legend {
 p {
   margin: 0;
 }
-/* The focus moves to the title on every screen change; it is not a control, so no ring. */
-h1:focus {
+/* The code moves the focus to a heading (the title of a screen, or of the chat's panel); it is not a control, so no ring. */
+h1:focus,
+h2[tabindex='-1']:focus {
   outline: none;
 }
 :focus-visible {
