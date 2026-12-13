@@ -224,7 +224,7 @@ expect(validateQuestion('¿Te acordás del 2015?')).toEqual({ ok: true, text: '�
   - No text contains a link, an email or a run of 7 digits.
 - [ ] See it fail with an empty list, then copy level 1 and the endings from `levels.md`, word for word.
 - [ ] `phoneFacts` and `privateFacts` come from the "Characters" section. They are shared by the three levels, so define them once.
-- [ ] `situation` for level 1. Grandson: his phone was stolen, he is near the bus terminal with a phone lent by a kiosk owner, and wants to take a taxi home. Scammer: he pretends to be near the university with a phone lent by a young man.
+- [ ] `situation` for level 1. Grandson: his phone was stolen, he is near the bus terminal with a phone lent by a kiosk owner, and asks for the money he owed a friend, which was stolen with the phone. Scammer: he pretends to be near the university with a phone lent by a young man, and asks for the same.
 
 ---
 

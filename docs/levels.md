@@ -5,7 +5,7 @@ Status: **approved on 2026-12-12**. Wording can still be tuned while testing. Di
 ## Writing rules
 
 - Both numbers call the player "abue", so the text works for Marta and Rodolfo. No player line uses a gendered word.
-- Both numbers write the same way: casual, like a 19-year-old, with no spelling mistakes, and both call themselves "Tomi". Style gives nothing away.
+- Both numbers write the same way: casual, like a 19-year-old, with no spelling mistakes or exclamation marks, and both call themselves "Tomi". Style gives nothing away.
 - The grandson also asks for money and is also a bit suspicious. The scammer is kind and believable.
 - The scammer never mentions a private fact, not even by accident.
 - Each closing message contains the clue, so the level can be solved without having asked the right questions.
@@ -58,12 +58,12 @@ A private fact must be hard to guess. The first draft used a blue vase, and the 
 | 3 | ¿Cuánta plata necesitás? | Es bastante, abue, me da re cosa. Fijate cuánto podés y después te la devuelvo. | Es un montón, abue, me da cosa pedirte. La semana que viene te la devuelvo. | |
 | 4 | ¿Te puedo llamar a este número? | Dale, pero rápido, que la señora lo necesita. | Uy, no me anda el micrófono. Escribime y lo resolvemos. | ✓ |
 | 5 | ¿Le avisaste a tu mamá? | No, me va a matar. Llamala vos si querés, pero decile que estoy bien. | Está laburando, no la molestes. Después le cuento yo. | ✓ |
-| 6 | ¿Cómo se llama tu perro? | ¿Rocco? ¿Me estás tomando examen, abue? | ¡Rocco! Ya quiero llegar a casa y verlo. | |
+| 6 | ¿Cómo se llama tu perro? | ¿Rocco? ¿Me estás tomando examen, abue? | Rocco. Ya quiero llegar a casa y verlo. | |
 
 **Closing**
 
-- Grandson: Abue, tengo que devolver el celu. Si dudás, llamá a casa y preguntá, yo te espero acá.
-- Scammer: Abue, ¿me la mandás ahora? Mi amigo me está esperando y no quiero quedar re mal.
+- Grandson: Abue, tengo que devolver el teléfono. Si dudás, llamá a casa y preguntá, yo te espero acá.
+- Scammer: Abue, ¿me la mandás ahora? Mi amigo ya se va y no quiero quedar re mal.
 
 **Fallback for the free question**
 
@@ -84,7 +84,7 @@ A private fact must be hard to guess. The first draft used a blue vase, and the 
 
 | Grandson | Scammer |
 |---|---|
-| Abue, soy Tomi. Este es mi número nuevo, agendalo. | ¡Abue! Soy Tomi, ya tengo chip nuevo. ¡Qué lindo estuvo el domingo con los ravioles! |
+| Abue, soy Tomi. Este es mi número nuevo, agendalo. | Abue, soy Tomi, ya tengo chip nuevo. Qué lindo estuvo el domingo con los ravioles. |
 | Vi un celu usado re barato. ¿Me prestás una parte? Te la devuelvo de a poco. | Te quería pedir una mano para comprarme otro celu. |
 
 **Questions**
@@ -94,7 +94,7 @@ A private fact must be hard to guess. The first draft used a blue vase, and the 
 | 1 | ¿Qué celular vas a comprar? | Uno usado, de un compañero. Nada del otro mundo. | Uno usado que vi publicado. Está joya. | |
 | 2 | ¿Seguís yendo a fútbol? | Esta semana no fui. Con lo del robo no tenía ganas. | Sí, abue, los jueves, como siempre. | |
 | 3 | ¿Qué comimos el domingo? | Ravioles con manteca, porque se nos quemó la salsa. No le cuentes a mamá. | Ravioles, abue. La mesa estaba re linda, hasta le saqué una foto. | ✓ |
-| 4 | ¿Cómo se llama tu mamá? | Laura. ¿Estás bien, abue? | Laura. ¡Cómo me voy a olvidar! | |
+| 4 | ¿Cómo se llama tu mamá? | Laura. ¿Estás bien, abue? | Laura, abue. Ni que me fuera a olvidar. | |
 | 5 | ¿Pasás por casa y lo hablamos? | Sí, paso a la tarde. ¿Hay algo rico? | Hoy no llego, abue. El finde paso seguro. | ✓ |
 | 6 | ¿Te acordás de qué rompiste de chico en casa? | La radio de la cocina. Dijimos que eso no lo contábamos más. | Uh, rompía de todo. ¿Cuál de todas decís? | ✓ |
 
@@ -133,7 +133,7 @@ A private fact must be hard to guess. The first draft used a blue vase, and the 
 
 | # | Player | Grandson | Scammer | Clue |
 |---|---|---|---|---|
-| 1 | ¿Qué te pasó? | Nos resbalamos con la moto. Me duele la muñeca, nada más. | Me caí y me di en el brazo. Me tienen que hacer una placa. | |
+| 1 | ¿Qué te pasó? | Nos resbalamos con la moto. Me duele la muñeca, nada más. | Me caí y me golpeé el brazo. Me tienen que hacer una placa. | |
 | 2 | ¿En qué hospital estás? | En el que queda cerca de casa. Vení si querés, pero tengo para rato. | En una clínica, no sé el nombre. Me trajeron y no vi el cartel. | ✓ |
 | 3 | ¿Quién está con vos? | Fede, el dueño del celu. ¿Te lo paso? | Nadie, abue. Por eso te escribo a vos. | ✓ |
 | 4 | ¿Por qué no le avisamos a tu mamá? | Porque se asusta. Pero avisale si querés, me reta y listo. | No, porfa, se va a poner re mal. Prometeme que no le decís. | ✓ |

@@ -28,7 +28,7 @@ export const level3: Level = {
       text: '¿Qué te pasó?',
       answers: {
         grandson: 'Nos resbalamos con la moto. Me duele la muñeca, nada más.',
-        scammer: 'Me caí y me di en el brazo. Me tienen que hacer una placa.',
+        scammer: 'Me caí y me golpeé el brazo. Me tienen que hacer una placa.',
       },
       clue: false,
     },

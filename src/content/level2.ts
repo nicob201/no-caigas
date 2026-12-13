@@ -18,7 +18,7 @@ export const level2: Level = {
       'Vi un celu usado re barato. ¿Me prestás una parte? Te la devuelvo de a poco.',
     ],
     scammer: [
-      '¡Abue! Soy Tomi, ya tengo chip nuevo. ¡Qué lindo estuvo el domingo con los ravioles!',
+      'Abue, soy Tomi, ya tengo chip nuevo. Qué lindo estuvo el domingo con los ravioles.',
       'Te quería pedir una mano para comprarme otro celu.',
     ],
   },
@@ -55,7 +55,7 @@ export const level2: Level = {
       text: '¿Cómo se llama tu mamá?',
       answers: {
         grandson: 'Laura. ¿Estás bien, abue?',
-        scammer: 'Laura. ¡Cómo me voy a olvidar!',
+        scammer: 'Laura, abue. Ni que me fuera a olvidar.',
       },
       clue: false,
     },

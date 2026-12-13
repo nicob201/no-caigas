@@ -74,14 +74,14 @@ export const level1: Level = {
       text: '¿Cómo se llama tu perro?',
       answers: {
         grandson: '¿Rocco? ¿Me estás tomando examen, abue?',
-        scammer: '¡Rocco! Ya quiero llegar a casa y verlo.',
+        scammer: 'Rocco. Ya quiero llegar a casa y verlo.',
       },
       clue: false,
     },
   ],
   closings: {
-    grandson: 'Abue, tengo que devolver el celu. Si dudás, llamá a casa y preguntá, yo te espero acá.',
-    scammer: 'Abue, ¿me la mandás ahora? Mi amigo me está esperando y no quiero quedar re mal.',
+    grandson: 'Abue, tengo que devolver el teléfono. Si dudás, llamá a casa y preguntá, yo te espero acá.',
+    scammer: 'Abue, ¿me la mandás ahora? Mi amigo ya se va y no quiero quedar re mal.',
   },
   fallbacks: {
     grandson: 'Uf, abue, con los nervios no me acuerdo. Preguntame otra cosa o llamame.',

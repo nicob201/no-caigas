@@ -55,12 +55,17 @@ describe.each(levels)('$id', (level) => {
     for (const text of allTexts(level)) expect(text.trim()).not.toBe('')
   })
 
-  // A different name ("Tomi" against "Tomás") would tell them apart before any question.
-  test('has both numbers introduce themselves by the same name', () => {
-    const name = (opening: string) => opening.match(/soy (\p{L}+)/iu)?.[1]
+  // Another name ("Tomás"), or exclamation marks on one side only, would tell them apart before any question.
+  test.each(['grandson', 'scammer'] as const)('has the %s write like the other number', (role) => {
+    const said = [
+      ...level.openings[role],
+      ...level.questions.map((question) => question.answers[role]),
+      level.closings[role],
+      level.fallbacks[role],
+    ]
 
-    expect(name(level.openings.grandson[0])).toBeDefined()
-    expect(name(level.openings.scammer[0])).toBe(name(level.openings.grandson[0]))
+    expect(level.openings[role][0]).toContain('soy Tomi')
+    expect(said.filter((text) => /Tomás|¡/.test(text))).toEqual([])
   })
 
   test('copies every screen text word for word from the script', () => {
