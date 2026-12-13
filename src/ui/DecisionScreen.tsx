@@ -14,7 +14,7 @@ type Props = {
   decisions: Partial<Record<ContactId, Decision>>
   onDecide: (contact: ContactId, decision: Decision) => void
   onConfirm: () => void
-  onListen: (text: string) => Promise<string | undefined>
+  onListen?: (text: string) => Promise<string | undefined> // without it, no "Escuchar"
 }
 
 const choices: Decision[] = ['help', 'block']
@@ -85,7 +85,7 @@ export function DecisionScreen({ chats, decisions, onDecide, onConfirm, onListen
                     <p className="label">{t.lastMessage}</p>
                     <div className="msg msg-contact">
                       <p>{last.text}</p>
-                      <ListenButton text={last.text} onListen={onListen} />
+                      {onListen && <ListenButton text={last.text} onListen={onListen} />}
                     </div>
                   </div>
                 )}

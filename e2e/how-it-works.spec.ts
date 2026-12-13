@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { cutOff, doubleTap, isTiny, pageOverflow, phones, sideOverflow, sizes, zoomed } from './sizes.js'
 
-// shortcut: these drive the screen preview; task 13 moves them onto the real game once task 6 wires it.
+// shortcut: these drive the screen preview; task 13 moves them onto the game.
 
 const isPhone = (testInfo: TestInfo) => testInfo.project.name === 'phone'
 const title = (page: Page) => page.getByRole('heading', { level: 1, name: 'Cómo se juega' })

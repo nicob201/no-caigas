@@ -47,7 +47,8 @@ Situations the spec implies and that are likely to affect a real player. Each on
 | `src/content/level1.ts`, `level2.ts`, `level3.ts`, `endings.ts`, `index.ts` | Text from `levels.md` as data |
 | `src/api/client.ts` | The only file that calls AWS from the browser |
 | `src/ui/` | Screens and styles, owned by Pau |
-| `src/App.tsx` | Connects state, API and screens |
+| `src/Game.tsx` | Connects the rules, the content and the screens; the AI, the voice and the statistic come in as props |
+| `src/App.tsx` | Shows the game, or the screen preview at any `#hash`, and gives the game its API |
 | `amplify/backend.ts` | Resources and permissions |
 | `amplify/data/resource.ts` | API operations |
 | `amplify/functions/quota.ts` | Daily limits |
@@ -236,7 +237,7 @@ expect(validateQuestion('¿Te acordás del 2015?')).toEqual({ ok: true, text: '�
 **Produces** these components, all without game logic:
 
 ```ts
-HomeScreen({ onStart }: { onStart: (player: Player) => void })
+HomeScreen({ player, onStart }: { player: Player; onStart: (player: Player) => void }) // player: who is chosen to begin with
 HowItWorksScreen({ onContinue })
 LevelIntroScreen({ levelNumber, totalLevels, title, intro, onContinue })
 ChatScreen({
@@ -269,13 +270,14 @@ SummaryScreen({ results, solved, onPlayAgain })           // results: { title: s
 
 ## Task 6: Level 1 playable
 
-**Files:** modify `src/App.tsx`
+**Files:** create `src/Game.tsx`; modify `src/App.tsx`, `src/ui/Preview.tsx`
 
 **Depends on:** tasks 3, 4 and 5.
 
-- [ ] Connect `useReducer(createReducer(levels), undefined, createInitialState)` to the screens.
+- [ ] Connect `useReducer(createReducer(levels), undefined, createInitialState)` to the screens, in `Game`. The screen preview uses the same `Game` with sample states, so the screen specs exercise the real wiring. It stays at any `#hash` until task 13 moves its specs onto the game.
 - [ ] Draw with `drawGrandson(Math.random())` every time a level starts or is retried.
-- [ ] Until task 8, the free question uses the fallbacks of the level.
+- [ ] Until task 8, the free question uses the fallbacks of the level (`ask` is a prop of `Game`).
+- [ ] Until task 12 there is no "Escuchar" button (`onListen` is a prop, and the screens hide the button without it), and until task 11 the ending has no statistic. Never a made-up one.
 - [ ] `EndingView` is built only in the `ending` phase. No earlier screen receives `grandsonId`.
 - [ ] Verify by playing the four endings on staging, on a phone.
 - [ ] First release: open a pull request from `develop` to `main`, get Pau's approval, and Nico connects `main` in Amplify. Production gets its first deployment while there is still time to fix it. Do not share its link yet.
