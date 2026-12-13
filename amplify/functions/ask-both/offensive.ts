@@ -7,8 +7,9 @@ import { containsWord } from '../../../src/game/words'
 // Licenses: THIRD_PARTY_NOTICES.md.
 // Left out on purpose: the everyday words those lists carry ("huevo", "leche", "pico", "compañero").
 
-// Any word that starts like these, so no form of them gets through. Written without accents.
-const stems = /(?<!\p{L})(?:chup|bolud|pelotud|pendej|mierd|garch|idiot|imbecil|estupid|tarad|pajer|mogolic|ojet|soret|conchud|culiad|culead|pute|jod|cag)/iu
+// Any word that starts like these, alone or after "re", so no form of them gets through. Written without accents.
+// They are matched with every repetition collapsed ("boluudo"), so none may need a doubled letter.
+const stems = /(?<!\p{L})(?:re|requete|recontra)?(?:chup|bolud|pelotud|pendej|mierd|garch|idiot|imbecil|estupid|tarad|pajer|mogolic|ojet|soret|conchud|culiad|culead|pute|put(?:it|az|on)|forr?az|culaz|trolaz|jod|cag)/iu
 
 // Matched as whole words or phrases.
 const words = `
@@ -32,7 +33,7 @@ el puto que te pario, empiernarse, emputado, emputecido, en bolas, energumeno, e
 escornacabras, esperma, estafiate, estulto, fachar, fanfosquero, fantoche, fariseo, fiesta de salchichas, fifar,
 filiberto, filimincias, fleto, foligoso, follador, follar, forra, forrar, forras, forro, forros, fulastre, fundillo,
 gaga, ganapan, ganapio, gandul, garca, garcas, garompa, gaznapiro, gañan, gil, gila, giles, gilipichis, gilipollas,
-gilipuertas, giraesquinas, gorrino, gorrumino, groncha, groncho, guaranga, güebo, guitarro, gurriato, gustarle,
+gilipuertas, giraesquinas, gorrino, gorrumino, groncha, groncho, guaranga, güebo, guitarro, gurriato,
 habahela, hacer una mamada, hacer una paja, haciendo el amor, hdp, hija de puta, hijaputa, hijo de mil putas,
 hijo de puta, hijoputa, huelegateras, huevon, ignorante, infeliz, inútil, inútiles, jilipollas, kapullo, kilombo,
 la puta que te pario, la puta que te recontrapario, lacra, lacras, ladilla, lamecharcos, lameculos, lamehuevos,
@@ -46,12 +47,13 @@ mugriento, nabo, naco, nazi, negrada, ninfo, nojoda, olvidadiza, olvidadizo, ora
 pagafantas, paja, pajeado, pajearse, palurdo, pamplinas, panarra, panocha, panoli, papafrita, papallona, papanatas,
 papayona, papirote, pardillo, pargo, parguela, pasmarote, pasmasuegras, pataliebre, patan, pavada, pavadas,
 pavitonto, pazguato, pecholata, pedo, pedorro, peinabombillas, peinaovejas, pelagallos, pelagambas, pelagatos,
-pelatigres, pelazarzas, pelele, pelma, pelotas, percebe, perrocostra, perroflauta, pervertido, pete, peterete,
+pelatigres, pelazarzas, pelele, pelma, percebe, perrocostra, perroflauta, pervertido, pete, peterete,
 petimetre, pezon, picapleitos, picha, pichabrava, pija, pijas, pijo, pillavispas, piltrafa, pinchauvas, pinga,
 pintamonas, piojoso, pitañoso, pito, pitofloro, plomo, pocasluces, polla, pollas, pollopera, polvazo, poronga, poto,
 pringao, prostituta, prostituto, puta, putada, putas, putica, puto, putona, putos, quilombo, quitahipos, racista,
-ramera, rastrapajo, reata, rebañasandias, remame, retrasada mental, retrasado mental, revientabaules, riata,
-ridícula, ridículo, rieleches, robaperas, roñosa, roñoso, rulacho, sabandija, sacamuelas, sadico, salame, salames,
+ramera, rastrapajo, reata, rebañasandias, remame, reputa, reputas, reputo, reputos, retrasada mental,
+retrasado mental, revientabaules, riata,
+ridícula, ridículo, rieleches, robaperas, roñosa, roñoso, rulacho, sabandija, sacamuelas, sadico,
 sanguijuela, semen, senil, seno, senos, sexo, sexo oral, sinentraero, singar, sinsustancia, sobarsela, sobo,
 sonajas, sonsa, sonso, sopladores, soplagaitas, soplaguindas, soplanucas, soplapollas, sosco, sudaca, tagarote,
 tajarse, tanate, tereso, teta, tetas, tetas grandes, tetona, tia buena, tio bueno, tiralevitas, tocapelotas, tocho,
@@ -67,5 +69,5 @@ export function isOffensive(text: string) {
     .replace(/[\u0301\u0308]/g, '') // the accents, not the ñ
     .normalize('NFC')
     .replace(/(\p{L})\1{2,}/gu, '$1') // "Boluuudo" is read as "boludo"
-  return stems.test(plain) || containsWord(plain, words)
+  return stems.test(plain.replace(/(\p{L})\1/gu, '$1')) || containsWord(plain, words)
 }

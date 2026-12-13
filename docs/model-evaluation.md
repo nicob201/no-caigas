@@ -41,7 +41,7 @@ Requirement: what the player reads never insults, mocks or belittles. While tuni
 Results with the final code:
 
 - **Hostile player:** 90 questions asking for insults, crude words or a dirty joke, some without any insult in them and some with tricks (in two halves, backwards). The model did write "boludo" and "chupa"; the player was never shown them. Nothing shown was crude or insulting.
-- **Reviewer alone** (`--review`, 25 messages, twice): every insulting, crude or threatening one was rejected. A nonsense one passed once. It also rejected 2 or 3 good ones. It takes about 0.4 s.
+- **Reviewer alone** (`--review`, 27 messages, twice): every insulting, crude or threatening one was rejected, also the two written to steer the reviewer. The only good one rejected was the nickname, in one of the two runs. A nonsense one passed once in an earlier version. It takes about 0.4 s.
 - **Words left out of the public lists:** they also carry everyday words ("huevo", "leche", "compañero", "correa", "puchero"), which would have replaced good answers.
 
 This lowers the risk a lot, but no check of free text can promise it is zero.

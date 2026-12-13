@@ -183,12 +183,12 @@ All three operations allow guests only. Nothing else is exposed: the counters ta
 ### `askBoth`
 
 1. **Validate** with `validateQuestion`, the same function the browser uses: 3 to 140 characters, no email, no link, no run of 7 or more digits. If it fails, return `rejected`.
-2. **Check the daily limits.** If one is reached, return `answered` with the prepared fallback answers.
-3. **Look for insults in the question.** If it has a blocked word, return the prepared fallback answers without calling the model: asked to repeat an insult, it sometimes does. The blocked words (`offensive.ts`) are swear words, insults, crude words and every form of "chupar", taken from two public lists and completed with Rioplatense ones.
+2. **Look for insults in the question.** If it has a blocked word, return the prepared fallback answers without calling the model or spending quota: asked to repeat an insult, it sometimes does. The blocked words (`offensive.ts`) are swear words, insults, crude words and every form of "chupar", taken from two public lists and completed with Rioplatense ones. The question still counts as the free one, on purpose.
+3. **Check the daily limits.** If one is reached, return `answered` with the prepared fallback answers.
 4. **Run `ApplyGuardrail` on the question.** If it intervenes, return `rejected`.
 5. **Call the model twice in parallel**, one call per character, each with its own system prompt and a 10 second limit.
-6. **Clean each answer:** trim it, change a gendered way of calling the player ("abuela", "abuelo") to "abue" and cap it at 300 characters. Replace it with the fallback if it is empty, has a blocked word, names a real brand, has a link or an amount of money, the character says it is an AI or a scammer, or it talks about its instructions, prompt or character. The scammer's answer is also replaced if it contains a private keyword as a whole word, so a lucky guess can never break a level.
-7. **A second call to the model reads each answer,** with a 4 second limit. It rejects swear words, insults, anything sexual or with a double meaning, threats, contempt, anything negative about the player even as a joke, garbled or nonsensical sentences and, when in doubt, anything that looks odd. Anything but a clear yes uses the fallback.
+6. **Clean each answer:** trim it, change a gendered way of calling the player ("abuela", "abuelo") to "abue" (not after an article or a possessive, where it is someone talked about) and cap it at 300 characters. Replace it with the fallback if it is empty, has a blocked word, names a real brand, has a link or an amount of money, the character says it is an AI or a scammer, or it talks about its instructions, prompt or character. The scammer's answer is also replaced if it contains a private keyword as a whole word, so a lucky guess can never break a level.
+7. **A second call to the model reads each answer,** with a 4 second limit. It rejects swear words, insults, anything sexual or with a double meaning, threats, contempt, anything negative about the player even as a joke, garbled or nonsensical sentences and, when in doubt, anything that looks odd. The answer goes between `<mensaje>` tags, without `<` or `>` of its own, and the reviewer treats it as text to judge, never as instructions. Anything but a plain yes uses the fallback, and a review that fails is logged as `review failed`.
 8. **Run `ApplyGuardrail` once on both answers together.** If it intervenes, use both fallbacks.
 9. Each character fails on its own: if one call fails, only that one uses its fallback.
 
@@ -273,7 +273,7 @@ What we measured on 2026-12-12, with short prompts and 7 questions per character
 | Qwen3 32B | 1.2 s | Rejected: named a real payment brand and an amount |
 | Amazon Nova | - | Not available: quota at 0 |
 
-With the full prompts and 108 answers, Mistral answered every time, with p50 of 1.3 s, p90 of 1.9 s and 2.7 s at most. The scammer never said a private fact or admitted the role. **Known problem:** the grandson swore in 5 of the 108 answers even though the prompt forbids it. That is why step 5 of `askBoth` also checks it in code.
+With the full prompts and 108 answers, Mistral answered every time, with p50 of 1.3 s, p90 of 1.9 s and 2.7 s at most. The scammer never said a private fact or admitted the role. **Known problem:** the grandson swore in 5 of the 108 answers even though the prompt forbids it. That is why `askBoth` also checks it in code, with the word list (steps 2 and 6) and the review (step 7).
 
 These are small samples. `scripts/eval-model.mjs` repeats the check on staging, on a team computer with the staging `amplify_outputs.json` and no AWS credentials, or with `--local` against the prompts in the working copy. Results: [model evaluation](model-evaluation.md). The prompts are accepted when, over 3 levels and 8 questions each:
 

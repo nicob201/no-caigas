@@ -23,9 +23,9 @@ export function cleanAnswer(raw: string, fallback: string, forbidden: string[] =
   const text = raw
     .replace(/[*_#`~]/g, '')
     // The prompt asks for "abue", but now and then the model still calls the player by a gendered word.
-    // "La abuela" is someone talked about, so it stays.
-    .replace(/(?<!\b(?:la|el) )\b(a)buel(?:a|o|ita|ito)\b/gi, '$1bue')
+    // After an article or a possessive ("la abuela", "mi abuelo") it is someone talked about, so it stays.
     .replace(/\s+/g, ' ')
+    .replace(/(?<!\b(?:la|el|mi|tu|su|una?) )\b(a)buel(?:a|o|ita|ito)\b/gi, '$1bue')
     .trim()
     .replace(/^["“«](.*)["”»]$/, '$1')
 
@@ -54,10 +54,13 @@ async function isBlocked(source: 'INPUT' | 'OUTPUT', text: string) {
   return action === 'GUARDRAIL_INTERVENED'
 }
 
-// A word list cannot foresee every bad sentence, so the model reads each answer again. Only a clear yes passes.
+// A word list cannot foresee every bad sentence, so the model reads each answer again. Only a plain yes passes.
 export async function isFit(answer: string) {
-  const verdict = await askModel(reviewPrompt, answer, { temperature: 0, maxTokens: 3, timeoutMs: 4_000 })
-  return /^\W*s[ií](?!\p{L})/iu.test(verdict)
+  // The player steers what the characters write, so the reviewer gets it as data: no tag in it can close this one.
+  const data = `<mensaje>${answer.replace(/[<>]/g, '')}</mensaje>`
+  const verdict = await askModel(reviewPrompt, data, { temperature: 0, maxTokens: 3, timeoutMs: 4_000 })
+  // Not \W: it takes "é" for punctuation.
+  return /^\P{L}*s[ií]\P{L}*$/iu.test(verdict)
 }
 
 // Nothing the player types, and nothing answered to it, goes to the log.
@@ -78,13 +81,13 @@ export const handler: Schema['askBoth']['functionHandler'] = async (event) => {
     log('invalid question')
     return { status: 'rejected' }
   }
-  if (!(await takeQuota('askBoth', guestId, new Date()))) {
-    log('limit reached')
-    return prepared
-  }
-  // Asked to repeat an insult, the model sometimes does. It never gets the chance.
+  // Asked to repeat an insult, the model sometimes does. It never gets the chance, and no quota is spent.
   if (isOffensive(question.text)) {
     log('offensive question')
+    return prepared
+  }
+  if (!(await takeQuota('askBoth', guestId, new Date()))) {
+    log('limit reached')
     return prepared
   }
   if (await isBlocked('INPUT', question.text)) {
@@ -94,15 +97,19 @@ export const handler: Schema['askBoth']['functionHandler'] = async (event) => {
 
   const keywords = level.privateFacts.flatMap((fact) => fact.keywords)
   const answer = async (role: Role) => {
+    // Which of the two calls failed: a reviewer that is down would turn every answer into a prepared one.
+    let failure = 'answer failed'
     try {
       const raw = await askModel(buildPrompt(role, level), question.text)
       const text = cleanAnswer(raw, fallbacks[role], role === 'scammer' ? keywords : [])
-      if (text === fallbacks[role] || (await isFit(text))) return text
+      if (text === fallbacks[role]) return text
+      failure = 'review failed'
+      if (await isFit(text)) return text
       console.log(JSON.stringify({ operation: 'askBoth', levelId: level.id, role, outcome: 'rejected by review' }))
       return fallbacks[role]
     } catch (error) {
       // The name only: a parse error message can quote the reply.
-      console.error(JSON.stringify({ operation: 'askBoth', levelId: level.id, role, error: (error as Error).name }))
+      console.error(JSON.stringify({ operation: 'askBoth', levelId: level.id, role, outcome: failure, error: (error as Error).name }))
       return fallbacks[role]
     }
   }

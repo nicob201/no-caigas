@@ -23,6 +23,18 @@ test.each([
   'Cuánta estupidez.',
   'Qué imbécil.',
   'Vieja momia.',
+  // Prefixes, diminutives, augmentatives and doubled letters.
+  'Reboludo.',
+  'Qué requeteboludo.',
+  'Recontraboluda.',
+  'Qué boluudo.',
+  'Sos una putita.',
+  'Un putito.',
+  'Qué putazo.',
+  'La reputa madre.',
+  'Forrazo.',
+  'Culazo.',
+  'Trolazo.',
 ])('"%s" is offensive', (text) => {
   expect(isOffensive(text)).toBe(true)
 })
@@ -39,6 +51,10 @@ test.each([
   'Quedé chocho con el buzo negro.',
   'Traé la pelota, que jugamos con Maricel García.',
   'Se cayó una de las repisas, justo la del pinche de pelo.',
+  'Va a gustarle a mamá.',
+  'Jugamos con pelotas los jueves.',
+  'Un sándwich de salame y queso.',
+  'Me computé mal y disputé la reputación.',
 ])('"%s" is fine', (text) => {
   expect(isOffensive(text)).toBe(false)
 })
