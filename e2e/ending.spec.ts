@@ -7,7 +7,7 @@ const isPhone = (testInfo: TestInfo) => testInfo.project.name === 'phone'
 const title = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
 const lesson = (page: Page) => page.getByRole('heading', { name: 'Si te pasa de verdad' })
 const card = (page: Page, contact: 'A' | 'B') => page.locator('.reveal-card', { hasText: `Número ${contact}` })
-const stat = (page: Page) => page.getByText(/El 41\s%/)
+const stat = (page: Page) => page.getByText(/En el 41\s% de las partidas de este nivel le mandaron plata al estafador/)
 
 // On a phone the lesson sits on a second step.
 async function seeLesson(page: Page, testInfo: TestInfo) {
@@ -75,7 +75,7 @@ test('without a figure, the sentence about the other players is not shown', asyn
   await seeLesson(page, testInfo)
 
   await expect(lesson(page)).toBeVisible()
-  await expect(page.getByText(/de las personas que jugaron/)).toHaveCount(0)
+  await expect(page.getByText(/de las partidas de este nivel/)).toHaveCount(0)
 })
 
 test('the next level and the retry are both there', async ({ page }, testInfo) => {

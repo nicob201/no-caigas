@@ -259,8 +259,8 @@ On a phone the two cards do not fit in one screen, so it shows one number at a t
 │ │ Si te pasa de verdad             │ │  <- fridge note, slightly tilted
 │ │ Si te escriben de un número...   │ │     paper, straight text
 │ └──────────────────────────────────┘ │
-│ El 41 % de las personas que jugaron  │  <- hidden when there is no figure
-│ este nivel le mandó plata...         │
+│ En el 41 % de las partidas de este   │  <- hidden when there is no figure
+│ nivel le mandaron plata...           │
 │ [ Seguir al nivel 2 ] [ Volver... ]  │
 └──────────────────────────────────────┘
 ```
@@ -307,7 +307,7 @@ Proposals made while designing. Nico decides, and the wording can change while t
 | Decision | ¿A quién ayudás? · Su último mensaje · Ver toda la conversación · ¿Qué hacés con el Número A? · Sin elegir · Confirmar mi decisión |
 | Ending titles | `win` Lo resolviste · `moneyLost` Ayudaste a los dos · `stranded` Bloqueaste a los dos · `worst` Ayudaste al estafador |
 | Summary | Resolviste N de 3 casos · Nivel N: título · Ver qué recordar · Para recordar · Jugar de nuevo |
-| Ending | Era Tomás, tu nieto · Era el estafador · La pista · Ver qué hacer · Si te pasa de verdad · El N % de las personas que jugaron este nivel le mandó plata al estafador. |
+| Ending | Era Tomás, tu nieto · Era el estafador · La pista · Ver qué hacer · Si te pasa de verdad · En el N % de las partidas de este nivel le mandaron plata al estafador. |
 | Status bar time | Level 1 21:00 · Level 2 17:40 · Level 3 23:40 |
 
 ## 4. States
