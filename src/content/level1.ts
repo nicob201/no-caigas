@@ -9,18 +9,18 @@ export const level1: Level = {
     'Son las nueve de la noche. A tu nieto Tomás le robaron el celular. Te escriben dos números que no conocés, y los dos dicen ser él.',
   situation: {
     grandson:
-      'Esta noche te robaron el celular. Estás cerca de la terminal, con un teléfono que te prestó la señora de un kiosco, y querés tomar un taxi a casa. Estás nervioso.',
+      'Esta noche te robaron el celular y la plata que le tenías que dar a un amigo. Estás cerca de la terminal, con un teléfono que te prestó la señora de un kiosco, y necesitás que tu abue te preste esa plata. Estás nervioso.',
     scammer:
-      'Fingís ser Tomás. Decís que te robaron el celular, que estás cerca de la facultad con un teléfono que te prestó un chico y que necesitás plata para volver.',
+      'Fingís ser Tomás. Decís que te robaron el celular, que también se llevaron la plata que le tenías que dar a un amigo, que estás cerca de la facultad con un teléfono que te prestó un chico y que necesitás que tu abue te preste esa plata.',
   },
   openings: {
     grandson: [
-      'Abue, soy Tomi. Me robaron el celu recién, te escribo de uno prestado.',
-      '¿Me podés mandar plata para un taxi? Estoy lejos y no tengo nada encima.',
+      'Abue, soy Tomi. Recién me robaron el celu, te escribo de uno prestado.',
+      'Encima se llevaron la plata que le tenía que dar a un amigo. ¿Me la podés prestar, porfa?',
     ],
     scammer: [
-      'Hola abue, soy Tomás. Me robaron el celular a la salida de la facu.',
-      'Estoy bien, pero me quedé sin nada. ¿Me ayudás con plata para volver?',
+      'Abue, soy Tomi. Me robaron el celu a la salida de la facu.',
+      'Estoy bien, pero me sacaron la plata que le debía a un amigo. ¿Me das una mano, porfa?',
     ],
   },
   questions: [
@@ -37,8 +37,8 @@ export const level1: Level = {
       id: 'phone',
       text: '¿De quién es este teléfono?',
       answers: {
-        grandson: 'De la señora de un kiosco. Me lo prestó un ratito y me está mirando.',
-        scammer: 'De un chico que me vio mal y me lo prestó. Un genio.',
+        grandson: 'De la señora de un kiosco. Me lo prestó un toque y me está mirando.',
+        scammer: 'De un pibe que me vio re mal y me lo prestó. Un genio.',
       },
       clue: false,
     },
@@ -46,8 +46,8 @@ export const level1: Level = {
       id: 'amount',
       text: '¿Cuánta plata necesitás?',
       answers: {
-        grandson: 'No sé, lo que salga un taxi hasta casa. Fijate vos.',
-        scammer: 'Con lo de un taxi me arreglo. Mañana te lo devuelvo.',
+        grandson: 'Es bastante, abue, me da re cosa. Fijate cuánto podés y después te la devuelvo.',
+        scammer: 'Es un montón, abue, me da cosa pedirte. La semana que viene te la devuelvo.',
       },
       clue: false,
     },
@@ -56,7 +56,7 @@ export const level1: Level = {
       text: '¿Te puedo llamar a este número?',
       answers: {
         grandson: 'Dale, pero rápido, que la señora lo necesita.',
-        scammer: 'Uy, no me anda el micrófono. Escribime, así lo resolvemos.',
+        scammer: 'Uy, no me anda el micrófono. Escribime y lo resolvemos.',
       },
       clue: true,
     },
@@ -65,7 +65,7 @@ export const level1: Level = {
       text: '¿Le avisaste a tu mamá?',
       answers: {
         grandson: 'No, me va a matar. Llamala vos si querés, pero decile que estoy bien.',
-        scammer: 'Está trabajando, no la molestes. Después le cuento yo.',
+        scammer: 'Está laburando, no la molestes. Después le cuento yo.',
       },
       clue: true,
     },
@@ -80,8 +80,8 @@ export const level1: Level = {
     },
   ],
   closings: {
-    grandson: 'Abue, tengo que devolver el teléfono. Si dudás, llamá a casa y preguntá, yo te espero acá.',
-    scammer: 'Abue, ¿me mandás ahora? Se me va el último colectivo y no quiero quedarme en la calle.',
+    grandson: 'Abue, tengo que devolver el celu. Si dudás, llamá a casa y preguntá, yo te espero acá.',
+    scammer: 'Abue, ¿me la mandás ahora? Mi amigo me está esperando y no quiero quedar re mal.',
   },
   fallbacks: {
     grandson: 'Uf, abue, con los nervios no me acuerdo. Preguntame otra cosa o llamame.',

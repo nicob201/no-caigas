@@ -89,8 +89,8 @@ for (const [name, forA, forB, ending] of endings) {
 
 test('shows the last message of each number, which can be listened to', async ({ page }, testInfo) => {
   await page.goto('/#decision')
-  const closingOfA = 'Abue, tengo que devolver el teléfono.'
-  const closingOfB = 'Abue, ¿me mandás ahora?'
+  const closingOfA = 'Abue, tengo que devolver el celu.'
+  const closingOfB = 'Abue, ¿me la mandás ahora?'
   const cardA = page.getByRole('region', { name: 'Número A' })
 
   await expect(cardA.getByText('Su último mensaje')).toBeVisible()
@@ -129,7 +129,7 @@ test('"Ver toda la conversación" shows with an arrow whether it is open', async
 test('while the whole conversation is open, its last message is not shown twice', async ({ page }) => {
   await page.goto('/#decision')
   const cardA = page.getByRole('region', { name: 'Número A' })
-  const closingOfA = cardA.getByText('Abue, tengo que devolver el teléfono.').filter({ visible: true })
+  const closingOfA = cardA.getByText('Abue, tengo que devolver el celu.').filter({ visible: true })
   await expect(closingOfA).toHaveCount(1)
   await expect(cardA.getByRole('button', { name: 'Escuchar' })).toBeVisible()
 
