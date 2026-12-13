@@ -321,6 +321,7 @@ Proposals made while designing. Nico decides, and the wording can change while t
 | Decision incomplete | "Confirmar mi decisión" is disabled, with "Falta elegir qué hacer con el Número B." |
 | No statistic | The sentence and its divider are not rendered at all. |
 | Short screen or 200% zoom | Below 500 px of height the phone frame turns off and the page scrolls. |
+| Low phone (below 704 px of height) | The phone's status bar is hidden and the margins shrink, so messages keep room and the page still does not scroll. |
 
 For every screen:
 

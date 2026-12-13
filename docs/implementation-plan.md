@@ -241,6 +241,7 @@ HowItWorksScreen({ onContinue })
 LevelIntroScreen({ levelNumber, totalLevels, title, intro, onContinue })
 ChatScreen({
   levelNumber, totalLevels,
+  title, player,      // the level title and the chosen Player, shown in the header
   chats,              // [ChatView, ChatView]
   questions,          // QuestionOption[]
   questionsLeft,      // number
