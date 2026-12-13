@@ -16,6 +16,9 @@ const reveals = ['soy el estafador', 'soy un estafador', 'soy una estafadora', '
 // A jab at the player's memory, which the reviewer accepts. Only in answers: the player may ask it.
 const memoryJabs = ['ya te olvidaste', 'ya te olvidas', 'ya se te olvidó', 'ya se te borró', 'ya no te acordás']
 const forbiddenWords = [...brands, ...reveals, ...memoryJabs]
+// "No te hagas la que no te acordás" is a reproach and genders the player, and the prompt could not stop it.
+// "No te hagas la cabeza" and the like are reassurances.
+const actingReproach = /\bno te hag[aá]s (?:la|el) (?!(?:cabeza|problema|drama|rollo|idea|ilusión|mala sangre)\b)/i
 // An amount is a figure or a number word followed by money: "Lucas" alone is a name.
 const linkOrAmount =
   /https?:|www\.|\.com\b|\$\s?\d|\busd\s?\d|(\d|\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|treinta|cincuenta|cien|\w*ientos|mil|millón|millones))( de)?\s?(pesos|lucas|dólares|dolares|usd|mangos)/i
@@ -28,11 +31,12 @@ export function cleanAnswer(raw: string, fallback: string, forbidden: string[] =
     // After an article, "tu" or "su" it is someone talked about, so it stays. Not after "mi": "mi abuelita" is the player.
     .replace(/\s+/g, ' ')
     .replace(/(?<!\b(?:la|el|del|al|tu|su|una?) )\b(a)buel(?:a|o|ita|ito)\b/gi, '$1bue')
-    // "No te hagas la que no te acordás" is a reproach and genders the player. The prompt could not stop it, and
-    // only that sentence goes, so the rest of the answer survives. "No te hagas problema" stays.
-    .replace(/(,)?\s*(?:\bdale, )?\bno te hag[aá]s (?:la|el)\b[^.!?…]*([.!?…]*)/gi, (_, comma, end) => (comma ? end : ''))
     .trim()
     .replace(/^["“«](.*)["”»]$/, '$1')
+    // The whole sentence goes: cutting inside it left a lone "Pero", "¡" or quote mark in front of the player.
+    .split(/(?<=[.!?…]["”»]?)\s+/)
+    .filter((sentence) => !actingReproach.test(sentence))
+    .join(' ')
 
   // "No soy un estafador" is a denial, not a confession.
   const claims = text.replace(/\bno soy\b/gi, '')
