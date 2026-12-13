@@ -276,7 +276,7 @@ SummaryScreen({ results, solved, onPlayAgain })           // results: { title: s
 
 - [ ] Connect `useReducer(createReducer(levels), undefined, createInitialState)` to the screens, in `Game`. The screen preview uses the same `Game` with sample states, so the screen specs exercise the real wiring. It stays at any `#hash` until task 13 moves its specs onto the game.
 - [ ] Draw with `drawGrandson(Math.random())` every time a level starts or is retried.
-- [ ] Until task 8, the free question uses the fallbacks of the level (`ask` is a prop of `Game`).
+- [ ] Until task 8, the free question uses the fallbacks of the level (`ask` is a prop of `Game`). Task 8 passes `askBoth` as that prop.
 - [ ] Until task 12 there is no "Escuchar" button (`onListen` is a prop, and the screens hide the button without it), and until task 11 the ending has no statistic. Never a made-up one.
 - [ ] `EndingView` is built only in the `ending` phase. No earlier screen receives `grandsonId`.
 - [ ] Verify by playing the four endings on staging, on a phone.
@@ -375,7 +375,7 @@ function askBoth(level: Level, question: string): Promise<AskResult>   // never 
 - [ ] `amplify_outputs.json` is not in the repository, so load it with `import.meta.glob('/amplify_outputs.json', { eager: true })`. When it is missing, the game works with the prepared answers. That keeps the build in GitHub Actions and the journeys free of AWS.
 - [ ] Tests: the backend answers; the backend rejects; the request fails; the request takes more than 22 seconds; there is no configuration. The last three return `answered` with the fallbacks of the level **(review focus 4)**.
 - [ ] When it falls back on its own, or the backend reports `usedFallback`, it calls `console.warn` with the reason, never the question. Otherwise a broken backend looks like it works. Tested.
-- [ ] In `App.tsx`, call `validateQuestion` first. If it fails, show the notice from `levels.md` without calling the API.
+- [ ] `App.tsx` passes `askBoth` to `Game`, which calls `validateQuestion` first. If it fails, it shows the notice from `levels.md` without calling the API. `e2e/game.spec.ts` checks both, and that the reason of a fallback is logged without the question.
 - [ ] Verify on staging: a normal question (no warning in the console), one with an email, and one with the network turned off in the browser.
 
 ---

@@ -10,7 +10,7 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const title = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
 const chatA = (page: Page) => page.getByRole('region', { name: 'Conversación con el Número A' })
 
-// The free question gets the prepared answers of the level until task 8 connects the AI.
+// The journeys run without amplify_outputs.json, so the free question gets the prepared answers of the level.
 const freeQuestion = '¿Cómo se llama la señora del kiosco?'
 const preparedAnswerOfGrandson = 'Uf, abue, con los nervios no me acuerdo. Preguntame otra cosa o llamame.'
 
@@ -36,11 +36,15 @@ async function openChat(page: Page) {
   await button(page, 'Ver los mensajes').click()
 }
 
+async function sendFreeQuestion(page: Page, testInfo: TestInfo, text: string) {
+  const questions = await openQuestions(page, testInfo)
+  await questions.getByRole('textbox', { name: 'Escribila acá, sin datos personales' }).fill(text)
+  await questions.getByRole('button', { name: 'Enviar a los dos' }).click()
+}
+
 // The free question, so the reminder before deciding does not get in the way, and its answers are the prepared ones.
 async function askFreeQuestion(page: Page, testInfo: TestInfo) {
-  const questions = await openQuestions(page, testInfo)
-  await questions.getByRole('textbox', { name: 'Escribila acá, sin datos personales' }).fill(freeQuestion)
-  await questions.getByRole('button', { name: 'Enviar a los dos' }).click()
+  await sendFreeQuestion(page, testInfo, freeQuestion)
   await expect(chatA(page).getByText(preparedAnswerOfGrandson)).toBeVisible()
   await expect(button(page, 'Ir a decidir')).not.toHaveAttribute('aria-disabled', 'true')
 }
@@ -122,4 +126,27 @@ test('has no "Escuchar" button until the voice exists', async ({ page }, testInf
 
   await expect(title(page, '¿A quién ayudás?')).toBeVisible()
   await expect(escuchar).toHaveCount(0)
+})
+
+test('a free question with personal data shows the notice, is not spent and never reaches the API', async ({ page }, testInfo) => {
+  const warnings: string[] = []
+  page.on('console', (message) => message.type() === 'warning' && warnings.push(message.text()))
+  await openChat(page)
+
+  await sendFreeQuestion(page, testInfo, 'Mi mail es prueba@example.com')
+
+  await expect(page.getByRole('alert')).toContainText('Esa pregunta no se puede enviar.')
+  expect(warnings.filter((warning) => warning.includes('askBoth'))).toEqual([]) // the client was not called
+  await askFreeQuestion(page, testInfo) // it was not spent: a valid one still gets its answers
+})
+
+test('without the AI the free question still gets answers, and the reason is logged without the question', async ({ page }, testInfo) => {
+  const warnings: string[] = []
+  page.on('console', (message) => message.type() === 'warning' && warnings.push(message.text()))
+  await openChat(page)
+
+  await askFreeQuestion(page, testInfo)
+
+  expect(warnings).toContain('askBoth: prepared answers used, no backend configuration')
+  expect(warnings.join(' ')).not.toContain('kiosco')
 })
