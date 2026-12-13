@@ -1,0 +1,78 @@
+.how-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.how-list li {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  gap: var(--space-4);
+  align-items: center;
+  font-size: var(--text-message);
+  counter-increment: step;
+}
+/* The numbers are drawn, not part of the text: this content really is a sequence. */
+.how-list li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  background: var(--mustard);
+  border-radius: 50%;
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+.no-clock {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  color: var(--ink-muted);
+}
+.no-clock .icon {
+  margin-top: 0.15em;
+}
+.story-notice {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-4);
+  background: var(--mustard-light);
+  border: 2px solid #e8cc7c;
+  border-radius: var(--radius-control);
+}
+.story-notice .icon {
+  margin-top: 0.1em;
+}
+
+/* Low phones, like an iPhone SE with the browser bars: tighter, so the notice still shows without scrolling. */
+@media (max-width: 47.99rem) and (max-height: 44rem) {
+  .how-title {
+    font-size: var(--text-h2);
+  }
+  .how .fit-body {
+    gap: var(--space-2);
+  }
+  .how-list {
+    gap: var(--space-2);
+  }
+  .how-list li {
+    grid-template-columns: 2.5rem 1fr;
+    gap: var(--space-3);
+    font-size: var(--text-body);
+  }
+  .how-list li::before {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.25rem;
+  }
+  .no-clock {
+    font-size: var(--text-body);
+  }
+  .story-notice {
+    padding: var(--space-3);
+  }
+}

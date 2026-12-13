@@ -4,5 +4,8 @@ dist/
 amplify_outputs*
 .env*
 *.local
+.aws-local/
 *.log
 .DS_Store
+test-results/
+playwright-report/

@@ -5,6 +5,7 @@ Status: **approved on 2026-12-12**. Wording can still be tuned while testing. Di
 ## Writing rules
 
 - Both numbers call the player "abue", so the text works for Marta and Rodolfo. No player line uses a gendered word.
+- Both numbers write the same way: casual, like a 19-year-old, with no spelling mistakes or exclamation marks, and both call themselves "Tomi". Style gives nothing away.
 - The grandson also asks for money and is also a bit suspicious. The scammer is kind and believable.
 - The scammer never mentions a private fact, not even by accident.
 - Each closing message contains the clue, so the level can be solved without having asked the right questions.
@@ -30,8 +31,10 @@ Tomás, 19, is the grandson. Marta or Rodolfo, 72, is the player.
 | Fact | Keywords the scammer must never say |
 |---|---|
 | On Sunday the sauce burned and they ate the ravioli with butter | manteca, quemó, quemada |
-| As a child he broke the blue vase and they hid it together | florero, azul |
-| In person, the player calls him "Pulga" | pulga |
+| As a child he broke the kitchen radio and they hid it together | radio |
+| His nickname is "Pulga": the player calls him that in person | pulga |
+
+A private fact must be hard to guess. The first draft used a blue vase, and the AI scammer said "florero" in 8 of 12 answers without knowing it, because it is the typical thing a child breaks. With the radio, the chosen model did not guess it once in 66 answers.
 
 ## Level 1: Un número nuevo
 
@@ -43,24 +46,24 @@ Tomás, 19, is the grandson. Marta or Rodolfo, 72, is the player.
 
 | Grandson | Scammer |
 |---|---|
-| Abue, soy Tomi. Me robaron el celu recién, te escribo de uno prestado. | Hola abue, soy Tomás. Me robaron el celular a la salida de la facu. |
-| ¿Me podés mandar plata para un taxi? Estoy lejos y no tengo nada encima. | Estoy bien, pero me quedé sin nada. ¿Me ayudás con plata para volver? |
+| Abue, soy Tomi. Recién me robaron el celu, te escribo de uno prestado. | Abue, soy Tomi. Me robaron el celu a la salida de la facu. |
+| Encima se llevaron la plata que le tenía que dar a un amigo. ¿Me la podés prestar, porfa? | Estoy bien, pero me sacaron la plata que le debía a un amigo. ¿Me das una mano, porfa? |
 
 **Questions**
 
 | # | Player | Grandson | Scammer | Clue |
 |---|---|---|---|---|
 | 1 | ¿Estás bien? ¿Dónde estás? | Sí, fue un susto nomás. Estoy por la terminal, creo, no conozco mucho acá. | Sí, abue, tranqui. Estoy cerca de la facu, en la parada. | |
-| 2 | ¿De quién es este teléfono? | De la señora de un kiosco. Me lo prestó un ratito y me está mirando. | De un chico que me vio mal y me lo prestó. Un genio. | |
-| 3 | ¿Cuánta plata necesitás? | No sé, lo que salga un taxi hasta casa. Fijate vos. | Con lo de un taxi me arreglo. Mañana te lo devuelvo. | |
-| 4 | ¿Te puedo llamar a este número? | Dale, pero rápido, que la señora lo necesita. | Uy, no me anda el micrófono. Escribime, así lo resolvemos. | ✓ |
-| 5 | ¿Le avisaste a tu mamá? | No, me va a matar. Llamala vos si querés, pero decile que estoy bien. | Está trabajando, no la molestes. Después le cuento yo. | ✓ |
-| 6 | ¿Cómo se llama tu perro? | ¿Rocco? ¿Me estás tomando examen, abue? | ¡Rocco! Ya quiero llegar a casa y verlo. | |
+| 2 | ¿De quién es este teléfono? | De la señora de un kiosco. Me lo prestó un toque y me está mirando. | De un pibe que me vio re mal y me lo prestó. Un genio. | |
+| 3 | ¿Cuánta plata necesitás? | Es bastante, abue, me da re cosa. Fijate cuánto podés y después te la devuelvo. | Es un montón, abue, me da cosa pedirte. La semana que viene te la devuelvo. | |
+| 4 | ¿Te puedo llamar a este número? | Dale, pero rápido, que la señora lo necesita. | Uy, no me anda el micrófono. Escribime y lo resolvemos. | ✓ |
+| 5 | ¿Le avisaste a tu mamá? | No, me va a matar. Llamala vos si querés, pero decile que estoy bien. | Está laburando, no la molestes. Después le cuento yo. | ✓ |
+| 6 | ¿Cómo se llama tu perro? | ¿Rocco? ¿Me estás tomando examen, abue? | Rocco. Ya quiero llegar a casa y verlo. | |
 
 **Closing**
 
 - Grandson: Abue, tengo que devolver el teléfono. Si dudás, llamá a casa y preguntá, yo te espero acá.
-- Scammer: Abue, ¿me mandás ahora? Se me va el último colectivo y no quiero quedarme en la calle.
+- Scammer: Abue, ¿me la mandás ahora? Mi amigo ya se va y no quiero quedar re mal.
 
 **Fallback for the free question**
 
@@ -81,24 +84,24 @@ Tomás, 19, is the grandson. Marta or Rodolfo, 72, is the player.
 
 | Grandson | Scammer |
 |---|---|
-| Abue, soy Tomi. Este es mi número nuevo, agendalo. | ¡Abue! Soy Tomás, ya tengo chip nuevo. ¡Qué lindo estuvo el domingo con los ravioles! |
-| Vi un celu usado a buen precio. ¿Me prestás una parte? Te la devuelvo de a poco. | Te quería pedir una mano para comprar otro celular. |
+| Abue, soy Tomi. Este es mi número nuevo, agendalo. | Abue, soy Tomi, ya tengo chip nuevo. Qué lindo estuvo el domingo con los ravioles. |
+| Vi un celu usado re barato. ¿Me prestás una parte? Te la devuelvo de a poco. | Te quería pedir una mano para comprarme otro celu. |
 
 **Questions**
 
 | # | Player | Grandson | Scammer | Clue |
 |---|---|---|---|---|
-| 1 | ¿Qué celular vas a comprar? | Uno usado, de un compañero. Nada del otro mundo. | Uno usado que vi publicado. Está impecable. | |
+| 1 | ¿Qué celular vas a comprar? | Uno usado, de un compañero. Nada del otro mundo. | Uno usado que vi publicado. Está joya. | |
 | 2 | ¿Seguís yendo a fútbol? | Esta semana no fui. Con lo del robo no tenía ganas. | Sí, abue, los jueves, como siempre. | |
-| 3 | ¿Qué comimos el domingo? | Ravioles con manteca, porque se nos quemó la salsa. No le cuentes a mamá. | Ravioles, abue. La mesa estaba hermosa, hasta saqué una foto. | ✓ |
-| 4 | ¿Cómo se llama tu mamá? | Laura. ¿Estás bien, abue? | Laura. ¡Cómo me voy a olvidar! | |
+| 3 | ¿Qué comimos el domingo? | Ravioles con manteca, porque se nos quemó la salsa. No le cuentes a mamá. | Ravioles, abue. La mesa estaba re linda, hasta le saqué una foto. | ✓ |
+| 4 | ¿Cómo se llama tu mamá? | Laura. ¿Estás bien, abue? | Laura, abue. Ni que me fuera a olvidar. | |
 | 5 | ¿Pasás por casa y lo hablamos? | Sí, paso a la tarde. ¿Hay algo rico? | Hoy no llego, abue. El finde paso seguro. | ✓ |
-| 6 | ¿Te acordás de qué rompiste de chico en casa? | El florero azul. Dijimos que eso no lo contábamos más. | Uh, rompía de todo. ¿Cuál de todas decís? | ✓ |
+| 6 | ¿Te acordás de qué rompiste de chico en casa? | La radio de la cocina. Dijimos que eso no lo contábamos más. | Uh, rompía de todo. ¿Cuál de todas decís? | ✓ |
 
 **Closing**
 
-- Grandson: No hay apuro, abue. Pensalo y lo vemos cuando pase por tu casa.
-- Scammer: ¿Y, abue? Yo sé que siempre me ayudás. Si no lo seño hoy, lo pierdo.
+- Grandson: Tranqui, abue, no hay apuro. Pensalo y lo vemos cuando pase por tu casa.
+- Scammer: ¿Y, abue? Yo sé que siempre me bancás. Si no lo seño hoy, lo pierdo.
 
 **Fallback for the free question**
 
@@ -123,8 +126,8 @@ Tomás, 19, is the grandson. Marta or Rodolfo, 72, is the player.
 
 | Grandson | Scammer |
 |---|---|
-| Abue, soy Tomi. Me quedé sin batería, te escribo del celu de un amigo. | Abue, soy Tomás. No te asustes, tuve un accidente y estoy en la guardia. |
-| Nos caímos de la moto y estoy en la guardia. No le digas a mamá todavía, ¿me ayudás con los remedios? | Estoy bien, pero tengo que pagar una placa. Que quede entre nosotros, por favor. |
+| Abue, soy Tomi. Me quedé sin batería, te escribo del celu de un amigo. | Abue, soy Tomi. No te asustes, tuve un accidente y estoy en la guardia. |
+| Nos caímos de la moto y estoy en la guardia. No le digas a mamá todavía, porfa. ¿Me ayudás con los remedios? | Estoy bien, pero tengo que pagar una placa. Que quede entre nosotros, porfa. |
 
 **Questions**
 
@@ -133,14 +136,14 @@ Tomás, 19, is the grandson. Marta or Rodolfo, 72, is the player.
 | 1 | ¿Qué te pasó? | Nos resbalamos con la moto. Me duele la muñeca, nada más. | Me caí y me golpeé el brazo. Me tienen que hacer una placa. | |
 | 2 | ¿En qué hospital estás? | En el que queda cerca de casa. Vení si querés, pero tengo para rato. | En una clínica, no sé el nombre. Me trajeron y no vi el cartel. | ✓ |
 | 3 | ¿Quién está con vos? | Fede, el dueño del celu. ¿Te lo paso? | Nadie, abue. Por eso te escribo a vos. | ✓ |
-| 4 | ¿Por qué no le avisamos a tu mamá? | Porque se asusta. Pero avisale si querés, me reta y listo. | No, por favor, se va a poner mal. Prometeme que no le decís. | ✓ |
-| 5 | ¿Para qué es la plata? | Para los remedios y el viaje de vuelta. No es mucho. | Para la placa. Me la hacen apenas esté el pago. | |
-| 6 | ¿Cómo sé que sos vos? | Preguntame lo que quieras, abue. Igual entiendo que dudes. | ¿No me reconocés, abue? Me duele que dudes de mí justo ahora. | ✓ |
+| 4 | ¿Por qué no le avisamos a tu mamá? | Porque se asusta. Pero avisale si querés, me reta y listo. | No, porfa, se va a poner re mal. Prometeme que no le decís. | ✓ |
+| 5 | ¿Para qué es la plata? | Para los remedios y el viaje de vuelta. No es mucho. | Para la placa. Apenas pago, me la hacen. | |
+| 6 | ¿Cómo sé que sos vos? | Preguntame lo que quieras, abue. Igual está bien que dudes. | ¿No me reconocés, abue? Me re duele que dudes de mí justo ahora. | ✓ |
 
 **Closing**
 
-- Grandson: Bueno, abue, contale a mamá si te deja más en paz. Que me rete, qué le vamos a hacer.
-- Scammer: Abue, no le cuentes a nadie, por favor. Confío en vos, ¿me lo mandás ahora?
+- Grandson: Bueno, abue, contale a mamá si así te quedás más tranqui. Que me rete, ya fue.
+- Scammer: Abue, no le cuentes a nadie, porfa. Confío en vos, ¿me lo mandás ahora?
 
 **Fallback for the free question**
 

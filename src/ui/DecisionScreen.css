@@ -1,0 +1,224 @@
+.decision {
+  gap: var(--space-4);
+}
+@media (min-width: 48rem) {
+  .decision {
+    margin-block: var(--space-4);
+  }
+}
+.decision-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+}
+.card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-bubble);
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.card-body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+.card-body > .stack-small .msg {
+  max-width: 100%;
+  background: var(--surface);
+}
+/* The last message is the end of the conversation, so it steps aside while the conversation is open. */
+.card-body:has(details[open]) > .stack-small {
+  display: none;
+}
+.card summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 3rem;
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+/* display: flex takes the native triangle away, so the arrow is drawn here. */
+.card summary::after {
+  content: '';
+  width: 0.6em;
+  height: 0.6em;
+  margin-bottom: 0.2em;
+  border-right: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  transform: rotate(45deg);
+}
+.card details[open] > summary::after {
+  margin-bottom: -0.2em;
+  transform: rotate(-135deg);
+}
+.card details .messages {
+  margin-top: var(--space-2);
+  background: var(--surface-muted);
+  border-radius: var(--radius-control);
+}
+.decide {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.decide legend {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-h3);
+  font-weight: 800;
+}
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 4rem;
+  background: var(--paper);
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-control);
+  font-size: var(--text-message);
+  font-weight: 800;
+  cursor: pointer;
+}
+.option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.option:hover {
+  background: var(--accent-light);
+}
+.option:has(input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.option:has(input:checked) {
+  background: var(--accent);
+  color: #fff;
+}
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+.decision-tabs {
+  display: none;
+}
+
+/* Computer and tablet: the sheet stops at the screen, so a conversation that is opened scrolls inside its card.
+   A window lower than the closed screen (45.5rem at 1180px wide and up) has no room for that, so the page scrolls instead. */
+@media (min-width: 48rem) and (min-height: 46rem) {
+  .decision {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 2 * var(--space-4));
+  }
+  .decision-grid {
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .card {
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .card-body {
+    overflow-y: auto;
+  }
+}
+
+/* Phone: one number at a time, as tall as the screen. The tab names it and shows the choice, so the card loses its frame.
+   Only the messages scroll, when the whole conversation is open. */
+@media (max-width: 47.99rem) {
+  .decision {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    height: calc(100dvh - var(--space-4));
+    padding-block: var(--space-4);
+  }
+  .decision h1 {
+    font-size: var(--text-h2);
+  }
+  .decision-intro,
+  .card-header {
+    display: none;
+  }
+  .decision-tabs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+  .decision-grid {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .decision-grid[data-open='A'] .card-B,
+  .decision-grid[data-open='B'] .card-A {
+    display: none;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-height: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .decide legend {
+    font-size: var(--text-message);
+  }
+  .card-body {
+    flex: 1;
+    min-height: 0;
+    gap: var(--space-3);
+    overflow-y: auto;
+  }
+  .confirm {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .confirm .btn-large {
+    min-height: 3.5rem;
+  }
+}
+
+/* Low phones, like an iPhone SE with the browser bars: the tile strip goes, as in the chat. */
+@media (max-width: 47.99rem) and (max-height: 44rem) {
+  .decision {
+    height: 100dvh;
+    margin-top: 0;
+  }
+}
+
+/* Short screens, or 200% zoom: the page scrolls instead. */
+@media (max-height: 31.25rem) {
+  .decision {
+    height: auto;
+    max-height: none;
+  }
+  .card-body {
+    overflow: visible;
+  }
+}

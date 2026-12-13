@@ -1,0 +1,23 @@
+import { a, type ClientSchema, defineData } from '@aws-amplify/backend'
+import { askBoth } from '../functions/ask-both/resource'
+
+const schema = a.schema({
+  AskBothResult: a.customType({
+    status: a.string().required(),
+    grandson: a.string(),
+    scammer: a.string(),
+    usedFallback: a.boolean(),
+  }),
+  // A query although it also counts usage: a schema without any query does not deploy.
+  askBoth: a
+    .query()
+    .arguments({ levelId: a.string().required(), question: a.string().required() })
+    .returns(a.ref('AskBothResult').required())
+    .authorization((allow) => [allow.guest()])
+    .handler(a.handler.function(askBoth)),
+})
+
+export type Schema = ClientSchema<typeof schema>
+
+// The default is the user pool, which would refuse every guest.
+export const data = defineData({ schema, authorizationModes: { defaultAuthorizationMode: 'identityPool' } })

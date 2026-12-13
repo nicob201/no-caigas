@@ -1,0 +1,67 @@
+/* The fridge note: the one decorative flourish, kept for what to remember. Shared by the ending and the summary. */
+.fridge-note {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  isolation: isolate;
+}
+.fridge-note h2:focus {
+  outline: none;
+}
+/* Only the paper is tilted: rotated text gets blurry. */
+.fridge-note::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--mustard-light);
+  border-radius: 4px;
+  box-shadow: 0 14px 22px -16px rgb(42 32 26 / 0.55);
+  transform: rotate(-0.8deg);
+}
+.fridge-note::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  background: var(--tomato);
+  border-radius: 50%;
+  box-shadow: inset -4px -5px 0 rgb(0 0 0 / 0.18);
+}
+.fridge-note p,
+.fridge-note li {
+  font-size: var(--text-message);
+}
+.fridge-note ol {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding-left: 1.4em;
+}
+
+@media (max-width: 47.99rem) {
+  .fridge-note {
+    margin: var(--space-4) var(--space-1) 0; /* room for the pin and the tilted corners inside the scrolling area */
+    padding: var(--space-5) var(--space-4) var(--space-4);
+  }
+}
+
+/* Low phones, like an iPhone SE with the browser bars: a bit smaller, so the whole note shows. */
+@media (max-width: 47.99rem) and (max-height: 44rem) {
+  .fridge-note {
+    gap: var(--space-2);
+    padding: var(--space-5) var(--space-3) var(--space-3);
+  }
+  .fridge-note p,
+  .fridge-note li {
+    font-size: var(--text-body);
+  }
+  .fridge-note ol {
+    gap: var(--space-2);
+  }
+}

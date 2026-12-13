@@ -1,0 +1,152 @@
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
+
+// The game itself, from "/". Task 13 grows this into the full journeys and moves the screen specs onto it.
+
+type Contact = 'A' | 'B'
+type Choice = 'help' | 'block'
+
+const isPhone = (testInfo: TestInfo) => testInfo.project.name === 'phone'
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const title = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
+const chatA = (page: Page) => page.getByRole('region', { name: 'Conversación con el Número A' })
+
+// The journeys run without amplify_outputs.json, so the free question gets the prepared answers of the level.
+const freeQuestion = '¿Cómo se llama la señora del kiosco?'
+const preparedAnswerOfGrandson = 'Uf, abue, con los nervios no me acuerdo. Preguntame otra cosa o llamame.'
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0 // the grandson is always number A
+  })
+})
+
+// On a phone the questions live in a dialog; on a computer, in the side panel.
+async function openQuestions(page: Page, testInfo: TestInfo) {
+  if (!isPhone(testInfo)) return page.getByRole('complementary')
+  const dialog = page.getByRole('dialog', { name: 'Preguntas' })
+  if (!(await dialog.isVisible())) await button(page, 'Preguntar').click()
+  return dialog
+}
+
+// From the home to the chat of level 1.
+async function openChat(page: Page) {
+  await page.goto('/')
+  await button(page, 'Empezar').click()
+  await button(page, 'Empezar el nivel 1').click()
+  await button(page, 'Ver los mensajes').click()
+}
+
+async function sendFreeQuestion(page: Page, testInfo: TestInfo, text: string) {
+  const questions = await openQuestions(page, testInfo)
+  await questions.getByRole('textbox', { name: 'Escribila acá, sin datos personales' }).fill(text)
+  await questions.getByRole('button', { name: 'Enviar a los dos' }).click()
+}
+
+// The free question, so the reminder before deciding does not get in the way, and its answers are the prepared ones.
+async function askFreeQuestion(page: Page, testInfo: TestInfo) {
+  await sendFreeQuestion(page, testInfo, freeQuestion)
+  await expect(chatA(page).getByText(preparedAnswerOfGrandson)).toBeVisible()
+  await expect(button(page, 'Ir a decidir')).not.toHaveAttribute('aria-disabled', 'true')
+}
+
+// On a phone the numbers sit behind tabs, so the one to choose for has to be open first.
+async function choose(page: Page, testInfo: TestInfo, contact: Contact, choice: Choice) {
+  if (isPhone(testInfo)) await page.getByRole('tab', { name: new RegExp(`Número ${contact}`) }).click()
+  const group = page.getByRole('group', { name: `¿Qué hacés con el Número ${contact}?` })
+  await group.getByRole('radio', { name: choice === 'help' ? 'Ayudar' : 'Bloquear' }).check()
+}
+
+// The grandson is number A, so the choices are for A first and B second.
+async function decide(page: Page, testInfo: TestInfo, forA: Choice, forB: Choice) {
+  await button(page, 'Ir a decidir').click()
+  await choose(page, testInfo, 'A', forA)
+  await choose(page, testInfo, 'B', forB)
+  await button(page, 'Confirmar mi decisión').click()
+}
+
+test('opens on the home of the game, not on the preview', async ({ page }) => {
+  await page.goto('/')
+
+  await expect(title(page, 'No caigas')).toBeFocused()
+  await expect(title(page, 'Vista previa')).toHaveCount(0)
+})
+
+test('the screen preview stays reachable at #preview', async ({ page }) => {
+  await page.goto('/#preview')
+
+  await expect(title(page, 'Vista previa')).toBeVisible()
+  await page.getByRole('link', { name: 'Inicio' }).click()
+  await expect(title(page, 'No caigas')).toBeVisible()
+})
+
+const endings: [string, Choice, Choice, string][] = [
+  ['wins', 'help', 'block', 'Lo resolviste'],
+  ['helps both', 'help', 'help', 'Ayudaste a los dos'],
+  ['blocks both', 'block', 'block', 'Bloqueaste a los dos'],
+  ['helps the scammer only', 'block', 'help', 'Ayudaste al estafador'],
+]
+
+for (const [name, forA, forB, ending] of endings) {
+  test(`level 1 can be played from the home to the ending that ${name}: "${ending}"`, async ({ page }, testInfo) => {
+    await openChat(page)
+    await askFreeQuestion(page, testInfo)
+
+    await decide(page, testInfo, forA, forB)
+
+    await expect(title(page, ending)).toBeFocused()
+    await expect(page.getByText(/de las personas que jugaron/)).toHaveCount(0) // no statistic until it is real
+  })
+}
+
+test('a level can be retried: a bad ending, then the same level again, and a win', async ({ page }, testInfo) => {
+  await openChat(page)
+  await askFreeQuestion(page, testInfo)
+  await decide(page, testInfo, 'block', 'help')
+  await expect(title(page, 'Ayudaste al estafador')).toBeVisible()
+
+  if (isPhone(testInfo)) await button(page, 'Ver qué hacer').click() // on a phone the buttons sit on the second step
+  await button(page, 'Volver a jugar este nivel').click()
+
+  await expect(title(page, 'Un número nuevo')).toBeFocused()
+  await expect(page.getByText('Nivel 1 de 3')).toBeVisible()
+  await button(page, 'Ver los mensajes').click()
+  await expect(chatA(page).getByText(preparedAnswerOfGrandson)).toHaveCount(0) // the level starts clean
+  await askFreeQuestion(page, testInfo) // and the free question is available again
+  await decide(page, testInfo, 'help', 'block')
+  await expect(title(page, 'Lo resolviste')).toBeVisible()
+})
+
+test('has no "Escuchar" button until the voice exists', async ({ page }, testInfo) => {
+  const escuchar = page.getByRole('button', { name: 'Escuchar', includeHidden: true })
+  await openChat(page)
+  await askFreeQuestion(page, testInfo)
+  await expect(escuchar).toHaveCount(0)
+
+  await button(page, 'Ir a decidir').click()
+
+  await expect(title(page, '¿A quién ayudás?')).toBeVisible()
+  await expect(escuchar).toHaveCount(0)
+})
+
+test('a free question with personal data shows the notice, is not spent and never reaches the API', async ({ page }, testInfo) => {
+  const warnings: string[] = []
+  page.on('console', (message) => message.type() === 'warning' && warnings.push(message.text()))
+  await openChat(page)
+
+  await sendFreeQuestion(page, testInfo, 'Mi mail es prueba@example.com')
+
+  await expect(page.getByRole('alert')).toContainText('Esa pregunta no se puede enviar.')
+  expect(warnings.filter((warning) => warning.includes('askBoth'))).toEqual([]) // the client was not called
+  await askFreeQuestion(page, testInfo) // it was not spent: a valid one still gets its answers
+})
+
+test('without the AI the free question still gets answers, and the reason is logged without the question', async ({ page }, testInfo) => {
+  const warnings: string[] = []
+  page.on('console', (message) => message.type() === 'warning' && warnings.push(message.text()))
+  await openChat(page)
+
+  await askFreeQuestion(page, testInfo)
+
+  expect(warnings).toContain('askBoth: prepared answers used, no backend configuration')
+  expect(warnings.join(' ')).not.toContain('kiosco')
+})

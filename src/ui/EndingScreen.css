@@ -1,0 +1,76 @@
+.reveal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+/* The one reveal animation in the game. */
+.reveal-card {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-bubble);
+  animation: reveal 0.5s ease-out both;
+}
+.reveal-card:nth-child(2) {
+  animation-delay: 0.3s;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.reveal-who {
+  font-size: var(--text-h3);
+  font-weight: 800;
+  line-height: 1.25;
+}
+.reveal-you {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-muted);
+}
+.clue {
+  display: grid;
+  gap: var(--space-2);
+}
+.stat {
+  padding-top: var(--space-4);
+  border-top: 2px dashed var(--line);
+}
+
+/* Phone: the steps come from fit.css; the ending only makes its own parts smaller. */
+@media (max-width: 47.99rem) {
+  .ending .story-text,
+  .clue .text-large {
+    font-size: var(--text-body);
+  }
+  .reveal {
+    gap: var(--space-3);
+  }
+  .reveal-card {
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-2);
+  }
+  .reveal-you {
+    gap: var(--space-1);
+  }
+  .reveal-you .icon {
+    width: 1em;
+    height: 1em;
+  }
+  .reveal-card .avatar-l {
+    width: 3rem;
+    height: 3rem;
+  }
+  .reveal-who {
+    font-size: var(--text-body);
+  }
+  .stat {
+    font-size: var(--text-body);
+  }
+}

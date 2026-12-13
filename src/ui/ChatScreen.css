@@ -1,0 +1,386 @@
+/* The sheet is exactly as tall as the screen and the phones take what is left, so only messages scroll. */
+.chat-sheet {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 2 * var(--space-5));
+  max-height: 60rem;
+}
+.chat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.me {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+}
+
+/* Computer: one phone per number, side by side, and the question panel */
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 22rem)) 23rem;
+  grid-template-rows: minmax(0, 1fr);
+  justify-content: center;
+  gap: var(--space-6);
+  margin-top: var(--space-5);
+}
+.chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface-muted);
+  border: 10px solid var(--frame);
+  border-radius: 46px;
+  box-shadow: 0 30px 40px -30px rgb(42 32 26 / 0.65);
+  overflow: hidden;
+}
+/* A generic phone, no real brand. */
+.status-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-5) var(--space-1);
+  background: var(--paper);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.status-bar::before {
+  content: '';
+  position: absolute;
+  top: 0.45rem;
+  left: 50%;
+  width: 5.5rem;
+  height: 1.4rem;
+  margin-left: -2.75rem;
+  background: var(--frame);
+  border-radius: 999px;
+}
+/* Only the single framed phone below 1100 px uses these. After .status-bar, so this wins. */
+.tabs,
+.status-bar-mobile,
+.action-bar {
+  display: none;
+}
+.status-icons {
+  display: flex;
+  gap: var(--space-1);
+}
+.home-indicator {
+  flex: none;
+  display: block;
+  width: 7.5rem;
+  height: 5px;
+  margin: var(--space-1) auto var(--space-2);
+  background: var(--frame);
+  border-radius: 999px;
+}
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--paper);
+  border-bottom: 2px solid var(--line);
+}
+.chat-header p {
+  color: var(--ink-muted);
+}
+
+.chat .messages {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.typing,
+.slow {
+  padding: 0 var(--space-4) var(--space-3);
+  color: var(--ink-muted);
+}
+.dots span {
+  animation: blink 1.2s infinite both;
+}
+.dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.2;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* Question panel */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-bubble);
+}
+.panel-aside {
+  align-self: start;
+  max-height: 100%;
+  overflow-y: auto;
+}
+.questions {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 3.5rem;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--line-control);
+  border-radius: var(--radius-control);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.question:hover {
+  border-color: var(--accent);
+}
+.question[aria-disabled='true'] {
+  background: var(--surface-muted);
+  color: var(--ink-muted);
+  border-color: var(--line-control);
+  cursor: not-allowed;
+}
+.asked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.state {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  color: var(--ink-muted);
+}
+.state .icon,
+.notice-error .icon {
+  margin-top: 0.15em;
+}
+.free {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 2px dashed var(--line);
+}
+.free label {
+  font-weight: 700;
+}
+.free textarea {
+  width: 100%;
+  min-height: 5.5rem;
+  padding: var(--space-3);
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink-muted);
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-size: var(--text-message);
+  resize: vertical;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.counter {
+  color: var(--ink-muted);
+}
+.notice-error {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  background: #fbeae5;
+  border: 2px solid var(--tomato);
+  border-radius: var(--radius-control);
+}
+.notice-error .icon {
+  color: var(--tomato);
+}
+
+/* Dialogs */
+dialog {
+  width: min(36rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: var(--space-5);
+  background: var(--surface);
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--shadow-sheet);
+}
+dialog::backdrop {
+  background: rgb(42 32 26 / 0.55);
+}
+.dialog-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-2);
+}
+.dialog-bar .btn {
+  min-height: 3rem;
+  padding-inline: var(--space-4);
+}
+dialog .panel {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* Below 1100 px: one framed phone with the tabs, the open chat and the actions */
+@media (max-width: 68.74rem) {
+  .chat-top h1 {
+    font-size: var(--text-h2);
+  }
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: var(--space-4);
+    background: var(--surface-muted);
+    border: 8px solid var(--frame);
+    border-radius: 40px;
+    box-shadow: 0 24px 34px -26px rgb(42 32 26 / 0.65);
+    overflow: hidden;
+  }
+  .status-bar-mobile {
+    display: flex;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-2);
+    padding: var(--space-2);
+    background: var(--paper);
+    border-bottom: 2px solid var(--line);
+  }
+  .tab .avatar {
+    display: none; /* no room inside the frame; "En línea" stays as text */
+  }
+  .new-badge {
+    position: absolute;
+    top: -0.55rem;
+    right: -0.25rem;
+    padding: 0 var(--space-2);
+    background: var(--tomato);
+    color: #fff;
+    border-radius: var(--radius-button);
+    font-size: 1rem;
+    font-weight: 800;
+  }
+  .chat {
+    flex: 1;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .chat .status-bar,
+  .chat-header,
+  .home-indicator,
+  .panel-aside,
+  .stage[data-open='A'] .chat-B,
+  .stage[data-open='B'] .chat-A {
+    display: none;
+  }
+  .action-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3) var(--space-3);
+    background: var(--paper);
+    border-top: 2px solid var(--line);
+  }
+  .action-bar .questions-left {
+    grid-column: 1 / -1;
+  }
+  .action-bar .btn {
+    padding-inline: var(--space-3);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .chat-sheet {
+    height: calc(100dvh - var(--space-4));
+    max-height: none;
+    padding-bottom: var(--space-4);
+  }
+}
+
+/* Low phones, like an iPhone SE with the browser bars: trim the chrome so messages keep room. */
+@media (max-width: 47.99rem) and (max-height: 44rem) {
+  .chat-sheet {
+    height: 100dvh;
+    margin-top: 0;
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-2);
+    border-radius: 0;
+  }
+  .stage {
+    margin-top: var(--space-2);
+  }
+  .status-bar-mobile {
+    display: none;
+  }
+  .tab {
+    min-height: 3rem;
+  }
+}
+
+/* Short screens, or 200% zoom: the frame turns off and the page scrolls, so messages keep their room. */
+@media (max-height: 31.25rem) {
+  .chat-sheet {
+    height: auto;
+    max-height: none;
+  }
+  .stage {
+    grid-template-rows: auto;
+  }
+  .chat,
+  .chat .messages {
+    overflow: visible;
+  }
+}
+@media (max-width: 68.74rem) and (max-height: 31.25rem) {
+  .stage {
+    border: 2px solid var(--line);
+    border-radius: var(--radius-bubble);
+    box-shadow: none;
+    overflow: visible;
+  }
+  .status-bar-mobile {
+    display: none;
+  }
+}
