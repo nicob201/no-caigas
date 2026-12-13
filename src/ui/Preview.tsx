@@ -9,7 +9,7 @@ import {
   toQuestionOptions,
 } from '../game/engine'
 import { validateQuestion } from '../game/question'
-import type { ChatView, ContactId, Decision, Ending, GameAction, GameState } from '../game/types'
+import type { ChatView, ContactId, Decision, Ending, GameAction, GameState, Player } from '../game/types'
 import { ChatScreen } from './ChatScreen'
 import { DecisionScreen } from './DecisionScreen'
 import { EndingScreen } from './EndingScreen'
@@ -47,7 +47,7 @@ const choicesFor: Record<Ending, [Decision, Decision]> = {
   worst: ['block', 'help'],
 }
 // Plays the levels in order, each to the ending listed for it, and stops at the last ending.
-const played = (endings: Ending[]) => () =>
+const played = (endings: Ending[], player: Player = 'Marta') => () =>
   endings.reduce((state, ending, levelIndex) => {
     const [grandson, scammer] = choicesFor[ending]
     const decision = play(
@@ -63,9 +63,9 @@ const played = (endings: Ending[]) => () =>
       { type: 'decide', contact: other(decision.grandsonId), decision: scammer },
       { type: 'confirmDecisions' },
     )
-  }, play(createInitialState(), { type: 'start', player: 'Marta' }))
+  }, play(createInitialState(), { type: 'start', player }))
 const ended = (ending: Ending, levelIndex = 0) => played([...Array<Ending>(levelIndex).fill('win'), ending])
-const summarized = (endings: Ending[]) => () => play(played(endings)(), { type: 'showSummary' })
+const summarized = (endings: Ending[], player?: Player) => () => play(played(endings, player)(), { type: 'showSummary' })
 const intro = (levelIndex: number) => () =>
   play(
     createInitialState(),
@@ -119,6 +119,7 @@ const samples: Record<string, Sample> = {
   'ending-no-stat': { label: 'Final sin estadística', state: ended('win'), noStat: true },
   summary: { label: 'Resumen: 2 de 3', state: summarized(['win', 'stranded', 'win']) },
   'summary-none': { label: 'Resumen: ninguno', state: summarized(['worst', 'stranded', 'moneyLost']) },
+  'summary-rodolfo': { label: 'Resumen: jugó Rodolfo', state: summarized(['win', 'stranded', 'win'], 'Rodolfo') },
   'summary-all': { label: 'Resumen: los 3', state: summarized(['win', 'win', 'win']) },
 }
 
@@ -164,15 +165,17 @@ function GamePreview({ sample }: { sample: Sample }) {
     return () => clearTimeout(id)
   }, [state.freeQuestion, sample.aiNeverAnswers, sample.aiRejects, level])
 
-  const startLevel = (levelIndex: number) =>
+  const startLevel = (levelIndex: number) => {
+    setNotice(undefined) // the notice of a rejected question belongs to the level where it happened
     dispatch({ type: 'startLevel', levelIndex, grandsonId: drawGrandson(Math.random()) })
+  }
   const retry = () => startLevel(state.levelIndex)
   const next = () => (state.levelIndex + 1 < levels.length ? startLevel(state.levelIndex + 1) : dispatch({ type: 'showSummary' }))
   const onListen = () => wait(600).then(() => (sample.noAudio ? undefined : silence()))
   const chats: [ChatView, ChatView] = [toChatView(state, 'A'), toChatView(state, 'B')]
   const ending = state.endings[level.id]
 
-  if (state.phase === 'home') return <HomeScreen onStart={(player) => dispatch({ type: 'start', player })} />
+  if (state.phase === 'home') return <HomeScreen player={state.player} onStart={(player) => dispatch({ type: 'start', player })} />
 
   if (state.phase === 'howItWorks') return <HowItWorksScreen onContinue={() => startLevel(0)} />
 

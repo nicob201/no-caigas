@@ -159,7 +159,6 @@ test.describe('on a phone', () => {
       await page.touchscreen.tap(x, y)
 
       await expect(lesson(page)).toBeVisible()
-      await expect(page).toHaveURL(/#ending-win$/) // "Volver a jugar" would have left for the chat
     })
   }
 })

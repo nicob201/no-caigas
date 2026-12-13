@@ -1,5 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
-import { cutOff, isTiny, pageOverflow, sideOverflow, sizes, zoomed } from './sizes.js'
+import { cutOff, doubleTap, isTiny, pageOverflow, phones, sideOverflow, sizes, zoomed } from './sizes.js'
 
 // shortcut: these drive the screen preview; task 13 moves them onto the real game once task 6 wires it.
 
@@ -75,6 +75,15 @@ test('"Jugar de nuevo" goes back to the start', async ({ page }, testInfo) => {
   await expect(title(page, 'No caigas')).toBeFocused()
 })
 
+test('"Jugar de nuevo" keeps the player who was playing', async ({ page }, testInfo) => {
+  await page.goto('/#summary-rodolfo')
+  await openAdvice(page, testInfo)
+
+  await playAgain(page).click()
+
+  await expect(page.getByRole('radio', { name: 'Rodolfo' })).toBeChecked()
+})
+
 test.describe('on a phone', () => {
   test.skip(({ isMobile }) => !isMobile, 'a computer shows everything in one screen')
 
@@ -109,7 +118,20 @@ test.describe('on a phone', () => {
       await page.touchscreen.tap(x, y)
 
       await expect(remember(page)).toBeVisible()
-      await expect(page).toHaveURL(/#summary$/) // "Jugar de nuevo" would have left for the start
+    })
+  }
+
+  // The home has its button where "Jugar de nuevo" was, so a hurried second tap would skip the choice of player.
+  for (const [width, height] of phones) {
+    test(`a double tap on "Jugar de nuevo" shows the home, to choose a player, at ${width}×${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('/#summary')
+      await seeAdvice(page).click()
+
+      await doubleTap(page, playAgain(page))
+
+      await expect(title(page, 'No caigas')).toBeVisible()
+      await expect(page.getByRole('group', { name: '¿Con quién jugás?' })).toBeVisible()
     })
   }
 })

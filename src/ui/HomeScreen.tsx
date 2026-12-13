@@ -4,18 +4,21 @@ import { PlayerAvatar } from './avatars'
 import { Icon } from './icons'
 import { Logo } from './Logo'
 import { homeText as t } from './text'
+import { useSettling } from './useSettling'
 import { useTitleFocus } from './useTitleFocus'
 import './fit.css'
 import './HomeScreen.css'
 
 const players: Player[] = ['Marta', 'Rodolfo']
 
-export function HomeScreen({ onStart }: { onStart: (player: Player) => void }) {
+// `player` is who is chosen to begin with: whoever played before, when the game starts again.
+export function HomeScreen({ player: first, onStart }: { player: Player; onStart: (player: Player) => void }) {
   const titleRef = useTitleFocus()
-  const [player, setPlayer] = useState<Player>('Marta')
+  const { settling } = useSettling(true)
+  const [player, setPlayer] = useState<Player>(first)
 
   return (
-    <main className="sheet stack fit">
+    <main className="sheet stack fit" data-settling={settling}>
       <div className="fit-body stack">
         <div className="logo">
           <Logo />

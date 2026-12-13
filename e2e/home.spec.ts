@@ -1,5 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
-import { cutOff, pageOverflow, sideOverflow, sizes, zoomed } from './sizes.js'
+import { cutOff, doubleTap, pageOverflow, phones, sideOverflow, sizes, zoomed } from './sizes.js'
 
 // shortcut: these drive the screen preview; task 13 moves them onto the real game once task 6 wires it.
 
@@ -64,6 +64,23 @@ test('"Empezar" can be pressed with the keyboard', async ({ page }) => {
   await page.keyboard.press('Enter')
 
   await expect(page.getByRole('heading', { level: 1, name: 'Cómo se juega' })).toBeVisible()
+})
+
+test.describe('on a phone', () => {
+  test.skip(({ isMobile }) => !isMobile, 'a double tap is a phone thing')
+
+  // "Cómo se juega" has its button where "Empezar" was, so a hurried second tap would skip the mandatory notice.
+  for (const [width, height] of phones) {
+    test(`a double tap on "Empezar" still shows how it works, with its notice, at ${width}×${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('/#home')
+
+      await doubleTap(page, start(page))
+
+      await expect(page.getByRole('heading', { level: 1, name: 'Cómo se juega' })).toBeVisible()
+      await expect(page.getByRole('note')).toBeVisible()
+    })
+  }
 })
 
 for (const [width, height] of sizes) {

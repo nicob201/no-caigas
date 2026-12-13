@@ -1,5 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
-import { cutOff, isTiny, pageOverflow, sideOverflow, sizes, zoomed } from './sizes.js'
+import { cutOff, doubleTap, isTiny, pageOverflow, phones, sideOverflow, sizes, zoomed } from './sizes.js'
 
 // shortcut: these drive the screen preview; task 13 moves them onto the real game once task 6 wires it.
 
@@ -46,6 +46,23 @@ test('"Empezar el nivel 1" opens the intro of level 1', async ({ page }) => {
 
   await expect(page.getByRole('heading', { level: 1, name: 'Un número nuevo' })).toBeFocused()
   await expect(page.getByText('Nivel 1 de 3')).toBeVisible()
+})
+
+test.describe('on a phone', () => {
+  test.skip(({ isMobile }) => !isMobile, 'a double tap is a phone thing')
+
+  // The intro has its button where "Empezar el nivel 1" was, so a hurried second tap would skip the intro.
+  for (const [width, height] of phones) {
+    test(`a double tap on "Empezar el nivel 1" still shows the intro at ${width}×${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('/#how-it-works')
+
+      await doubleTap(page, begin(page))
+
+      await expect(page.getByRole('heading', { level: 1, name: 'Un número nuevo' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Ver los mensajes' })).toBeVisible()
+    })
+  }
 })
 
 for (const [width, height] of sizes) {

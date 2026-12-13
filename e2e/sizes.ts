@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 // Phones from tall to low, then a tablet and two computers: the screens must fit all of them without scrolling the page.
 export const sizes = [
@@ -12,6 +12,19 @@ export const sizes = [
   [1024, 768],
   [1280, 800],
 ]
+
+// The phones a hurried double tap is tried on.
+export const phones = sizes.slice(0, 3)
+
+// A hurried double tap on a button: the second tap lands where the button of the next screen sits. The first one waits
+// until the button takes taps, as a person does, so the 0.6 s a screen ignores taps when it opens does not eat it.
+export async function doubleTap(page: Page, button: Locator) {
+  const box = (await button.boundingBox())!
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  await button.click()
+  await page.waitForTimeout(120)
+  await page.touchscreen.tap(x, y)
+}
 
 // How many pixels the page scrolls: more than 0 means something does not fit.
 export const pageOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)

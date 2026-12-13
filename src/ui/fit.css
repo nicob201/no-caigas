@@ -16,8 +16,9 @@
   display: none;
 }
 
-/* Set for a moment when step 2 opens (useSecondStep): the second tap of a double tap on its button lands here. */
-[data-settling] .actions {
+/* Set for a moment when a screen or a step opens (useSettling): the second tap of a double tap on the button before lands here. */
+[data-settling] .actions,
+[data-settling].fit > .btn {
   pointer-events: none;
 }
 

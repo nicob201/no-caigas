@@ -1,14 +1,16 @@
 import { Icon } from './icons'
 import { howItWorksText as t, notices } from './text'
+import { useSettling } from './useSettling'
 import { useTitleFocus } from './useTitleFocus'
 import './fit.css'
 import './HowItWorksScreen.css'
 
 export function HowItWorksScreen({ onContinue }: { onContinue: () => void }) {
   const titleRef = useTitleFocus()
+  const { settling } = useSettling(true)
 
   return (
-    <main className="sheet stack fit">
+    <main className="sheet stack fit how" data-settling={settling}>
       <div className="fit-body stack">
         <h1 ref={titleRef} className="how-title" tabIndex={-1}>
           {t.title}

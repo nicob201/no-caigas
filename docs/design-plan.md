@@ -159,7 +159,7 @@ Same layout on both sizes. The numbers are yellow circles, because this content 
 └──────────────────────────────────────┘
 ```
 
-Home, how it works and the level intro are as tall as the phone, with their button at the bottom, within reach of the thumb. On a low phone they get tighter, and on a 320 px wide one the middle scrolls if it still does not fit. The mandatory notice always shows on a phone as low as an iPhone SE with the browser bars.
+Home, how it works and the level intro are as tall as the phone, with their button at the bottom, within reach of the thumb. On a low phone they get tighter, and on a 320 px wide one the middle scrolls if it still does not fit. The mandatory notice always shows on a phone as low as an iPhone SE with the browser bars. Each of the three has its button where the previous screen's was, so for 0.6 s after it opens its button ignores taps: a double tap on "Empezar", on "Empezar el nivel 1" or on "Jugar de nuevo" cannot skip a screen, and the notice is always seen. When the game starts again, the Home has the player who was playing chosen.
 
 ### Chat
 
