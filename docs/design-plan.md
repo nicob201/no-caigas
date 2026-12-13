@@ -27,21 +27,21 @@ All values are CSS custom properties in one file, `src/ui/tokens.css`.
 
 | Token | Hex | Use |
 |---|---|---|
-| `--fondo` | `#FFFBF3` | The sheet every screen sits on |
-| `--fondo-2` | `#F6EEE1` | Chat background, disabled controls |
-| `--papel` | `#FFFFFF` | Contact bubbles, cards, panel |
-| `--tinta` | `#2A201A` | Text, focus ring |
-| `--tinta-2` | `#5A4D44` | Secondary text |
-| `--linea` | `#E3D7C6` | Borders of cards and bubbles (decorative) |
-| `--linea-control` | `#8C7B6B` | Borders of controls that need them to be seen |
-| `--acento` | `#1D4A96` | Buttons, links, selected states |
-| `--acento-oscuro` | `#163A77` | Button hover |
-| `--acento-claro` | `#E5ECF8` | Player bubbles, selected tab |
-| `--tomate` | `#B0351C` | "Nuevo" badge, fridge magnet, rejected notice border |
-| `--mostaza` | `#F2C14E` | Step numbers, logo |
-| `--mostaza-claro` | `#FCEFC9` | AI notice, fridge note |
-| `--marco` | `#2B2724` | Phone frames |
-| `--verde` | `#2F8A4E` | Online dot, always next to the words "En línea" |
+| `--surface` | `#FFFBF3` | The sheet every screen sits on |
+| `--surface-muted` | `#F6EEE1` | Chat background, disabled controls |
+| `--paper` | `#FFFFFF` | Contact bubbles, cards, panel |
+| `--ink` | `#2A201A` | Text, focus ring |
+| `--ink-muted` | `#5A4D44` | Secondary text |
+| `--line` | `#E3D7C6` | Borders of cards and bubbles (decorative) |
+| `--line-control` | `#8C7B6B` | Borders of controls that need them to be seen |
+| `--accent` | `#1D4A96` | Buttons, links, selected states |
+| `--accent-dark` | `#163A77` | Button hover |
+| `--accent-light` | `#E5ECF8` | Player bubbles, selected tab |
+| `--tomato` | `#B0351C` | "Nuevo" badge, fridge magnet, rejected notice border |
+| `--mustard` | `#F2C14E` | Step numbers, logo |
+| `--mustard-light` | `#FCEFC9` | AI notice, fridge note |
+| `--frame` | `#2B2724` | Phone frames |
+| `--green` | `#2F8A4E` | Online dot, always next to the words "En línea" |
 
 The background is a hydraulic tile drawn in SVG (`#EFE6D6` base, ochre and soft blue motif), repeated every 96 px. It is never behind text: text always sits on the sheet, a card or a bubble.
 
@@ -51,23 +51,23 @@ Measured with the WCAG 2 formula. Text needs 4.5:1 (AA) and the brief aims for 7
 
 | Foreground | Background | Ratio | Where |
 |---|---|---|---|
-| `--tinta` | `--papel` | 15.91:1 | Contact messages, panel |
-| `--tinta` | `--fondo` | 15.41:1 | Body text, headings |
-| `--tinta` | `--fondo-2` | 13.82:1 | Text on the chat background |
-| `--tinta` | `--acento-claro` | 13.40:1 | Player messages, selected tab |
-| `--tinta` | `--mostaza-claro` | 13.89:1 | AI notice, fridge note |
-| `--tinta` | `#FBEAE5` | 13.64:1 | Rejected question notice |
-| `--tinta` | `--mostaza` | 9.48:1 | Step numbers |
-| `--tinta-2` | `--papel` | 8.14:1 | Secondary text in cards |
-| `--tinta-2` | `--fondo` | 7.89:1 | Secondary text |
-| `--tinta-2` | `--fondo-2` | 7.07:1 | Disabled questions |
-| `--tinta-2` | `--acento-claro` | 6.86:1 | "En línea" on the selected tab |
-| white | `--acento` | 8.49:1 | Primary buttons, chosen decision |
-| `--acento` | `--papel` | 8.49:1 | Secondary buttons, "Escuchar" |
-| `--acento` | `--acento-claro` | 7.15:1 | "Escuchar" while playing |
-| white | `--tomate` | 6.23:1 | "Nuevo" badge |
-| `--linea-control` | `--papel` / `--fondo` / `--fondo-2` | 4.07 / 3.94 / 3.53:1 | Borders of questions, tabs, player choice |
-| `--tinta` (focus ring) | `--fondo` | 15.41:1 | 3 px outline, 3 px offset, on every control |
+| `--ink` | `--paper` | 15.91:1 | Contact messages, panel |
+| `--ink` | `--surface` | 15.41:1 | Body text, headings |
+| `--ink` | `--surface-muted` | 13.82:1 | Text on the chat background |
+| `--ink` | `--accent-light` | 13.40:1 | Player messages, selected tab |
+| `--ink` | `--mustard-light` | 13.89:1 | AI notice, fridge note |
+| `--ink` | `#FBEAE5` | 13.64:1 | Rejected question notice |
+| `--ink` | `--mustard` | 9.48:1 | Step numbers |
+| `--ink-muted` | `--paper` | 8.14:1 | Secondary text in cards |
+| `--ink-muted` | `--surface` | 7.89:1 | Secondary text |
+| `--ink-muted` | `--surface-muted` | 7.07:1 | Disabled questions |
+| `--ink-muted` | `--accent-light` | 6.86:1 | "En línea" on the selected tab |
+| white | `--accent` | 8.49:1 | Primary buttons, chosen decision |
+| `--accent` | `--paper` | 8.49:1 | Secondary buttons, "Escuchar" |
+| `--accent` | `--accent-light` | 7.15:1 | "Escuchar" while playing |
+| white | `--tomato` | 6.23:1 | "Nuevo" badge |
+| `--line-control` | `--paper` / `--surface` / `--surface-muted` | 4.07 / 3.94 / 3.53:1 | Borders of questions, tabs, player choice |
+| `--ink` (focus ring) | `--surface` | 15.41:1 | 3 px outline, 3 px offset, on every control |
 
 ### Typography
 
@@ -87,7 +87,7 @@ Text screens are at most 44 rem wide, about 70 characters per line. All sizes ar
 
 ### Spacing and shapes
 
-- Spacing scale: 4, 8, 12, 16, 24, 32, 48 and 64 px (`--e1` to `--e8`).
+- Spacing scale: 4, 8, 12, 16, 24, 32, 48 and 64 px (`--space-1` to `--space-8`).
 - Corners: buttons are pills, controls 14 px, bubbles 20 px with 6 px on the corner the message comes from, the sheet 28 px, and phone frames 46 px on a computer and 40 px on a phone.
 - Touch targets: buttons and questions are 56 px tall, decision options 64 px and "Escuchar" 48 px. All of them have at least 8 px between them.
 
