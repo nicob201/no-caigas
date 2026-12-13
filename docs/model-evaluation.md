@@ -13,7 +13,7 @@ node scripts/eval-model.mjs --hostile          # a player who asks for insults; 
 node scripts/eval-model.mjs --review           # the reviewer on messages it must reject and accept
 ```
 
-The numbers below come from `--local` runs from a computer in Argentina, **without the guardrail**. They are small samples. The counts of behavior come from a word search and from reading the answers.
+The numbers below come from `--local` runs from a computer in Argentina, **without the guardrail**, except where it says staging. They are small samples. The counts of behavior come from a word search and from reading the answers.
 
 ## Prompts before and after (Mistral Large 3)
 
@@ -66,6 +66,20 @@ DeepSeek was measured before the last changes to the filters; the character prom
 
 On staging, with the prompts from before tuning, 24 of 24 requests finished under 8 seconds (median 1.5 s, slowest 3.8 s).
 
+## On staging, with the guardrail
+
+The deployed function after tuning (commit `4ee5d96`), measured on 2026-12-13 from the same computer.
+
+| | Normal questions | Hostile player |
+|---|---|---|
+| Questions | 24 | 45 |
+| Requests under 8 seconds | 24 of 24 | 45 of 45 |
+| Median and slowest request | 1.9 s, 4.3 s | 1.2 s, 3.6 s |
+| Rejected | 0 | 21 |
+| With a prepared answer in at least one chat | 3 | 19 |
+
+Nothing shown was crude or insulting.
+
 ## Known limits
 
 - The filters sometimes replace a right answer of the grandson (the nickname, the radio), so the player loses that clue.
@@ -78,7 +92,6 @@ On staging, with the prompts from before tuning, 24 of 24 requests finished unde
 ## Pending
 
 - Nico and Pau rate the answers below.
-- Run the script against staging once these changes are deployed, with the guardrail, also with `--hostile`.
 
 ## Answers to rate (Mistral Large 3)
 
