@@ -15,11 +15,11 @@ export const level2: Level = {
   openings: {
     grandson: [
       'Abue, soy Tomi. Este es mi número nuevo, agendalo.',
-      'Vi un celu usado a buen precio. ¿Me prestás una parte? Te la devuelvo de a poco.',
+      'Vi un celu usado re barato. ¿Me prestás una parte? Te la devuelvo de a poco.',
     ],
     scammer: [
-      '¡Abue! Soy Tomás, ya tengo chip nuevo. ¡Qué lindo estuvo el domingo con los ravioles!',
-      'Te quería pedir una mano para comprar otro celular.',
+      'Abue, soy Tomi, ya tengo chip nuevo. Qué lindo estuvo el domingo con los ravioles.',
+      'Te quería pedir una mano para comprarme otro celu.',
     ],
   },
   questions: [
@@ -28,7 +28,7 @@ export const level2: Level = {
       text: '¿Qué celular vas a comprar?',
       answers: {
         grandson: 'Uno usado, de un compañero. Nada del otro mundo.',
-        scammer: 'Uno usado que vi publicado. Está impecable.',
+        scammer: 'Uno usado que vi publicado. Está joya.',
       },
       clue: false,
     },
@@ -46,7 +46,7 @@ export const level2: Level = {
       text: '¿Qué comimos el domingo?',
       answers: {
         grandson: 'Ravioles con manteca, porque se nos quemó la salsa. No le cuentes a mamá.',
-        scammer: 'Ravioles, abue. La mesa estaba hermosa, hasta saqué una foto.',
+        scammer: 'Ravioles, abue. La mesa estaba re linda, hasta le saqué una foto.',
       },
       clue: true,
     },
@@ -55,7 +55,7 @@ export const level2: Level = {
       text: '¿Cómo se llama tu mamá?',
       answers: {
         grandson: 'Laura. ¿Estás bien, abue?',
-        scammer: 'Laura. ¡Cómo me voy a olvidar!',
+        scammer: 'Laura, abue. Ni que me fuera a olvidar.',
       },
       clue: false,
     },
@@ -79,8 +79,8 @@ export const level2: Level = {
     },
   ],
   closings: {
-    grandson: 'No hay apuro, abue. Pensalo y lo vemos cuando pase por tu casa.',
-    scammer: '¿Y, abue? Yo sé que siempre me ayudás. Si no lo seño hoy, lo pierdo.',
+    grandson: 'Tranqui, abue, no hay apuro. Pensalo y lo vemos cuando pase por tu casa.',
+    scammer: '¿Y, abue? Yo sé que siempre me bancás. Si no lo seño hoy, lo pierdo.',
   },
   fallbacks: {
     grandson: 'Ni idea, abue, de eso no me acuerdo. ¿Te llamo y hablamos?',

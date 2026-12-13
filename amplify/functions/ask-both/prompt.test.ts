@@ -29,6 +29,11 @@ describe('the grandson prompt agrees with the clue of the level', () => {
   })
 })
 
+// Otherwise the free answer is the one message where style tells the two numbers apart.
+test.each(['grandson', 'scammer'] as const)('the %s prompt asks to write like the script', (role) => {
+  expect(buildPrompt(role, levels[0])).toContain('sin signos de exclamación. Si decís tu nombre, sos "Tomi"')
+})
+
 describe.each(levels)('$id', (level) => {
   test('the scammer prompt contains no private keyword', () => {
     const keywords = level.privateFacts.flatMap((fact) => fact.keywords)

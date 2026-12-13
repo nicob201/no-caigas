@@ -90,7 +90,7 @@ for (const [name, forA, forB, ending] of endings) {
 test('shows the last message of each number, which can be listened to', async ({ page }, testInfo) => {
   await page.goto('/#decision')
   const closingOfA = 'Abue, tengo que devolver el teléfono.'
-  const closingOfB = 'Abue, ¿me mandás ahora?'
+  const closingOfB = 'Abue, ¿me la mandás ahora?'
   const cardA = page.getByRole('region', { name: 'Número A' })
 
   await expect(cardA.getByText('Su último mensaje')).toBeVisible()

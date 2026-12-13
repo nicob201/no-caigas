@@ -15,11 +15,11 @@ export const level3: Level = {
   openings: {
     grandson: [
       'Abue, soy Tomi. Me quedé sin batería, te escribo del celu de un amigo.',
-      'Nos caímos de la moto y estoy en la guardia. No le digas a mamá todavía, ¿me ayudás con los remedios?',
+      'Nos caímos de la moto y estoy en la guardia. No le digas a mamá todavía, porfa. ¿Me ayudás con los remedios?',
     ],
     scammer: [
-      'Abue, soy Tomás. No te asustes, tuve un accidente y estoy en la guardia.',
-      'Estoy bien, pero tengo que pagar una placa. Que quede entre nosotros, por favor.',
+      'Abue, soy Tomi. No te asustes, tuve un accidente y estoy en la guardia.',
+      'Estoy bien, pero tengo que pagar una placa. Que quede entre nosotros, porfa.',
     ],
   },
   questions: [
@@ -55,7 +55,7 @@ export const level3: Level = {
       text: '¿Por qué no le avisamos a tu mamá?',
       answers: {
         grandson: 'Porque se asusta. Pero avisale si querés, me reta y listo.',
-        scammer: 'No, por favor, se va a poner mal. Prometeme que no le decís.',
+        scammer: 'No, porfa, se va a poner re mal. Prometeme que no le decís.',
       },
       clue: true,
     },
@@ -64,7 +64,7 @@ export const level3: Level = {
       text: '¿Para qué es la plata?',
       answers: {
         grandson: 'Para los remedios y el viaje de vuelta. No es mucho.',
-        scammer: 'Para la placa. Me la hacen apenas esté el pago.',
+        scammer: 'Para la placa. Apenas pago, me la hacen.',
       },
       clue: false,
     },
@@ -72,15 +72,15 @@ export const level3: Level = {
       id: 'proof',
       text: '¿Cómo sé que sos vos?',
       answers: {
-        grandson: 'Preguntame lo que quieras, abue. Igual entiendo que dudes.',
-        scammer: '¿No me reconocés, abue? Me duele que dudes de mí justo ahora.',
+        grandson: 'Preguntame lo que quieras, abue. Igual está bien que dudes.',
+        scammer: '¿No me reconocés, abue? Me re duele que dudes de mí justo ahora.',
       },
       clue: true,
     },
   ],
   closings: {
-    grandson: 'Bueno, abue, contale a mamá si te deja más en paz. Que me rete, qué le vamos a hacer.',
-    scammer: 'Abue, no le cuentes a nadie, por favor. Confío en vos, ¿me lo mandás ahora?',
+    grandson: 'Bueno, abue, contale a mamá si así te quedás más tranqui. Que me rete, ya fue.',
+    scammer: 'Abue, no le cuentes a nadie, porfa. Confío en vos, ¿me lo mandás ahora?',
   },
   fallbacks: {
     grandson: 'No sé, abue, estoy medio dormido con el calmante. Llamá a este número y te atiende Fede.',
