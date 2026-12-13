@@ -10,7 +10,7 @@ import {
   toQuestionOptions,
 } from './game/engine'
 import { validateQuestion } from './game/question'
-import type { ChatView, ContactId, GameState, Level } from './game/types'
+import type { ChatView, ContactId, Ending, GameState, Level, LevelId } from './game/types'
 import { ChatScreen } from './ui/ChatScreen'
 import { DecisionScreen } from './ui/DecisionScreen'
 import { EndingScreen } from './ui/EndingScreen'
@@ -29,13 +29,15 @@ type Props = {
   notice?: string // what the free question shows when the game begins
   ask: (level: Level, question: string) => Promise<AskResult> // never rejects
   onListen?: (text: string) => Promise<string | undefined> // without it, the messages have no "Escuchar"
-  fellForItPercent?: number // without it, the ending has no statistic
+  finish?: (levelId: LevelId, ending: Ending) => Promise<number | undefined> // never rejects; the figure of the ending, if there is one
+  fellForItPercent?: number // a fixed figure for the screen preview; the one from `finish` wins. Without any, the ending has no statistic
 }
 
 // The rules, the content and the screens, connected. What reaches outside (the AI, the voice, the statistic) comes in as props.
-export function Game({ start = createInitialState, notice: firstNotice, ask, onListen, fellForItPercent }: Props) {
+export function Game({ start = createInitialState, notice: firstNotice, ask, onListen, finish, fellForItPercent }: Props) {
   const [state, dispatch] = useReducer(reduce, undefined, start)
   const [notice, setNotice] = useState(firstNotice)
+  const [figures, setFigures] = useState<Partial<Record<LevelId, number>>>({})
   const level = levels[state.levelIndex]
 
   const startLevel = (levelIndex: number) => {
@@ -55,6 +57,17 @@ export function Game({ start = createInitialState, notice: firstNotice, ask, onL
       dispatch({ type: 'freeQuestionRejected' })
       setNotice(notices.questionRejected)
     })
+  }
+
+  // Not an effect: StrictMode runs effects twice, and each confirmation must count once. The ending does not wait for the figure,
+  // and the one of the previous play of this level is cleared first, so a failed call never shows it.
+  function confirm() {
+    const confirmed = reduce(state, { type: 'confirmDecisions' })
+    dispatch({ type: 'confirmDecisions' })
+    const reached = confirmed.endings[level.id]
+    if (!finish || confirmed === state || !reached) return
+    setFigures((current) => ({ ...current, [level.id]: undefined }))
+    finish(level.id, reached).then((percent) => setFigures((current) => ({ ...current, [level.id]: percent })))
   }
 
   const chats: [ChatView, ChatView] = [toChatView(state, 'A'), toChatView(state, 'B')]
@@ -94,7 +107,7 @@ export function Game({ start = createInitialState, notice: firstNotice, ask, onL
         chats={chats}
         decisions={state.decisions}
         onDecide={(contact, decision) => dispatch({ type: 'decide', contact, decision })}
-        onConfirm={() => dispatch({ type: 'confirmDecisions' })}
+        onConfirm={confirm}
         onListen={onListen}
       />
     )
@@ -112,7 +125,7 @@ export function Game({ start = createInitialState, notice: firstNotice, ask, onL
           scammer: other(state.grandsonId),
           clue: level.clueText,
           lesson: level.lesson,
-          fellForItPercent,
+          fellForItPercent: figures[level.id] ?? fellForItPercent,
         }}
         decisions={state.decisions}
         onRetry={retry}

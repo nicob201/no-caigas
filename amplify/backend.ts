@@ -6,8 +6,9 @@ import { PolicyStatement } from 'aws-cdk-lib/aws-iam'
 import { auth } from './auth/resource'
 import { data } from './data/resource'
 import { askBoth } from './functions/ask-both/resource'
+import { finishLevel } from './functions/finish-level/resource'
 
-const backend = defineBackend({ auth, data, askBoth })
+const backend = defineBackend({ auth, data, askBoth, finishLevel })
 
 // The game has no accounts, so nobody may create one through the public API.
 backend.auth.resources.cfnResources.cfnUserPool.adminCreateUserConfig = {
@@ -50,7 +51,7 @@ const guardrail = new CfnGuardrail(ai, 'Guardrail', {
   },
 })
 
-// Usage limits and, later, the anonymous statistic. Not part of the GraphQL schema.
+// Usage limits and the anonymous statistic. Not part of the GraphQL schema.
 const counters = new Table(backend.createStack('counters'), 'Counters', {
   partitionKey: { name: 'pk', type: AttributeType.STRING },
   billingMode: BillingMode.PAY_PER_REQUEST,
@@ -69,3 +70,9 @@ allow(['bedrock-mantle:CreateInference'], `arn:${partition}:bedrock-mantle:${reg
 allow(['bedrock-mantle:CallWithBearerToken'], '*')
 allow(['bedrock:ApplyGuardrail'], guardrail.attrGuardrailArn)
 allow(['dynamodb:UpdateItem'], counters.tableArn)
+
+// The statistic only counts: the table and nothing of the model or the guardrail.
+backend.finishLevel.addEnvironment('COUNTERS_TABLE', counters.tableName)
+backend.finishLevel.resources.lambda.addToRolePolicy(
+  new PolicyStatement({ actions: ['dynamodb:UpdateItem'], resources: [counters.tableArn] }),
+)

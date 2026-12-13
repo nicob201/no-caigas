@@ -74,3 +74,15 @@ test('guests reach askBoth, which has its guardrail, its counters and its permis
     expect.arrayContaining(['dynamodb:UpdateItem', 'bedrock:ApplyGuardrail', 'bedrock-mantle:CreateInference']),
   )
 }, 60_000)
+
+// The statistic only counts: it gets the counters and nothing of the model or the guardrail.
+test('finishLevel only reaches the counters', () => {
+  const lambdas = synth('develop')
+    .filter((resource) => resource.Type === 'AWS::Lambda::Function')
+    .map(({ Properties }) => Properties)
+  const withVariable = (name: string) =>
+    expect.objectContaining({ Timeout: 10, Environment: { Variables: expect.objectContaining({ [name]: expect.anything() }) } })
+
+  expect(lambdas).toContainEqual(withVariable('COUNTERS_TABLE'))
+  expect(lambdas).not.toContainEqual(withVariable('GUARDRAIL_ID'))
+}, 60_000)
