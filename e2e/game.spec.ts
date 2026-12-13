@@ -217,6 +217,42 @@ async function chooseWithKeyboard(page: Page, contact: Contact, choice: Choice) 
   await page.keyboard.press(choice === 'help' ? 'Space' : 'ArrowRight')
 }
 
+async function openQuestionsWithKeyboard(page: Page, testInfo: TestInfo) {
+  if (isPhone(testInfo)) await pressKey(page, button(page, 'Preguntar'))
+  return isPhone(testInfo) ? page.getByRole('dialog', { name: 'Preguntas' }) : page.getByRole('complementary')
+}
+
+// A used control leaves the side panel with the focus inside. On a phone the dialog closes and gives it back.
+const afterUsingIt = (page: Page, testInfo: TestInfo) =>
+  isPhone(testInfo) ? button(page, 'Preguntar') : page.getByRole('heading', { name: 'Preguntales a los dos' })
+
+test('sending the free question with the keyboard does not lose the focus', async ({ page }, testInfo) => {
+  await openChat(page)
+  const questions = await openQuestionsWithKeyboard(page, testInfo)
+  const send = questions.getByRole('button', { name: 'Enviar a los dos' })
+  await expect(send).not.toHaveAttribute('aria-disabled', 'true')
+  await focusWithTab(page, questions.getByRole('textbox', { name: 'Escribila acá, sin datos personales' }))
+  await page.keyboard.type(freeQuestion)
+  await pressKey(page, send)
+
+  await expect(afterUsingIt(page, testInfo)).toBeFocused()
+})
+
+test('asking the last question with the keyboard does not lose the focus', async ({ page }, testInfo) => {
+  await openChat(page)
+  for (const text of ['¿Estás bien? ¿Dónde estás?', '¿De quién es este teléfono?', '¿Cuánta plata necesitás?']) {
+    const questions = await openQuestionsWithKeyboard(page, testInfo)
+    const question = questions.getByRole('button', { name: text })
+    await expect(question).not.toHaveAttribute('aria-disabled', 'true')
+    const before = await messagesOfA(page)
+    await pressKey(page, question)
+    // Wait like a person: a dialog reopened within milliseconds is closed by the late "close" event of the last one.
+    await answersArrived(page, before)
+  }
+
+  await expect(afterUsingIt(page, testInfo)).toBeFocused()
+})
+
 test('level 1 can be won using only the keyboard', async ({ page }, testInfo) => {
   await page.goto('/')
   await expect(title(page, 'No caigas')).toBeFocused()
@@ -227,8 +263,7 @@ test('level 1 can be won using only the keyboard', async ({ page }, testInfo) =>
   await pressKey(page, button(page, 'Ver los mensajes'))
   await expect(title(page, 'Un número nuevo')).toBeFocused() // the chat has the same title as the intro, which is gone
 
-  if (isPhone(testInfo)) await pressKey(page, button(page, 'Preguntar'))
-  const questions = isPhone(testInfo) ? page.getByRole('dialog', { name: 'Preguntas' }) : page.getByRole('complementary')
+  const questions = await openQuestionsWithKeyboard(page, testInfo)
   const send = questions.getByRole('button', { name: 'Enviar a los dos' })
   await expect(send).not.toHaveAttribute('aria-disabled', 'true') // a person waits for the messages to arrive; a click would wait for us, a key press does not
   const before = await messagesOfA(page)
