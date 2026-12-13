@@ -32,17 +32,20 @@ const TABS_QUERY = '(max-width: 68.74rem)' // keep in step with ChatScreen.css
 // so the player sees each message arrive. Both chats always have the same number of messages.
 function useReveal(messages: ChatMessage[], waitingForAI: boolean) {
   const [revealed, setRevealed] = useState(() => (messages.some((m) => m.from === 'player') ? messages.length : 0))
-  const [typingAt, setTypingAt] = useState<number>()
-  const [slowAt, setSlowAt] = useState<number>()
+  // Typing belongs to the message it follows, so a taken-out message (a rejected free question)
+  // cannot pass it on to the next one.
+  const [typingAfter, setTypingAfter] = useState<string>()
+  const [slowAfter, setSlowAfter] = useState<string>()
   const typingSince = useRef(0)
 
-  // Taken-out messages (a rejected free question) stop counting; the player's own show at once.
+  // Taken-out messages stop counting; the player's own show at once.
   let shown = Math.min(revealed, messages.length)
   while (messages[shown]?.from === 'player') shown++
   const next = messages[shown]
   const previous = messages[shown - 1]
-  const typing = typingAt === shown && (next !== undefined || waitingForAI)
-  const slow = typing && waitingForAI && slowAt === shown
+  const after = previous?.id ?? 'start'
+  const typing = typingAfter === after && (next !== undefined || waitingForAI)
+  const slow = typing && waitingForAI && slowAfter === after
 
   useEffect(() => {
     if (!next && !waitingForAI) return
@@ -50,7 +53,7 @@ function useReveal(messages: ChatMessage[], waitingForAI: boolean) {
       const id = setTimeout(
         () => {
           typingSince.current = Date.now()
-          setTypingAt(shown)
+          setTypingAfter(after)
         },
         previous?.from === 'player' ? SENT_MS : 0,
       )
@@ -62,18 +65,18 @@ function useReveal(messages: ChatMessage[], waitingForAI: boolean) {
       () => {
         typingSince.current = Date.now()
         setRevealed(shown + 1)
-        setTypingAt(shown + 1)
+        setTypingAfter(next.id)
       },
       Math.max(0, TYPING_MS - (Date.now() - typingSince.current)),
     )
     return () => clearTimeout(id)
-  }, [shown, next, previous, typing, waitingForAI])
+  }, [shown, next, previous, after, typing, waitingForAI])
 
   useEffect(() => {
     if (!typing || !waitingForAI) return
-    const id = setTimeout(() => setSlowAt(shown), SLOW_MS)
+    const id = setTimeout(() => setSlowAfter(after), SLOW_MS)
     return () => clearTimeout(id)
-  }, [typing, waitingForAI, shown])
+  }, [typing, waitingForAI, after])
 
   return { shown, typing, slow, busy: typing || shown < messages.length || waitingForAI }
 }
@@ -106,13 +109,18 @@ export function ChatScreen({
   const questionsDialog = useRef<HTMLDialogElement>(null)
   const reminderDialog = useRef<HTMLDialogElement>(null)
   const freeInputs = useRef<{ aside?: HTMLTextAreaElement | null; dialog?: HTMLTextAreaElement | null }>({})
-  const focusFreeOnOpen = useRef(false)
+  const [freeFocus, setFreeFocus] = useState(0) // each bump moves the focus to the free question box
 
   // Sending closes the questions dialog on a phone, so both answers can be seen arriving.
+  // A rejected question goes back to its box, with the notice, where the player wrote it.
   const [previousFree, setPreviousFree] = useState(freeQuestion)
   if (previousFree !== freeQuestion) {
     setPreviousFree(freeQuestion)
     if (freeQuestion === 'waiting') setQuestionsOpen(false)
+    if (previousFree === 'waiting' && freeQuestion === 'available') {
+      if (matchMedia(TABS_QUERY).matches) setQuestionsOpen(true)
+      setFreeFocus((count) => count + 1)
+    }
   }
 
   const closed = chats.find((chat) => chat.id !== open)!
@@ -135,11 +143,7 @@ export function ChatScreen({
   useEffect(() => {
     const dialog = questionsDialog.current
     if (!dialog) return
-    if (questionsOpen && !dialog.open) {
-      dialog.showModal()
-      if (focusFreeOnOpen.current) freeInputs.current.dialog?.focus()
-      focusFreeOnOpen.current = false
-    }
+    if (questionsOpen && !dialog.open) dialog.showModal()
     if (!questionsOpen && dialog.open) dialog.close()
   }, [questionsOpen])
 
@@ -149,10 +153,11 @@ export function ChatScreen({
     if (!reminderOpen && dialog?.open) dialog.close()
   }, [reminderOpen])
 
-
+  // After the dialog effects: a box behind the reminder cannot take the focus.
   useEffect(() => {
-    if (freeQuestionNotice) (questionsDialog.current?.open ? freeInputs.current.dialog : freeInputs.current.aside)?.focus()
-  }, [freeQuestionNotice])
+    if (freeFocus || freeQuestionNotice)
+      (questionsDialog.current?.open ? freeInputs.current.dialog : freeInputs.current.aside)?.focus()
+  }, [freeFocus, freeQuestionNotice])
 
   function switchTo(id: ContactId) {
     if (id === open) return
@@ -190,10 +195,8 @@ export function ChatScreen({
 
   function askOwnQuestion() {
     setReminderOpen(false)
-    if (matchMedia(TABS_QUERY).matches) {
-      focusFreeOnOpen.current = true
-      setQuestionsOpen(true)
-    } else freeInputs.current.aside?.focus()
+    if (matchMedia(TABS_QUERY).matches) setQuestionsOpen(true)
+    setFreeFocus((count) => count + 1)
   }
 
   const statusBar = (className = '') => (

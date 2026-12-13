@@ -46,7 +46,10 @@ export function ListenButton({
     audio.current = next
     playing = next
     setStatus('playing')
-    next.play().catch(() => setStatus('unavailable'))
+    next.play().catch((error: unknown) => {
+      // Stopped before it started: the pause already set the button back.
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setStatus('unavailable')
+    })
   }
 
   return (

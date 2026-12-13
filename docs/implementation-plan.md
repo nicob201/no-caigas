@@ -79,7 +79,7 @@ Tests live next to the file they test, as `*.test.ts`.
 - [ ] Set `.nvmrc` to `22`. Scripts: `lint` (the template linter), `typecheck` (covers `src` **and** `amplify`), `test` (`vitest run`), `e2e` (`playwright test`).
 - [ ] Add one real test, so the runner is proven: `index.html` has `lang="es-AR"` and the title "No caigas".
 - [ ] Add `amplify.yml` exactly as in section 12 of the spec.
-- [ ] Add `checks.yml`: on pull requests to `develop` and `main`; `permissions: contents: read`; one job called `checks` on Node 22 that runs `npm ci`, `lint`, `typecheck`, `test` and `build`. Task 13 adds `e2e`.
+- [ ] Add `checks.yml`: on pull requests to `develop` and `main`; `permissions: contents: read`; one job called `checks` on Node 22 that runs `npm ci`, `lint`, `typecheck`, `test` and `build`. The chat screen tests (#37) added `e2e`.
 - [ ] Add the pull request template: what changes, how it was tested, linked issue, and the definition of done from section 12.
 - [ ] Verify: every script passes locally and `checks` is green on the pull request.
 - [ ] After merging, protect the branches with `gh api`: `develop` requires a pull request and `checks`; `main` requires the same plus one approval. Force pushes and deletions are blocked on both.
@@ -437,7 +437,7 @@ function askBoth(level: Level, question: string): Promise<AskResult>   // never 
 
 ## Task 13: Full journeys
 
-**Files:** create `playwright.config.ts`, `e2e/game.spec.ts`; modify `.github/workflows/checks.yml`
+**Files:** create `e2e/game.spec.ts`; modify `e2e/chat.spec.ts`. `playwright.config.ts` and the `e2e` step in `checks.yml` came with the chat screen tests (#37).
 
 **Depends on:** task 8.
 
@@ -447,7 +447,7 @@ function askBoth(level: Level, question: string): Promise<AskResult>   // never 
   2. Play all the levels to the summary, which says how many were solved.
   3. Write a free question with an email, see the notice, then send a valid one and get two answers.
   4. Choose the worst ending, retry the level and win.
-- [ ] Add `e2e` to the `checks` job, installing only Chromium.
+- [ ] Move `e2e/chat.spec.ts` from the screen preview onto the game. (`e2e` already runs in the `checks` job, installing only Chromium.)
 
 ---
 

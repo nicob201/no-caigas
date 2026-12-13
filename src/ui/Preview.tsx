@@ -30,7 +30,14 @@ const opened = () =>
     { type: 'openChat' },
   )
 
-type Sample = { label: string; state: () => GameState; notice?: string; noAudio?: boolean; aiNeverAnswers?: boolean }
+type Sample = {
+  label: string
+  state: () => GameState
+  notice?: string
+  noAudio?: boolean
+  aiNeverAnswers?: boolean
+  aiRejects?: boolean
+}
 
 const samples: Record<string, Sample> = {
   chat: { label: 'Chat recién abierto', state: opened },
@@ -49,6 +56,7 @@ const samples: Record<string, Sample> = {
     label: 'Chat sin preguntas',
     state: () => play(opened(), ...ask('where', 'phone', 'call'), ...freeQuestion('¿Qué comiste hoy?')),
   },
+  'chat-ai-rejects': { label: 'Chat donde la IA rechaza la pregunta libre', state: opened, aiRejects: true },
   'chat-no-audio': { label: 'Chat sin audio', state: () => play(opened(), ...ask('where')), noAudio: true },
 }
 
@@ -83,9 +91,16 @@ function ChatPreview({ sample }: { sample: Sample }) {
 
   useEffect(() => {
     if (state.freeQuestion !== 'waiting' || sample.aiNeverAnswers) return
-    const id = setTimeout(() => dispatch({ type: 'freeQuestionAnswered', ...level.fallbacks }), 3500)
+    const id = setTimeout(
+      () => {
+        if (!sample.aiRejects) return dispatch({ type: 'freeQuestionAnswered', ...level.fallbacks })
+        dispatch({ type: 'freeQuestionRejected' })
+        setNotice(notices.questionRejected)
+      },
+      sample.aiRejects ? 1500 : 3500,
+    )
     return () => clearTimeout(id)
-  }, [state.freeQuestion, sample.aiNeverAnswers, level])
+  }, [state.freeQuestion, sample.aiNeverAnswers, sample.aiRejects, level])
 
   return (
     <ChatScreen
