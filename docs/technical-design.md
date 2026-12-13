@@ -310,7 +310,7 @@ We use TDD for the rules, the content and the functions: the test is written fir
 | Journeys | Playwright, without a backend | Win level 1 with the keyboard only, full run to the summary. With no backend the game uses the prepared answers, so every run also proves that it survives an AI outage |
 | Staging | By hand | Real AI, real audio, a real phone, Lighthouse accessibility of 95 or more |
 
-Visual components are covered by the journeys, not by a test per component. Until task 6 wires the game, `e2e/chat.spec.ts` covers the chat through the screen preview.
+Visual components are covered by the journeys, not by a test per component. Until task 6 wires the game, `e2e/chat.spec.ts`, `e2e/decision.spec.ts` and `e2e/ending.spec.ts` cover those screens through the screen preview. They include that the page does not scroll at phone, tablet and computer sizes.
 
 ## 12. Git, controls and deployment
 

@@ -5,6 +5,8 @@ import { Icon } from './icons'
 import { ListenButton } from './ListenButton'
 import { chatText as t, levelOf, notices, statusBarTimes } from './text'
 import { useTitleFocus } from './useTitleFocus'
+import './messages.css'
+import './tabs.css'
 import './ChatScreen.css'
 
 type Props = {

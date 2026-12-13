@@ -1,7 +1,7 @@
-import type { Player } from '../game/types'
+import type { ContactId, Player } from '../game/types'
 import './avatars.css'
 
-type Size = 'xs' | 's' | 'm'
+type Size = 'xs' | 's' | 'm' | 'l'
 
 const hair = '#CFC8C0'
 
@@ -42,7 +42,8 @@ export function PlayerAvatar({ player, size }: { player: Player; size: Size }) {
 }
 
 // Both unknown numbers get the exact same picture, so it never hints at who is who.
-export function ContactAvatar({ size }: { size: Size }) {
+// Chats show the online dot; outside a chat the letter tells the two apart.
+export function ContactAvatar({ size, letter }: { size: Size; letter?: ContactId }) {
   return (
     <span className={`avatar avatar-${size}`}>
       <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -50,7 +51,34 @@ export function ContactAvatar({ size }: { size: Size }) {
         <circle cx="24" cy="19" r="8" fill="#9B8D80" />
         <path d="M8 48c1-10 7-17 16-17s15 7 16 17z" fill="#9B8D80" />
       </svg>
-      <span className="avatar-online" aria-hidden="true" />
+      {letter ? (
+        <span className="avatar-letter" aria-hidden="true">
+          {letter}
+        </span>
+      ) : (
+        <span className="avatar-online" aria-hidden="true" />
+      )}
+    </span>
+  )
+}
+
+// Shown only on the ending screen, once the player knows who was who.
+export function TomasAvatar({ size }: { size: Size }) {
+  return (
+    <span className={`avatar avatar-${size}`}>
+      <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <rect width="120" height="120" fill="#F6EEE1" />
+        <path d="M16 124c3-26 21-38 44-38s41 12 44 38z" fill="#3E6B4B" />
+        <path d="M52 76h16v12a8 8 0 0 1-16 0z" fill="#C98F68" />
+        <ellipse cx="60" cy="61" rx="20" ry="23" fill="#DFAA82" />
+        <path
+          d="M39 60c-3-17 8-28 22-28s24 9 21 27c-3-7-7-11-12-12-4 4-11 5-17 3-5 2-10 5-14 10z"
+          fill="#3B2A20"
+        />
+        <circle cx="52" cy="63" r="2.6" fill="#2A201A" />
+        <circle cx="68" cy="63" r="2.6" fill="#2A201A" />
+        <path d="M53 74q7 4 14 0" fill="none" stroke="#2A201A" strokeWidth="2.5" strokeLinecap="round" />
+      </svg>
     </span>
   )
 }

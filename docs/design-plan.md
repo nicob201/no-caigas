@@ -220,21 +220,20 @@ Computer
 Phone                              Computer
 ┌──────────────────────────┐       ┌───────────────────────────────────────────┐
 │ ¿A quién ayudás?         │       │ ¿A quién ayudás?                          │
-│ Los dos te mandaron un   │       │ ┌──────────────────┐ ┌──────────────────┐ │
-│ último mensaje...        │       │ │ (A) Número A     │ │ (B) Número B     │ │
-│ ┌──────────────────────┐ │       │ │ Su último mensaje│ │ Su último mensaje│ │
-│ │ (A) Número A         │ │       │ │ [closing] (▶)    │ │ [closing] (▶)    │ │
-│ │ Su último mensaje    │ │       │ │ Ver toda la conv.│ │ Ver toda la conv.│ │
-│ │ [closing message]    │ │       │ │[Ayudar][Bloquear]│ │[Ayudar][Bloquear]│ │
-│ │ Ver toda la conv.    │ │       │ └──────────────────┘ └──────────────────┘ │
-│ │ [Ayudar] [Bloquear]  │ │       │ [ Confirmar mi decisión ]                 │
-│ └──────────────────────┘ │       └───────────────────────────────────────────┘
-│ (same card for B)        │
-│ [Confirmar mi decisión]  │
-└──────────────────────────┘
+│ [Número A ✓][Número B   ]│       │ ┌──────────────────┐ ┌──────────────────┐ │
+│ [Ayudar    ][Sin elegir ]│       │ │ (A) Número A     │ │ (B) Número B     │ │
+│ Su último mensaje        │       │ │ Su último mensaje│ │ Su último mensaje│ │
+│ [closing message] (▶)    │       │ │ [closing] (▶)    │ │ [closing] (▶)    │ │
+│ Ver toda la conversación │       │ │ Ver toda la conv.│ │ Ver toda la conv.│ │
+│ ¿Qué hacés con el Nº A?  │       │ │[Ayudar][Bloquear]│ │[Ayudar][Bloquear]│ │
+│ [Ayudar] [Bloquear]      │       │ └──────────────────┘ └──────────────────┘ │
+│ [Confirmar mi decisión]  │       │ [ Confirmar mi decisión ]                 │
+└──────────────────────────┘       └───────────────────────────────────────────┘
 ```
 
 "Ayudar" and "Bloquear" are a radio group with an icon and a label each. The chosen one turns solid blue with a check mark. "Ver toda la conversación" is a native `<details>`. The decision can change until the player confirms it.
+
+On a phone the two cards do not fit in one screen, so it shows one number at a time behind tabs, like the chat. Each tab shows what was chosen for that number. The screen is as tall as the phone: when the whole conversation is open, only the messages scroll, and the choices and "Confirmar" stay in view. While the whole conversation is open, its last message steps aside, since it is the end of it. On a computer and a tablet the sheet also stops at the screen, so an opened conversation scrolls inside its card; in a window lower than the closed screen (46 rem) the page scrolls instead, so the card never cuts its messages off.
 
 ### Ending and lesson
 
@@ -264,7 +263,9 @@ Phone                              Computer
 └──────────────────────────────────────┘
 ```
 
-On a phone the two reveal cards stack and the buttons are full width.
+On a computer the ending is one screen in two columns: what happened on the left, the fridge note, the figure and the buttons on the right.
+
+On a phone it does not fit in one screen, so it comes in two steps, each as tall as the phone. Step 1 is what happened: the title, the text, who was who (the two cards side by side) and the clue, then "Ver qué hacer". Step 2 is the fridge note, the figure and the buttons. On phones too low for a step, only its middle scrolls and the buttons stay in view. For 0.6 s after step 2 opens its buttons ignore taps, so the second tap of a double tap on "Ver qué hacer" cannot press the one that takes its place.
 
 ### Final summary
 
@@ -299,9 +300,9 @@ Proposals made while designing. Nico decides, and the wording can change while t
 | Chat | Preguntales a los dos · Te quedan N de 3 preguntas · Ya hiciste tus 3 preguntas. Cuando quieras, pasá a decidir. · Tu propia pregunta · Una sola por nivel. Les llega a los dos. · Escribila acá, sin datos personales · Enviar a los dos · Ir a decidir · Preguntar |
 | Waiting | Número A está escribiendo · Esperá a que terminen de escribir. · Está tardando un poco más que de costumbre. Ya llega. |
 | Reminder | Todavía tenés tu pregunta libre · Antes de decidir, podés preguntarles a los dos algo que se te ocurra. · Hacer mi pregunta · Decidir igual |
-| Decision | ¿A quién ayudás? · Su último mensaje · Ver toda la conversación · ¿Qué hacés con el Número A? · Confirmar mi decisión |
+| Decision | ¿A quién ayudás? · Su último mensaje · Ver toda la conversación · ¿Qué hacés con el Número A? · Sin elegir · Confirmar mi decisión |
 | Ending titles | `win` Lo resolviste · `moneyLost` Ayudaste a los dos · `stranded` Bloqueaste a los dos · `worst` Ayudaste al estafador |
-| Ending | Era Tomás, tu nieto · Era el estafador · La pista · Si te pasa de verdad · El N % de las personas que jugaron este nivel le mandó plata al estafador. |
+| Ending | Era Tomás, tu nieto · Era el estafador · La pista · Ver qué hacer · Si te pasa de verdad · El N % de las personas que jugaron este nivel le mandó plata al estafador. |
 | Status bar time | Level 1 21:00 · Level 2 17:40 · Level 3 23:40 |
 
 ## 4. States

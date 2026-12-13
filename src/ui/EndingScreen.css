@@ -1,0 +1,186 @@
+/* Computer and tablet: both steps side by side, in one screen. */
+.ending {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: var(--space-7);
+}
+.ending-step {
+  display: grid;
+  gap: var(--space-5);
+}
+.see-lesson {
+  display: none;
+}
+.fridge-note h2:focus {
+  outline: none;
+}
+.ending-text {
+  font-size: 1.375rem;
+  line-height: 1.45;
+}
+.reveal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+/* The one reveal animation in the game. */
+.reveal-card {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-bubble);
+  animation: reveal 0.5s ease-out both;
+}
+.reveal-card:nth-child(2) {
+  animation-delay: 0.3s;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.reveal-who {
+  font-size: var(--text-h3);
+  font-weight: 800;
+  line-height: 1.25;
+}
+.reveal-you {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-muted);
+}
+.clue {
+  display: grid;
+  gap: var(--space-2);
+}
+/* The fridge note: the one decorative flourish, kept for what to remember. */
+.fridge-note {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  isolation: isolate;
+}
+/* Only the paper is tilted: rotated text gets blurry. */
+.fridge-note::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--mustard-light);
+  border-radius: 4px;
+  box-shadow: 0 14px 22px -16px rgb(42 32 26 / 0.55);
+  transform: rotate(-0.8deg);
+}
+.fridge-note::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  background: var(--tomato);
+  border-radius: 50%;
+  box-shadow: inset -4px -5px 0 rgb(0 0 0 / 0.18);
+}
+.fridge-note p {
+  font-size: var(--text-message);
+}
+.stat {
+  padding-top: var(--space-4);
+  border-top: 2px dashed var(--line);
+}
+
+/* Set for a moment when step 2 opens: the second tap of a double tap on "Ver qué hacer" lands here. */
+.ending[data-settling] .actions {
+  pointer-events: none;
+}
+
+/* Phone: one step at a time, as tall as the screen. Only the middle scrolls, on phones too low for it. */
+@media (max-width: 47.99rem) {
+  .ending {
+    display: block;
+    height: calc(100dvh - var(--space-4));
+    padding-block: var(--space-4);
+  }
+  .ending[data-step='1'] .ending-step:last-child,
+  .ending[data-step='2'] .ending-step:first-child {
+    display: none;
+  }
+  .ending-step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    height: 100%;
+  }
+  .ending-body {
+    flex: 1;
+    min-height: 0;
+    gap: var(--space-3);
+    overflow-y: auto;
+  }
+  .see-lesson {
+    display: inline-flex;
+  }
+  .ending h1 {
+    font-size: var(--text-h2);
+  }
+  .ending-text,
+  .clue .text-large {
+    font-size: var(--text-body);
+  }
+  .reveal {
+    gap: var(--space-3);
+  }
+  .reveal-card {
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-2);
+  }
+  .reveal-you {
+    gap: var(--space-1);
+  }
+  .reveal-you .icon {
+    width: 1em;
+    height: 1em;
+  }
+  .reveal-card .avatar-l {
+    width: 3rem;
+    height: 3rem;
+  }
+  .reveal-who {
+    font-size: var(--text-body);
+  }
+  .fridge-note {
+    margin: var(--space-4) var(--space-1) 0; /* room for the pin and the tilted corners inside the scrolling area */
+    padding: var(--space-5) var(--space-4) var(--space-4);
+  }
+  .stat {
+    font-size: var(--text-body);
+  }
+}
+
+/* Low phones, like an iPhone SE with the browser bars: the tile strip goes, as in the chat. */
+@media (max-width: 47.99rem) and (max-height: 44rem) {
+  .ending {
+    height: 100dvh;
+    margin-top: 0;
+  }
+}
+
+/* Short screens, or 200% zoom: the page scrolls instead. */
+@media (max-height: 31.25rem) {
+  .ending {
+    height: auto;
+  }
+  .ending-body {
+    overflow: visible;
+  }
+}

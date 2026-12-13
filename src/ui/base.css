@@ -97,7 +97,8 @@ h1:focus {
 .stack > .actions {
   align-self: flex-start;
 }
-.level-label {
+.level-label,
+.label {
   font-weight: 700;
   color: var(--ink-muted);
 }

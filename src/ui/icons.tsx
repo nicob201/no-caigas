@@ -11,6 +11,13 @@ const paths = {
   ),
   stop: <rect x="6.5" y="6.5" width="11" height="11" rx="2" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  help: <path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z" />,
+  block: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M6.4 6.4l11.2 11.2" />
+    </>
+  ),
   doubleCheck: (
     <>
       <path d="M2.5 12.5l4 4 8.5-9" />
