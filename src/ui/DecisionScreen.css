@@ -105,6 +105,26 @@
   display: none;
 }
 
+/* Computer and tablet: the sheet stops at the screen, so a conversation that is opened scrolls inside its card. */
+@media (min-width: 48rem) {
+  .decision {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 2 * var(--space-4));
+  }
+  .decision-grid {
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .card {
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .card-body {
+    overflow-y: auto;
+  }
+}
+
 /* Phone: one number at a time, as tall as the screen. The tab names it and shows the choice, so the card loses its frame.
    Only the messages scroll, when the whole conversation is open. */
 @media (max-width: 47.99rem) {
@@ -176,6 +196,7 @@
 @media (max-height: 31.25rem) {
   .decision {
     height: auto;
+    max-height: none;
   }
   .card-body {
     overflow: visible;

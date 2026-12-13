@@ -24,16 +24,17 @@ const freeQuestion = (text: string): GameAction[] => [
   { type: 'freeQuestionSent', text },
   { type: 'freeQuestionAnswered', ...levels[0].fallbacks },
 ]
-const opened = () =>
+const opened = (levelIndex = 0) =>
   play(
     createInitialState(),
     { type: 'start', player: 'Marta' },
-    { type: 'startLevel', levelIndex: 0, grandsonId: drawGrandson(Math.random()) },
+    { type: 'startLevel', levelIndex, grandsonId: drawGrandson(Math.random()) },
     { type: 'openChat' },
   )
 
 const other = (id: ContactId): ContactId => (id === 'A' ? 'B' : 'A')
-const atDecision = () => play(opened(), ...ask('where', 'call'), { type: 'readyToDecide' })
+const atDecision = (levelIndex = 0) =>
+  play(opened(levelIndex), ...ask(...levels[levelIndex].questions.slice(0, 2).map((q) => q.id)), { type: 'readyToDecide' })
 // What the player chose for the grandson and for the scammer, for each ending.
 const choicesFor: Record<Ending, [Decision, Decision]> = {
   win: ['help', 'block'],
@@ -41,8 +42,8 @@ const choicesFor: Record<Ending, [Decision, Decision]> = {
   stranded: ['block', 'block'],
   worst: ['block', 'help'],
 }
-const ended = (ending: Ending) => () => {
-  const state = atDecision()
+const ended = (ending: Ending, levelIndex = 0) => () => {
+  const state = atDecision(levelIndex)
   const [grandson, scammer] = choicesFor[ending]
   return play(
     state,
@@ -86,6 +87,7 @@ const samples: Record<string, Sample> = {
   'ending-moneyLost': { label: 'Final: ayudaste a los dos', state: ended('moneyLost') },
   'ending-stranded': { label: 'Final: bloqueaste a los dos', state: ended('stranded') },
   'ending-worst': { label: 'Final: ayudaste al estafador', state: ended('worst') },
+  'ending-last-level': { label: 'Final del último nivel', state: ended('win', levels.length - 1) },
   'ending-no-stat': { label: 'Final sin estadística', state: ended('win'), noStat: true },
 }
 
@@ -131,8 +133,12 @@ function GamePreview({ sample }: { sample: Sample }) {
     return () => clearTimeout(id)
   }, [state.freeQuestion, sample.aiNeverAnswers, sample.aiRejects, level])
 
-  const backToIndex = () => {
-    location.hash = '' // the intro and summary screens come in the next pull request
+  // The level intro and the summary come in the next pull request, so "retry" reopens the chat sample.
+  const retry = () => {
+    location.hash = 'chat'
+  }
+  const next = () => {
+    location.hash = ''
   }
   const onListen = () => wait(600).then(() => (sample.noAudio ? undefined : silence()))
   const chats: [ChatView, ChatView] = [toChatView(state, 'A'), toChatView(state, 'B')]
@@ -153,7 +159,7 @@ function GamePreview({ sample }: { sample: Sample }) {
     return (
       <EndingScreen
         levelNumber={state.levelIndex + 1}
-        totalLevels={3}
+        totalLevels={levels.length}
         title={level.title}
         view={{
           ending,
@@ -164,15 +170,15 @@ function GamePreview({ sample }: { sample: Sample }) {
           fellForItPercent: sample.noStat ? undefined : 41,
         }}
         decisions={state.decisions}
-        onRetry={backToIndex}
-        onNext={backToIndex}
+        onRetry={retry}
+        onNext={next}
       />
     )
 
   return (
     <ChatScreen
       levelNumber={state.levelIndex + 1}
-      totalLevels={3}
+      totalLevels={levels.length}
       title={level.title}
       player={state.player}
       chats={chats}

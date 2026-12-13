@@ -233,7 +233,7 @@ Phone                              Computer
 
 "Ayudar" and "Bloquear" are a radio group with an icon and a label each. The chosen one turns solid blue with a check mark. "Ver toda la conversación" is a native `<details>`. The decision can change until the player confirms it.
 
-On a phone the two cards do not fit in one screen, so it shows one number at a time behind tabs, like the chat. Each tab shows what was chosen for that number. The screen is as tall as the phone: when the whole conversation is open, only the messages scroll, and the choices and "Confirmar" stay in view.
+On a phone the two cards do not fit in one screen, so it shows one number at a time behind tabs, like the chat. Each tab shows what was chosen for that number. The screen is as tall as the phone: when the whole conversation is open, only the messages scroll, and the choices and "Confirmar" stay in view. On a computer and a tablet the sheet also stops at the screen, so an opened conversation scrolls inside its card.
 
 ### Ending and lesson
 
