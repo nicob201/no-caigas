@@ -33,8 +33,8 @@ const allTexts = (level: Level) => [
   ...level.privateFacts.map((fact) => fact.text),
 ]
 
-test('level 1 is in the list', () => {
-  expect(levels.map((level) => level.id)).toContain('level1')
+test('the three levels are in playing order', () => {
+  expect(levels.map((level) => level.id)).toEqual(['level1', 'level2', 'level3'])
 })
 
 test('every ending has its text, copied from the script', () => {
@@ -57,6 +57,28 @@ describe.each(levels)('$id', (level) => {
 
   test('copies every screen text word for word from the script', () => {
     for (const text of screenTexts(level)) expect(script).toContain(text)
+  })
+
+  // "Contains" alone would let a line pass in the wrong level, role or clue column.
+  test('puts each line in the same place as its section of the script', () => {
+    const heading = `Level ${level.id.slice(-1)}: ${level.title}\n`
+    const section = script.split(/^## /m).find((part) => part.startsWith(heading))
+    const { openings, closings, fallbacks } = level
+
+    for (const block of [
+      `**Intro:** ${level.intro}\n`,
+      ...openings.grandson.map((text, i) => `| ${text} | ${openings.scammer[i]} |\n`),
+      ...level.questions.map(
+        ({ text, answers, clue }, i) =>
+          `| ${i + 1} | ${text} | ${answers.grandson} | ${answers.scammer} |${clue ? ' ✓' : ''} |\n`,
+      ),
+      `**Closing**\n\n- Grandson: ${closings.grandson}\n- Scammer: ${closings.scammer}\n`,
+      `**Fallback for the free question**\n\n- Grandson: ${fallbacks.grandson}\n- Scammer: ${fallbacks.scammer}\n`,
+      `**Clue:** ${level.clueText}\n`,
+      `**Lesson:** ${level.lesson}\n`,
+    ]) {
+      expect(section).toContain(block)
+    }
   })
 
   test('never gives the scammer a private fact', () => {
