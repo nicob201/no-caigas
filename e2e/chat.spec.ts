@@ -1,6 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 
-// shortcut: these drive the screen preview; task 13 moves them onto the real game once task 6 wires it.
+// shortcut: these drive the screen preview; task 13 moves them onto the game.
 
 const firstQuestion = '¿Estás bien? ¿Dónde estás?'
 const grandsonAnswer = 'Sí, fue un susto nomás.'

@@ -22,7 +22,7 @@ type Props = {
   onAsk: (questionId: string) => void
   onAskFree: (text: string) => void
   onReady: () => void
-  onListen: (text: string) => Promise<string | undefined>
+  onListen?: (text: string) => Promise<string | undefined> // without it, no "Escuchar"
 }
 
 const SENT_MS = 600 // "Enviado" shows this long before the typing starts
@@ -391,7 +391,7 @@ export function ChatScreen({
                         <span className="sr-only">{chat.label}: </span>
                         {m.text}
                       </p>
-                      <ListenButton text={m.text} onListen={onListen} />
+                      {onListen && <ListenButton text={m.text} onListen={onListen} />}
                     </li>
                   ),
                 )}

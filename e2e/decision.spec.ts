@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test'
 import { sizes } from './sizes.js'
 
-// shortcut: these drive the screen preview; task 13 moves them onto the real game once task 6 wires it.
+// shortcut: these drive the screen preview; task 13 moves them onto the game.
 
 type Contact = 'A' | 'B'
 type Choice = 'help' | 'block'
