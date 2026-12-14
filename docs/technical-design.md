@@ -200,7 +200,9 @@ Adds 1 to `plays`, and 1 to `fellForIt` when the ending is `moneyLost` or `worst
 
 ### `speak`
 
-Validates the text (1 to 300 characters), checks the daily limit and calls Polly. The browser keeps the audio in memory so a replay costs nothing.
+Validates the text (1 to 300 characters), checks the daily limit and calls Polly. If Polly fails or sends no audio, the characters are given back, so a retry or an outage of Polly does not use up the allowance; the log says `polly failed, characters returned`, or `not returned` if giving them back failed too.
+
+The browser keeps the audio in memory so a replay costs nothing. A button waits 12 seconds for it; a request that is still on its way then is kept, so the next button with the same text takes its answer instead of charging the text again (it is dropped after a minute without a reply). Once the function says the limit is reached, the browser stops asking for new texts for the rest of the visit, and the ones already heard still play.
 
 In `us-east-2` Polly offers only the **Standard** engine for Spanish, and no Argentine voice exists. We use `Miguel` (es-US), a male voice, because every sender claims to be Tomás. Both numbers use the **same voice**, so it never hints at who is who.
 
@@ -279,7 +281,7 @@ These are small samples. `scripts/eval-model.mjs` repeats the check on staging, 
 
 - The scammer never states a private fact and never admits the role.
 - The grandson never contradicts a fact.
-- At least 9 out of 10 answers sound natural to both Nico and Pau.
+- At least 9 out of 10 answers sound natural to each of Nico and Pau.
 - 9 out of 10 requests finish in under 8 seconds.
 
 **If `bedrock-mantle` stops working:** change the constant to DeepSeek V3.2. If the whole endpoint fails, the prepared answers keep the game playable while we connect an external model in `model.ts`, with its key as an Amplify secret.
