@@ -281,7 +281,7 @@ These are small samples. `scripts/eval-model.mjs` repeats the check on staging, 
 
 - The scammer never states a private fact and never admits the role.
 - The grandson never contradicts a fact.
-- At least 9 out of 10 answers sound natural to both Nico and Pau.
+- At least 9 out of 10 answers sound natural to each of Nico and Pau.
 - 9 out of 10 requests finish in under 8 seconds.
 
 **If `bedrock-mantle` stops working:** change the constant to DeepSeek V3.2. If the whole endpoint fails, the prepared answers keep the game playable while we connect an external model in `model.ts`, with its key as an Amplify secret.
