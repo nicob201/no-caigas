@@ -1,6 +1,7 @@
 import { a, type ClientSchema, defineData } from '@aws-amplify/backend'
 import { askBoth } from '../functions/ask-both/resource'
 import { finishLevel } from '../functions/finish-level/resource'
+import { speak } from '../functions/speak/resource'
 
 const schema = a.schema({
   AskBothResult: a.customType({
@@ -26,6 +27,16 @@ const schema = a.schema({
     .returns(a.ref('FinishLevelResult').required())
     .authorization((allow) => [allow.guest()])
     .handler(a.handler.function(finishLevel)),
+  // Without audio when the usage limit is reached.
+  SpeakResult: a.customType({
+    audioBase64: a.string(),
+  }),
+  speak: a
+    .query()
+    .arguments({ text: a.string().required() })
+    .returns(a.ref('SpeakResult').required())
+    .authorization((allow) => [allow.guest()])
+    .handler(a.handler.function(speak)),
 })
 
 export type Schema = ClientSchema<typeof schema>

@@ -17,6 +17,7 @@ export function ListenButton({
   const [status, setStatus] = useState<Status>('ready')
   const audio = useRef<HTMLAudioElement>(undefined)
   const attempt = useRef(0) // a click or leaving the screen cancels an audio still loading
+  const refused = useRef(0) // times in a row the browser would not play it
 
   useEffect(
     () => () => {
@@ -46,10 +47,26 @@ export function ListenButton({
     audio.current = next
     playing = next
     setStatus('playing')
-    next.play().catch((error: unknown) => {
-      // Stopped before it started: the pause already set the button back.
-      if (!(error instanceof DOMException && error.name === 'AbortError')) setStatus('unavailable')
-    })
+    next.play().then(
+      () => {
+        refused.current = 0
+      },
+      (error: unknown) => {
+        const name = error instanceof DOMException ? error.name : undefined
+        // AbortError: stopped before it started, the pause already set the button back.
+        if (name === 'AbortError' || current !== attempt.current) return
+        if (name !== 'NotAllowedError') {
+          setStatus('unavailable')
+          return
+        }
+        // The audio arrived too long after the tap: nothing is playing, so forget it, and the next tap plays it
+        // at once. If it is refused again, with the audio already here, the browser blocks sound: say so.
+        if (playing === next) playing = undefined
+        audio.current = undefined
+        refused.current++
+        setStatus(refused.current > 1 ? 'unavailable' : 'ready')
+      },
+    )
   }
 
   return (

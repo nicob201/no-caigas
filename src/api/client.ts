@@ -78,3 +78,70 @@ export async function finishLevel(levelId: LevelId, ending: Ending): Promise<num
     clearTimeout(timer)
   }
 }
+
+// A button waits this long for the audio. The function has 10 seconds, but it can be slow to start.
+const SPEAK_WAIT_MS = 12_000
+// The request goes on after the wait: the backend already took the characters of the text, so the next
+// button with it takes the same answer instead of paying again. One that never answers is dropped here.
+const SPEAK_GIVE_UP_MS = 60_000
+
+// Kept for the whole visit: playing a message again costs nothing. Also the request still on its way.
+const audios = new Map<string, Promise<string | undefined>>()
+
+// Once the backend says the usage limit is reached, no new text is asked for: it would only fail.
+let limitReached = false
+
+// Never throws: without audio the button says so. The warnings never carry the text.
+export function speak(text: string): Promise<string | undefined> {
+  let audio = audios.get(text)
+  if (!audio) {
+    if (limitReached) return Promise.resolve(undefined)
+    audio = readAloud(text)
+    audios.set(text, audio)
+    // A failure is not kept: the next button with this text asks again.
+    void audio.then((url) => url ?? audios.delete(text))
+  }
+  return waitFor(audio)
+}
+
+function waitFor(audio: Promise<string | undefined>): Promise<string | undefined> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const patience = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => {
+      console.warn('speak: no audio yet, timed out waiting and the request goes on')
+      resolve(undefined)
+    }, SPEAK_WAIT_MS)
+  })
+  return Promise.race([audio, patience]).finally(() => clearTimeout(timer))
+}
+
+async function readAloud(text: string): Promise<string | undefined> {
+  if (!outputs) return undefined
+  const noAudio = (reason: string) => {
+    console.warn(`speak: no audio, ${reason}`)
+    return undefined
+  }
+
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const tooLate = new Promise<'gave up'>((resolve) => {
+    timer = setTimeout(() => resolve('gave up'), SPEAK_GIVE_UP_MS)
+  })
+  try {
+    Amplify.configure(outputs)
+    const request = generateClient<Schema>({ authMode: 'identityPool' }).queries.speak({ text })
+    const reply = await Promise.race([request, tooLate])
+    if (reply === 'gave up') return noAudio('no reply in a minute')
+    const { data, errors } = reply
+    if (errors?.length) return noAudio(`the request returned ${errors[0].errorType ?? 'no type, likely the network'}`)
+    if (!data) return noAudio('the backend sent no data')
+    if (!data.audioBase64) {
+      limitReached = true // what the function sends when the usage limit is reached
+      return noAudio('the backend sent none, the usage limit is reached')
+    }
+    return `data:audio/mpeg;base64,${data.audioBase64}`
+  } catch (error) {
+    return noAudio(`the request failed with ${error instanceof Error ? error.name : 'an unknown error'}`)
+  } finally {
+    clearTimeout(timer)
+  }
+}

@@ -120,16 +120,19 @@ test('a level can be retried: a bad ending, then the same level again, and a win
   await expect(title(page, 'Lo resolviste')).toBeVisible()
 })
 
-test('has no "Escuchar" button until the voice exists', async ({ page }, testInfo) => {
-  const escuchar = page.getByRole('button', { name: 'Escuchar', includeHidden: true })
+test('every message of a number has "Escuchar", which says when there is no audio', async ({ page }, testInfo) => {
   await openChat(page)
   await askFreeQuestion(page, testInfo)
-  await expect(escuchar).toHaveCount(0)
+  const listen = chatA(page).getByRole('button', { name: 'Escuchar' })
+  await expect(listen).toHaveCount(3) // the two openings and the answer
+
+  await listen.first().click()
+  await expect(chatA(page).getByRole('button', { name: 'Audio no disponible' })).toBeDisabled()
 
   await button(page, 'Ir a decidir').click()
 
   await expect(title(page, '¿A quién ayudás?')).toBeVisible()
-  await expect(escuchar).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Escuchar' }).first()).toBeVisible()
 })
 
 test('a free question with personal data shows the notice, is not spent and never reaches the API', async ({ page }, testInfo) => {

@@ -8,6 +8,7 @@ const aws = vi.hoisted(() => ({
   generateClient: vi.fn(),
   query: vi.fn(),
   mutation: vi.fn(),
+  speech: vi.fn(),
 }))
 
 // Only AWS is replaced: the configuration file, which is not in the repository, and the Amplify client.
@@ -28,9 +29,10 @@ const warn = vi.fn()
 beforeEach(() => {
   aws.outputs = {}
   aws.configure.mockReset()
-  aws.generateClient.mockReset().mockReturnValue({ queries: { askBoth: aws.query }, mutations: { finishLevel: aws.mutation } })
+  aws.generateClient.mockReset().mockReturnValue({ queries: { askBoth: aws.query, speak: aws.speech }, mutations: { finishLevel: aws.mutation } })
   aws.query.mockReset()
   aws.mutation.mockReset()
+  aws.speech.mockReset()
   warn.mockReset()
   vi.spyOn(console, 'warn').mockImplementation(warn)
 })
@@ -237,6 +239,168 @@ describe('finishLevel', () => {
 
     expect(await finishLevel('level1', 'moneyLost')).toBeUndefined()
     expect(aws.mutation).not.toHaveBeenCalled()
+    expect(warn).not.toHaveBeenCalled()
+  })
+})
+
+let messages = 0
+const newMessage = () => `Abue, soy Tomi. ${++messages}`
+const read = () => aws.speech.mockResolvedValue({ data: { audioBase64: 'bXAz' } })
+const audioUrl = 'data:audio/mpeg;base64,bXAz'
+
+function expectNoAudioBecause(reason: string) {
+  expect(warn).toHaveBeenCalledTimes(1)
+  const written = warn.mock.calls.join(' ')
+  expect(written).toContain('speak: no audio')
+  expect(written).toContain(reason)
+  expect(written).not.toContain('Tomi')
+}
+
+describe('speak', () => {
+  // The audios and the limit reached stay in memory for the whole visit, so each test starts a new one.
+  let speak: typeof import('./client').speak
+  beforeEach(async () => {
+    vi.resetModules()
+    ;({ speak } = await import('./client'))
+  })
+
+  test('sends the text, as a guest, and returns an audio URL', async () => {
+    read()
+    const text = newMessage()
+
+    expect(await speak(text)).toBe(audioUrl)
+    expect(aws.speech).toHaveBeenCalledWith({ text })
+    expect(aws.generateClient).toHaveBeenCalledWith({ authMode: 'identityPool' })
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  test('the same text twice makes one request, also before the first one ends', async () => {
+    read()
+    const text = newMessage()
+
+    expect(await Promise.all([speak(text), speak(text)])).toEqual([audioUrl, audioUrl])
+    expect(await speak(text)).toBe(audioUrl)
+    expect(aws.speech).toHaveBeenCalledTimes(1)
+  })
+
+  test('a text that failed is asked for again', async () => {
+    aws.speech.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    const text = newMessage()
+    await speak(text)
+    read()
+
+    expect(await speak(text)).toBe(audioUrl)
+  })
+
+  test('returns nothing when the backend returns errors', async () => {
+    aws.speech.mockResolvedValue({ data: null, errors: [{ errorType: 'Lambda:Unhandled', message: 'failed for Tomi' }] })
+
+    expect(await speak(newMessage())).toBeUndefined()
+    expectNoAudioBecause('Lambda:Unhandled')
+  })
+
+  test('returns nothing when the request fails', async () => {
+    aws.speech.mockRejectedValue(new TypeError('Failed to fetch Tomi'))
+
+    expect(await speak(newMessage())).toBeUndefined()
+    expectNoAudioBecause('TypeError')
+  })
+
+  // What the function sends when the usage limit is reached.
+  test('returns nothing when the backend sends no audio', async () => {
+    aws.speech.mockResolvedValue({ data: { audioBase64: null } })
+
+    expect(await speak(newMessage())).toBeUndefined()
+    expectNoAudioBecause('the backend sent none')
+  })
+
+  test('once the limit is reached, no other text is asked for', async () => {
+    aws.speech.mockResolvedValue({ data: { audioBase64: null } })
+    await speak(newMessage())
+    warn.mockReset()
+
+    expect(await speak(newMessage())).toBeUndefined()
+    expect(await speak(newMessage())).toBeUndefined()
+
+    expect(aws.speech).toHaveBeenCalledTimes(1)
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  test('a text heard before the limit was reached still plays', async () => {
+    read()
+    const heard = newMessage()
+    await speak(heard)
+    aws.speech.mockResolvedValue({ data: { audioBase64: null } })
+    await speak(newMessage())
+
+    expect(await speak(heard)).toBe(audioUrl)
+    expect(aws.speech).toHaveBeenCalledTimes(2)
+  })
+
+  test.each([
+    ['a request that fails', () => aws.speech.mockRejectedValueOnce(new TypeError('Failed to fetch'))],
+    ['an error of the backend', () => aws.speech.mockResolvedValueOnce({ data: null, errors: [{ errorType: 'Lambda:Unhandled' }] })],
+  ])('%s is not taken for the limit: the next text is asked for', async (_name, fail) => {
+    fail()
+    await speak(newMessage())
+    read()
+
+    expect(await speak(newMessage())).toBe(audioUrl)
+  })
+
+  test('returns nothing after 12 seconds without a reply', async () => {
+    vi.useFakeTimers()
+    aws.speech.mockReturnValue(new Promise(() => {}))
+    let settled = false
+
+    void speak(newMessage()).then(() => (settled = true))
+    await vi.advanceTimersByTimeAsync(11_999)
+    expect(settled).toBe(false)
+    await vi.advanceTimersByTimeAsync(1)
+
+    expect(settled).toBe(true)
+    expectNoAudioBecause('timed out')
+  })
+
+  // The backend charges the text when it starts, so asking again after a late reply would charge it twice.
+  test('a reply that comes after the wait is kept: the next call takes it, with no second request', async () => {
+    vi.useFakeTimers()
+    let arrive: (reply: object) => void = () => {}
+    aws.speech.mockReturnValue(new Promise((resolve) => (arrive = resolve)))
+    const text = newMessage()
+    const first = speak(text)
+    await vi.advanceTimersByTimeAsync(12_000)
+    expect(await first).toBeUndefined()
+
+    const second = speak(text)
+    arrive({ data: { audioBase64: 'bXAz' } })
+
+    expect(await second).toBe(audioUrl)
+    expect(await speak(text)).toBe(audioUrl)
+    expect(aws.speech).toHaveBeenCalledTimes(1)
+  })
+
+  test('a request that never answers is dropped after a minute, so the text can be asked for again', async () => {
+    vi.useFakeTimers()
+    aws.speech.mockReturnValueOnce(new Promise(() => {}))
+    const text = newMessage()
+    void speak(text)
+    await vi.advanceTimersByTimeAsync(59_999)
+    read()
+    expect(aws.speech).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1)
+
+    expect(await speak(text)).toBe(audioUrl)
+    expect(aws.speech).toHaveBeenCalledTimes(2)
+    expect(warn.mock.calls.join(' ')).toContain('no reply in a minute')
+    expect(warn.mock.calls.join(' ')).not.toContain('Tomi')
+  })
+
+  test('without a backend configuration it returns nothing, calls nothing and does not warn', async () => {
+    aws.outputs = undefined
+
+    expect(await speak(newMessage())).toBeUndefined()
+    expect(aws.speech).not.toHaveBeenCalled()
     expect(warn).not.toHaveBeenCalled()
   })
 })
