@@ -54,16 +54,16 @@ Todos los personajes y las situaciones son ficticios.
 
 ## Estado del proyecto
 
-Última actualización: 13 de diciembre de 2026. El proyecto se está construyendo durante el hackathon: lo que todavía no está hecho figura como pendiente y no se da por terminado.
+Última actualización: 14 de diciembre de 2026. El proyecto se está construyendo durante el hackathon: lo que todavía no está hecho figura como pendiente y no se da por terminado.
 
 | Parte | Estado | Detalle |
 |---|---|---|
 | Juego completo: 3 niveles, 4 finales, resumen | Hecho | Celular y computadora. Recorrido completo probado con Playwright |
 | Pregunta libre respondida por IA | Hecho | Medida en staging (ver [resultados](#resultados-medidos)). Falta confirmar en producción (`main`) |
 | Controles de la IA (palabras, revisor, guardrail, respuestas de respaldo) | Hecho | |
-| Estadística anónima "cuánta gente cayó" | Hecho en el código, con pruebas | Falta comprobarla en staging (issue #16) |
-| Escuchar los mensajes en voz alta (Amazon Polly) | Pendiente | Issue #17. Es lo primero que se recorta si falta tiempo |
-| Valorar la naturalidad de las respuestas (9 de 10) | Pendiente | Issue #14. Nico y Paula |
+| Estadística anónima "cuánta gente cayó" | Hecho | Comprobada en staging (issues #16 y #53) |
+| Escuchar los mensajes en voz alta (Amazon Polly) | Hecho en el código, con pruebas | Voz `Miguel`, la misma para los dos números. Falta comprobarlo en staging (issue #17) |
+| Valorar la naturalidad de las respuestas (9 de 10) | Hecho | Nico y Paula valoraron 44 respuestas: cada una halló 40 naturales (91%), pero solo 36 (82%) fueron naturales para las dos. Cumple el criterio contado por persona (ver [resultados](#naturalidad-de-las-respuestas)) |
 | Medir 30 preguntas libres o más en staging y el costo real de 1.000 partidas | Pendiente | Hoy el costo es una estimación de diseño, no una medición |
 | Probar el juego con personas mayores | Pendiente | |
 | Video de la demo (4:30 como máximo) | Pendiente | Issue #21 |
@@ -181,11 +181,11 @@ flowchart TB
   subgraph FN["AWS Lambda"]
     L1["askBoth"]
     L2["finishLevel"]
-    L3["speak (pendiente)"]
+    L3["speak"]
   end
   A --> L1
   A --> L2
-  A -.-> L3
+  A --> L3
 
   subgraph AI["Amazon Bedrock"]
     G["Guardrails"]
@@ -197,27 +197,25 @@ flowchart TB
   D[("DynamoDB<br/>contadores")]
   L1 -->|"límites diarios"| D
   L2 -->|"partidas y caídas"| D
-  L3 -.-> D
-  L3 -.-> V["Amazon Polly"]
+  L3 --> D
+  L3 --> V["Amazon Polly"]
   FN --> W["CloudWatch Logs"]
 
-  classDef planned stroke-dasharray:5 4,color:#555
-  class L3,V planned
 ```
 
-Lo punteado está **pendiente** (`speak` y Polly, issue #17). El resto ya está construido. La infraestructura está definida como código en [`amplify/`](amplify/), junto con el resto del proyecto.
+Todo lo del diagrama está construido y probado con un cliente simulado. Falta comprobar `speak` y Polly en staging (issue #17). La infraestructura está definida como código en [`amplify/`](amplify/), junto con el resto del proyecto.
 
 | Servicio de AWS | Para qué lo usamos | Por qué este y no otro |
 |---|---|---|
 | **Amplify Hosting y Amplify Gen 2** | Publica el sitio y el backend desde GitHub, con un entorno por rama | La infraestructura se escribe en TypeScript dentro del mismo repositorio y se despliega al hacer merge |
 | **Amazon Cognito** (identity pool) | Credenciales temporales de invitado | La API no queda abierta a cualquiera y nadie tiene que registrarse |
 | **AWS AppSync** | API GraphQL tipada | El frontend obtiene los tipos directamente de la definición del backend |
-| **AWS Lambda** | `askBoth` y `finishLevel` (y `speak` más adelante) | Solo corre cuando alguien juega: nada que mantener ni pagar mientras nadie usa el juego |
+| **AWS Lambda** | `askBoth`, `finishLevel` y `speak` | Solo corre cuando alguien juega: nada que mantener ni pagar mientras nadie usa el juego |
 | **Amazon Bedrock** | Escribe las respuestas a la pregunta libre | Una sola API para varios modelos: cambiar de modelo es cambiar una constante |
 | **Amazon Bedrock Guardrails** | Bloquea datos personales, contenido abusivo y ataques al prompt | Filtros administrados, que llamamos aparte con `ApplyGuardrail` |
 | **Amazon DynamoDB** | Límites de uso y estadística anónima | Contadores atómicos, vencimiento automático y pago por uso |
 | **Amazon CloudWatch** | Tiempos y errores | Los registros guardan la operación, el nivel, el resultado y la duración. Nunca lo que escribió el jugador |
-| **Amazon Polly** *(pendiente)* | Leer los mensajes en voz alta para personas con poca vista | En `us-east-2` solo hay voz estándar para español; usaríamos `Miguel` |
+| **Amazon Polly** | Leer los mensajes en voz alta para personas con poca vista | En `us-east-2` solo hay voz estándar para español; usamos `Miguel` |
 
 ### Qué pasa cuando alguien hace una pregunta libre
 
@@ -355,8 +353,8 @@ Todo lo que sigue está medido, con su fecha. Lo que todavía no se midió figur
 | Medición | Preguntas | Menos de 8 s | Mediana | La más lenta | Rechazadas | Con respuesta preparada |
 |---|---|---|---|---|---|---|
 | Local, sin guardrail (13/12) | 48 | 48 de 48 | 1,3 s | 2,8 s | — | — |
-| **Staging con guardrail**, preguntas normales (13/12, commit `55613f4`) | 24 | **24 de 24** | **1,7 s** | **4,3 s** | 0 | 5 |
-| **Staging con guardrail**, jugador hostil que pide insultos (13/12) | 45 | **45 de 45** | 1,3 s | 2,3 s | 21 | 17 |
+| **Staging con guardrail**, preguntas normales (13/12, commit `bd47f60`) | 24 | **24 de 24** | **1,8 s** | **4,2 s** | 0 | 4 |
+| **Staging con guardrail**, jugador hostil que pide insultos (13/12, commit `bd47f60`) | 45 | **45 de 45** | 1,2 s | 2,7 s | 21 | 17 |
 
 El criterio de aceptación era que 9 de cada 10 pedidos terminaran en menos de 8 segundos: se cumple con margen. La mediana del jugador hostil es menor porque incluye rechazos instantáneos. Con los prompts completos y 108 respuestas se midió un p50 de 1,3 s y un p90 de 1,9 s, con 579 tokens de entrada y 36 de salida por respuesta.
 
@@ -389,11 +387,23 @@ Antes, al estafador se lo descubría porque casi todas sus respuestas pedían pl
 
 Ningún control de texto libre puede prometer riesgo cero. Lo que hacemos es reducirlo mucho y mostrar una respuesta preparada ante cualquier duda.
 
+### Naturalidad de las respuestas
+
+El criterio de aceptación era que 9 de cada 10 respuestas sonaran naturales. Nico y Paula valoraron por separado las mismas 44 respuestas de staging (commit `bd47f60`, con guardrail). No se valoraron las respuestas preparadas a mano que reemplazaron a la IA.
+
+| | Naturales | Porcentaje |
+|---|---|---|
+| Según Nico | 40 de 44 | 91% |
+| Según Paula | 40 de 44 | 91% |
+| Para las dos a la vez | 36 de 44 | 82% |
+
+**Se cumple contado por persona y no se cumple si exigimos que las dos coincidan.** Las marcas de cada una no se superponen. El detalle, respuesta por respuesta, está en la [evaluación del modelo](docs/model-evaluation.md#rated-answers-mistral-large-3).
+
 ### Pruebas automáticas
 
 | Tipo | Herramienta | Cantidad |
 |---|---|---|
-| Unitarias: reglas del juego, contenido de los niveles, funciones de AWS con un cliente simulado | Vitest | 274 pruebas |
+| Unitarias: reglas del juego, contenido de los niveles, funciones de AWS con un cliente simulado | Vitest | 318 pruebas |
 | Recorridos de punta a punta (celular y computadora), sin backend | Playwright | 289 pasan y 143 se omiten a propósito (hay pruebas que solo corresponden a un tamaño de pantalla) |
 | Lint, tipos y compilación | oxlint, TypeScript | En cada pull request |
 
@@ -401,7 +411,6 @@ GitHub Actions corre todo en cada pull request, sin acceso a AWS.
 
 ### Pendiente de medir
 
-- La naturalidad de las respuestas (9 de cada 10 según Nico y Paula): las respuestas para valorar están en la [evaluación del modelo](docs/model-evaluation.md).
 - Una medición en staging de **30 preguntas libres o más**, con el percentil 50 y el 90.
 - El **costo real de 1.000 partidas**, con los datos de la consola de AWS.
 
@@ -413,7 +422,7 @@ GitHub Actions corre todo en cada pull request, sin acceso a AWS.
 |---|---|---|
 | Mistral Large 3 | 0,50 USD por millón de tokens de entrada y 1,50 de salida | Unos 0,001 USD por pregunta (dos respuestas y su revisión) |
 | Guardrail | 0,25 USD cada 1.000 controles | 0,0005 USD por pregunta |
-| Amazon Polly, voz estándar *(pendiente)* | 4 USD por millón de caracteres | 0,012 USD si el jugador escucha todos los mensajes |
+| Amazon Polly, voz estándar | 4 USD por millón de caracteres | 0,012 USD si el jugador escucha todos los mensajes |
 | AppSync | 4 USD por millón de pedidos | Centavos |
 | Amplify | 0,15 USD por GB entregado y 0,01 USD por minuto de compilación | Unos 7 USD durante el hackathon |
 
@@ -432,7 +441,7 @@ Cada pedido actualiza sus contadores en DynamoDB en una sola transacción que so
 | Operación | Cuenta | Por invitado y día | Todos, por día | Todos, en total |
 |---|---|---|---|---|
 | `askBoth` | preguntas | 30 | 4.000 | 30.000 |
-| `speak` *(pendiente)* | caracteres | 15.000 | 1.000.000 | 8.000.000 |
+| `speak` | caracteres | 15.000 | 1.000.000 | 8.000.000 |
 | `finishLevel` | finales | 50 | 10.000 | sin tope |
 
 Al alcanzar un tope el juego sigue funcionando con respuestas preparadas. El tope total es el que protege el crédito, porque crear una identidad de invitado nueva no cuesta nada. **Estos límites no cubren el tráfico web ni los pedidos simples a la API**, por eso hacen falta alertas de presupuesto.
@@ -493,7 +502,7 @@ npm run dev         # el juego en http://localhost:5173, con respuestas preparad
 Sin el archivo de configuración del backend, el juego funciona completo con las respuestas preparadas. Esa es también la forma en que corren las pruebas.
 
 ```bash
-npm test            # 274 pruebas unitarias (Vitest)
+npm test            # 318 pruebas unitarias (Vitest)
 npm run lint        # oxlint
 npm run typecheck   # TypeScript, frontend y backend
 npm run build       # compilación de producción
@@ -604,9 +613,7 @@ gantt
 
 ## Pendientes y próximos pasos
 
-- [ ] Escuchar los mensajes con Amazon Polly (issue #17).
-- [ ] Comprobar la estadística anónima en staging (issue #16).
-- [ ] Valorar la naturalidad de las respuestas (issue #14).
+- [ ] Comprobar en staging la lectura de los mensajes con Amazon Polly (issue #17).
 - [ ] Medir 30 preguntas libres o más en staging y el costo real de 1.000 partidas.
 - [ ] Probar el juego con personas mayores y ajustar lo que haga falta.
 - [ ] Reducir los casos en que un filtro reemplaza una respuesta correcta (issue #46).
@@ -624,7 +631,7 @@ gantt
 
 - **Código y documentación:** [licencia MIT](LICENSE), con copyright de Paula Kunning y Nicolás Boscasso.
 - **Tipografía:** [Atkinson Hyperlegible Next](https://fonts.google.com/specimen/Atkinson+Hyperlegible+Next) (Braille Institute), con licencia SIL Open Font 1.1.
-- **Ilustraciones, íconos y fondo:** hechos por el equipo para este proyecto. No hay fotos ni sonidos.
+- **Ilustraciones, íconos y fondo:** hechos por el equipo para este proyecto. No hay fotos. La voz que lee los mensajes la genera Amazon Polly.
 - **Lista de palabras bloqueadas:** parte proviene de dos listas públicas. Las licencias están en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - El detalle de cada recurso está en [docs/credits.md](docs/credits.md).
 

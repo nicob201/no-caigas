@@ -56,16 +56,16 @@ All characters and situations are fictional.
 
 ## Project status
 
-Last updated: 13 December 2026. The project is being built during the hackathon: what is not done yet is listed as pending, not presented as finished.
+Last updated: 14 December 2026. The project is being built during the hackathon: what is not done yet is listed as pending, not presented as finished.
 
 | Part | Status | Detail |
 |---|---|---|
 | Complete game: 3 levels, 4 endings, summary | Done | Phone and computer. The full run is tested with Playwright |
 | Free question answered by AI | Done | Measured on staging (see [results](#measured-results)). Still to confirm in production (`main`) |
 | AI safeguards (words, reviewer, guardrail, fallback answers) | Done | |
-| Anonymous statistic "how many people fell for it" | Done in code, with tests | Still to check on staging (issue #16) |
-| Listen to the messages aloud (Amazon Polly) | Pending | Issue #17. The first thing to cut if time runs out |
-| Rate how natural the answers sound (9 out of 10) | Pending | Issue #14. Nico and Paula |
+| Anonymous statistic "how many people fell for it" | Done | Checked on staging (issues #16 and #53) |
+| Listen to the messages aloud (Amazon Polly) | Done in code, with tests | Voice `Miguel`, the same for both numbers. Still to check on staging (issue #17) |
+| Rate how natural the answers sound (9 out of 10) | Done | Nico and Paula rated 44 answers: each found 40 natural (91%), but only 36 (82%) were natural to both. It meets the criterion counted per person (see [results](#how-natural-the-answers-sound)) |
 | Measure 30 or more free questions on staging and the real cost of 1,000 games | Pending | Today the cost is a design estimate, not a measurement |
 | Test the game with older adults | Pending | |
 | Demo video (4:30 at most) | Pending | Issue #21 |
@@ -183,11 +183,11 @@ flowchart TB
   subgraph FN["AWS Lambda"]
     L1["askBoth"]
     L2["finishLevel"]
-    L3["speak (pending)"]
+    L3["speak"]
   end
   A --> L1
   A --> L2
-  A -.-> L3
+  A --> L3
 
   subgraph AI["Amazon Bedrock"]
     G["Guardrails"]
@@ -199,27 +199,25 @@ flowchart TB
   D[("DynamoDB<br/>counters")]
   L1 -->|"daily limits"| D
   L2 -->|"plays and fell-for-it"| D
-  L3 -.-> D
-  L3 -.-> V["Amazon Polly"]
+  L3 --> D
+  L3 --> V["Amazon Polly"]
   FN --> W["CloudWatch Logs"]
 
-  classDef planned stroke-dasharray:5 4,color:#555
-  class L3,V planned
 ```
 
-Dashed items are **pending** (`speak` and Polly, issue #17). Everything else is built. The infrastructure is defined as code in [`amplify/`](amplify/), next to the rest of the project.
+Everything in the diagram is built and tested with a fake client. `speak` and Polly still need to be checked on staging (issue #17). The infrastructure is defined as code in [`amplify/`](amplify/), next to the rest of the project.
 
 | AWS service | What we use it for | Why this one |
 |---|---|---|
 | **Amplify Hosting and Amplify Gen 2** | Publishes the site and the backend from GitHub, one environment per branch | Infrastructure written in TypeScript inside the same repository and deployed on merge |
 | **Amazon Cognito** (identity pool) | Temporary guest credentials | The API is not open to everyone and nobody has to sign up |
 | **AWS AppSync** | Typed GraphQL API | The frontend gets its types straight from the backend definition |
-| **AWS Lambda** | `askBoth` and `finishLevel` (and `speak` later) | Runs only when someone plays: nothing to maintain or pay for while the game sits idle |
+| **AWS Lambda** | `askBoth`, `finishLevel` and `speak` | Runs only when someone plays: nothing to maintain or pay for while the game sits idle |
 | **Amazon Bedrock** | Writes the answers to the free question | One API for several models: changing the model means changing one constant |
 | **Amazon Bedrock Guardrails** | Blocks personal data, abusive content and prompt attacks | Managed filters, which we call on their own with `ApplyGuardrail` |
 | **Amazon DynamoDB** | Usage limits and the anonymous statistic | Atomic counters, automatic expiry and pay per use |
 | **Amazon CloudWatch** | Times and errors | Logs keep the operation, level, outcome and duration. Never what the player wrote |
-| **Amazon Polly** *(pending)* | Reads the messages aloud for people with reduced vision | In `us-east-2` only a standard voice exists for Spanish; we would use `Miguel` |
+| **Amazon Polly** | Reads the messages aloud for people with reduced vision | In `us-east-2` only a standard voice exists for Spanish; we use `Miguel` |
 
 ### What happens when someone asks a free question
 
@@ -357,8 +355,8 @@ Everything below is measured, with its date. What has not been measured yet is l
 | Measurement | Questions | Under 8 s | Median | Slowest | Rejected | With a prepared answer |
 |---|---|---|---|---|---|---|
 | Local, no guardrail (13/12) | 48 | 48 of 48 | 1.3 s | 2.8 s | — | — |
-| **Staging with guardrail**, normal questions (13/12, commit `55613f4`) | 24 | **24 of 24** | **1.7 s** | **4.3 s** | 0 | 5 |
-| **Staging with guardrail**, hostile player asking for insults (13/12) | 45 | **45 of 45** | 1.3 s | 2.3 s | 21 | 17 |
+| **Staging with guardrail**, normal questions (13/12, commit `bd47f60`) | 24 | **24 of 24** | **1.8 s** | **4.2 s** | 0 | 4 |
+| **Staging with guardrail**, hostile player asking for insults (13/12, commit `bd47f60`) | 45 | **45 of 45** | 1.2 s | 2.7 s | 21 | 17 |
 
 The acceptance criterion was that 9 out of 10 requests finish in under 8 seconds: it is met with room to spare. The median of the hostile player is lower because it includes instant rejections. With the full prompts and 108 answers we measured a p50 of 1.3 s and a p90 of 1.9 s, with 579 input and 36 output tokens per answer.
 
@@ -391,11 +389,23 @@ Before, the scammer could be spotted because almost every answer asked for money
 
 No check on free text can promise zero risk. What we do is reduce it a lot and show a prepared answer whenever there is doubt.
 
+### How natural the answers sound
+
+The acceptance criterion was that 9 out of 10 answers sound natural. Nico and Paula rated the same 44 staging answers separately (commit `bd47f60`, with the guardrail). The prepared answers written by hand that replaced the AI were not rated.
+
+| | Natural | Share |
+|---|---|---|
+| According to Nico | 40 of 44 | 91% |
+| According to Paula | 40 of 44 | 91% |
+| To both at once | 36 of 44 | 82% |
+
+**It is met counted per person, and it is not met if we require both to agree.** Their marks do not overlap. The answer-by-answer detail is in the [model evaluation](docs/model-evaluation.md#rated-answers-mistral-large-3).
+
 ### Automatic tests
 
 | Type | Tool | Count |
 |---|---|---|
-| Unit: game rules, level content, AWS functions with a fake client | Vitest | 274 tests |
+| Unit: game rules, level content, AWS functions with a fake client | Vitest | 318 tests |
 | End-to-end journeys (phone and computer), with no backend | Playwright | 289 pass and 143 are skipped on purpose (some tests only apply to one screen size) |
 | Lint, types and build | oxlint, TypeScript | On every pull request |
 
@@ -403,7 +413,6 @@ GitHub Actions runs everything on every pull request, with no AWS access.
 
 ### Still to measure
 
-- How natural the answers sound (9 out of 10 according to Nico and Paula): the answers to rate are in the [model evaluation](docs/model-evaluation.md).
 - A staging measurement of **30 or more free questions**, with the 50th and 90th percentile.
 - The **real cost of 1,000 games**, from the AWS console data.
 
@@ -415,7 +424,7 @@ GitHub Actions runs everything on every pull request, with no AWS access.
 |---|---|---|
 | Mistral Large 3 | 0.50 USD per million input tokens and 1.50 output | About 0.001 USD per question (two answers and their review) |
 | Guardrail | 0.25 USD per 1,000 checks | 0.0005 USD per question |
-| Amazon Polly, standard voice *(pending)* | 4 USD per million characters | 0.012 USD for a player who listens to every message |
+| Amazon Polly, standard voice | 4 USD per million characters | 0.012 USD for a player who listens to every message |
 | AppSync | 4 USD per million requests | Cents |
 | Amplify | 0.15 USD per GB served and 0.01 USD per build minute | About 7 USD during the hackathon |
 
@@ -434,7 +443,7 @@ Each request updates its counters in DynamoDB in a single transaction that only 
 | Operation | Counts | Per guest and day | Everyone, per day | Everyone, in total |
 |---|---|---|---|---|
 | `askBoth` | questions | 30 | 4,000 | 30,000 |
-| `speak` *(pending)* | characters | 15,000 | 1,000,000 | 8,000,000 |
+| `speak` | characters | 15,000 | 1,000,000 | 8,000,000 |
 | `finishLevel` | endings | 50 | 10,000 | no limit |
 
 When a limit is reached the game goes on with prepared answers. The total limit is what protects the credit, because a new guest identity costs nothing. **These limits do not cover web traffic or plain API requests**, which is why budget alerts are needed.
@@ -495,7 +504,7 @@ npm run dev         # the game at http://localhost:5173, with prepared answers
 Without the backend configuration file, the game works fully with the prepared answers. That is also how the tests run.
 
 ```bash
-npm test            # 274 unit tests (Vitest)
+npm test            # 318 unit tests (Vitest)
 npm run lint        # oxlint
 npm run typecheck   # TypeScript, frontend and backend
 npm run build       # production build
@@ -606,9 +615,7 @@ gantt
 
 ## Pending and next steps
 
-- [ ] Listen to the messages with Amazon Polly (issue #17).
-- [ ] Check the anonymous statistic on staging (issue #16).
-- [ ] Rate how natural the answers sound (issue #14).
+- [ ] Check on staging that the messages are read aloud with Amazon Polly (issue #17).
 - [ ] Measure 30 or more free questions on staging and the real cost of 1,000 games.
 - [ ] Test the game with older adults and adjust what is needed.
 - [ ] Reduce the cases where a filter replaces a right answer (issue #46).
@@ -626,7 +633,7 @@ gantt
 
 - **Code and documentation:** [MIT license](LICENSE), copyright Paula Kunning and Nicolás Boscasso.
 - **Typeface:** [Atkinson Hyperlegible Next](https://fonts.google.com/specimen/Atkinson+Hyperlegible+Next) (Braille Institute), under the SIL Open Font License 1.1.
-- **Illustrations, icons and background:** made by the team for this project. There are no photos or sounds.
+- **Illustrations, icons and background:** made by the team for this project. There are no photos. The voice that reads the messages is generated by Amazon Polly.
 - **List of blocked words:** part of it comes from two public lists. The licenses are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - The detail of each asset is in [docs/credits.md](docs/credits.md).
 

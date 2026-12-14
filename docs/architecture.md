@@ -16,11 +16,11 @@ flowchart TB
   subgraph FN["AWS Lambda"]
     L1["askBoth"]
     L2["finishLevel"]
-    L3["speak (planned)"]
+    L3["speak"]
   end
   A --> L1
   A --> L2
-  A -.-> L3
+  A --> L3
 
   subgraph AI["Amazon Bedrock"]
     G["Guardrails"]
@@ -32,27 +32,25 @@ flowchart TB
   D[("DynamoDB<br/>counters")]
   L1 -->|"daily limits"| D
   L2 -->|"plays and fell-for-it"| D
-  L3 -.-> D
-  L3 -.-> V["Amazon Polly"]
+  L3 --> D
+  L3 --> V["Amazon Polly"]
   FN --> W["CloudWatch Logs"]
 
-  classDef planned stroke-dasharray:5 4,color:#555
-  class L3,V planned
 ```
 
-Dashed lines and boxes are **planned** (`speak` and Polly, issue #17). Everything else is built.
+Everything is built and tested with a fake client. `speak` and Polly still need to be checked on staging (issue #17).
 
 | Service | What it does here | Why this one |
 |---|---|---|
 | Amplify Hosting + Gen 2 | Publishes the site and the backend from GitHub, one environment per branch | Infrastructure written in TypeScript inside the same repository, deployed on merge |
 | Cognito identity pool | Temporary guest credentials | The API is not open to the world and nobody has to sign up |
 | AppSync | Typed GraphQL API with the operations of the game | The frontend gets its types from the backend definition |
-| Lambda | `askBoth`, `finishLevel`, and `speak` later | Runs only when someone plays, nothing to maintain, nothing to pay while idle |
+| Lambda | `askBoth`, `finishLevel` and `speak` | Runs only when someone plays, nothing to maintain, nothing to pay while idle |
 | Bedrock | Writes the answers to the free question | One API for several models, so changing model is one constant |
 | Bedrock Guardrails | Blocks personal data, abusive content and prompt attacks | Managed filters, called on its own with `ApplyGuardrail` |
 | DynamoDB | Usage limits and the anonymous statistic | Atomic counters, expiry by TTL, pay per request |
 | CloudWatch | Answer times and errors | Logs hold the operation, level, outcome and duration, never what the player wrote |
-| Polly (planned) | Reads messages aloud for people with reduced vision | Neural voices are not offered in `us-east-2` for Spanish, so it would be the standard `Miguel` voice |
+| Polly | Reads messages aloud for people with reduced vision | Neural voices are not offered in `us-east-2` for Spanish, so we use the standard `Miguel` voice |
 
 ## 2. One free question, step by step
 
@@ -165,7 +163,7 @@ One DynamoDB table with key `pk`, a counter `n` and an expiry `expiresAt`. Each 
 | Operation | Counts | Per guest and day | Everyone, per day | Everyone, in total |
 |---|---|---|---|---|
 | `askBoth` | questions | 30 | 4,000 | 30,000 |
-| `speak` (planned) | characters | 15,000 | 1,000,000 | 8,000,000 |
+| `speak` | characters | 15,000 | 1,000,000 | 8,000,000 |
 | `finishLevel` | endings | 50 | 10,000 | no limit |
 
 When a limit is reached the game goes on with prepared answers. The total limit is what protects the credit, because a new guest identity costs nothing. These limits do **not** cover web traffic or plain API requests.
