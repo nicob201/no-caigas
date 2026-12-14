@@ -6,7 +6,7 @@
 
 Un videojuego web, gratuito y sin registro, que enseña a personas mayores a reconocer estafas por mensaje **practicando** en lugar de leyendo consejos. Hecho para el Hackathon AWS desde Cero (Código Facilito × AWS), Reto 4: Videojuegos.
 
-[**Jugar la demo**](https://main.d3kq16olu307xn.amplifyapp.com/) · Video (pendiente) · [Arquitectura](docs/architecture.md) · [Diseño técnico](docs/technical-design.md) · [Medición del modelo](docs/model-evaluation.md)
+[**Jugar la demo**](https://main.d3kq16olu307xn.amplifyapp.com/) · [Arquitectura](docs/architecture.md) · [Diseño técnico](docs/technical-design.md) · [Medición del modelo](docs/model-evaluation.md)
 
 ![Cuatro pantallas del juego en un celular: inicio, chat con los dos números, decisión y final](docs/img/portada.jpg)
 
@@ -59,14 +59,14 @@ Todos los personajes y las situaciones son ficticios.
 | Parte | Estado | Detalle |
 |---|---|---|
 | Juego completo: 3 niveles, 4 finales, resumen | Hecho | Celular y computadora. Recorrido completo probado con Playwright |
-| Pregunta libre respondida por IA | Hecho | Medida en staging (ver [resultados](#resultados-medidos)). Falta confirmar en producción (`main`) |
+| Pregunta libre respondida por IA | Hecho | Medida en staging (ver [resultados](#resultados-medidos)). Comprobada en producción (14 de diciembre) |
 | Controles de la IA (palabras, revisor, guardrail, respuestas de respaldo) | Hecho | |
 | Estadística anónima "cuánta gente cayó" | Hecho | Comprobada en staging (issues #16 y #53) |
 | Escuchar los mensajes en voz alta (Amazon Polly) | Hecho | Voz `Miguel`, la misma para los dos números. Probado en staging, en un iPhone y en computadora (issue #17) |
 | Valorar la naturalidad de las respuestas (9 de 10) | Hecho | Nico y Paula valoraron 44 respuestas: cada una halló 40 naturales (91%), pero solo 36 (82%) fueron naturales para las dos. Cumple el criterio contado por persona (ver [resultados](#naturalidad-de-las-respuestas)) |
 | Medir 30 preguntas libres o más en staging y el costo real de 1.000 partidas | Pendiente | Hoy el costo es una estimación de diseño, no una medición |
 | Probar el juego con personas mayores | Pendiente | |
-| Video de la demo (4:30 como máximo) | Pendiente | Issue #21 |
+| Video de la demo (4:30 como máximo) | Hecho | Se entrega con el formulario del hackathon (issue #21) |
 
 ## El problema
 
@@ -324,7 +324,7 @@ Hay más detalle, incluido el diagrama de estados del juego y el flujo de despli
 - **Nada de lo que escribe el jugador se guarda ni se registra.** Los registros guardan la operación, el nivel, el resultado, la duración y el modelo.
 - **Avisos antes de jugar:** el juego dice antes del primer nivel que la historia es ficticia, que algunas respuestas las escribe una IA y que no hay que escribir datos personales reales.
 - **Se rechazan los datos personales** en la pregunta libre: correos, enlaces y números largos, además del filtro de Bedrock Guardrails para teléfonos, tarjetas y patrones de DNI y de cuentas bancarias.
-- **Permisos mínimos.** Cada función solo puede hacer lo que necesita: invocar el modelo, usar el único guardrail y la única tabla.
+- **Permisos mínimos.** Cada función solo puede hacer lo que necesita: la de la pregunta libre invoca el modelo, usa el único guardrail y escribe en la tabla de contadores; la de la voz usa Amazon Polly y esa tabla; la de la estadística, solo la tabla.
 - **No hay secretos en el proyecto.** No hay claves en el repositorio ni en GitHub. El acceso al modelo usa un token de corta duración firmado con el rol de la Lambda. El archivo `amplify_outputs.json` solo tiene identificadores públicos y, aun así, se deja fuera de git.
 - **El texto de la IA se muestra siempre como texto.** Nunca se interpreta como HTML.
 - **Nadie puede crear cuentas** a través de la API pública.
@@ -616,7 +616,6 @@ gantt
 - [ ] Medir 30 preguntas libres o más en staging y el costo real de 1.000 partidas.
 - [ ] Probar el juego con personas mayores y ajustar lo que haga falta.
 - [ ] Reducir los casos en que un filtro reemplaza una respuesta correcta (issue #46).
-- [ ] Grabar el video de la demo, de 4:30 como máximo (issue #21).
 
 ## Equipo
 
