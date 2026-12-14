@@ -450,7 +450,7 @@ When a limit is reached the game goes on with prepared answers. The total limit 
 
 ### Can charges be added to the AWS account?
 
-This is what we checked, what we did not, and what is still to confirm.
+This is what AWS says and what we checked on the account.
 
 **What AWS says** (official documentation, [Choosing a plan](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html), read on 13 December 2026):
 
@@ -458,17 +458,17 @@ This is what we checked, what we did not, and what is still to confirm.
 - When it ends, **the account closes automatically** and access to resources and data is lost. AWS keeps them for 90 days before deleting them, and within that time you can upgrade to a paid plan to keep them.
 - Charges only start when someone moves to a **paid plan**. Some actions do it automatically, for example adding the account to AWS Organizations.
 
-**What this means for the project** (according to what was checked on the account on 12 December 2026: free plan, with 160 USD of credit until June 2027):
+**What this means for the project** (according to what was checked on the account on 14 December 2026: free plan, with 177.81 USD of credit left until June 2027):
 
 - While the account stays on the free plan, **there cannot be charges**. The risk is the opposite: when the credit runs out or six months pass, the demo stops working.
 - There are no AWS credentials in the repository, so the open license gives nobody access to the account. Anyone who wants to run the backend deploys it in **their own** account.
 - The usage limits above cap the AI spending in the worst case at about 95 USD per environment, within the credit.
 
-**What is still to confirm** (it is up to Nico, who administers the account):
+**What was confirmed** (14 December 2026):
 
-- [ ] That the account is still on the free plan and has not been moved to a paid one.
-- [ ] That the budget alerts at 30, 60 and 90 USD exist.
-- [ ] What to do with the app after the judging: let it run until the plan ends, or delete the Amplify app.
+- [x] The account is still on the free plan and has not been moved to a paid one.
+- [x] The budget alerts at 30, 60 and 90 USD exist and are sent by email. They measure the spending before the credit is applied.
+- [x] After the judging, the app keeps running until the free plan ends.
 
 ## Comparison with other options
 
@@ -618,7 +618,6 @@ gantt
 - [ ] Measure 30 or more free questions on staging and the real cost of 1,000 games.
 - [ ] Test the game with older adults and adjust what is needed.
 - [ ] Reduce the cases where a filter replaces a right answer (issue #46).
-- [ ] Confirm the budget alerts and what to do with the AWS account after the judging.
 - [ ] Record the demo video, 4:30 at most (issue #21).
 
 ## Team
