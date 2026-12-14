@@ -1,6 +1,6 @@
 import { PollyClient, SynthesizeSpeechCommand } from '@aws-sdk/client-polly'
 import type { Schema } from '../../data/resource'
-import { takeQuota } from '../quota'
+import { returnQuota, takeQuota } from '../quota'
 
 const polly = new PollyClient({ region: 'us-east-2' })
 
@@ -18,23 +18,35 @@ export const handler: Schema['speak']['functionHandler'] = async (event) => {
 
   const log = (outcome: string) =>
     console.log(JSON.stringify({ operation: 'speak', outcome, characters: text.length, ms: Date.now() - start }))
-  if (!(await takeQuota('speak', guestId, new Date(), text.length))) {
+  const now = new Date() // the same day for taking the characters and, if needed, giving them back
+  if (!(await takeQuota('speak', guestId, now, text.length))) {
     log('limit reached')
     return {}
   }
 
-  // Both numbers get the same voice, so it never hints at who is who. Every sender claims to be Tomás.
-  const { AudioStream } = await polly.send(
-    new SynthesizeSpeechCommand({
-      Text: text,
-      VoiceId: 'Miguel',
-      Engine: 'standard',
-      LanguageCode: 'es-US',
-      OutputFormat: 'mp3',
-    }),
-  )
-  if (!AudioStream) throw new Error('no audio from Polly')
-  const audioBase64 = Buffer.from(await AudioStream.transformToByteArray()).toString('base64')
-  log('read')
-  return { audioBase64 }
+  try {
+    // Both numbers get the same voice, so it never hints at who is who. Every sender claims to be Tomás.
+    const { AudioStream } = await polly.send(
+      new SynthesizeSpeechCommand({
+        Text: text,
+        VoiceId: 'Miguel',
+        Engine: 'standard',
+        LanguageCode: 'es-US',
+        OutputFormat: 'mp3',
+      }),
+    )
+    if (!AudioStream) throw new Error('no audio from Polly')
+    const audioBase64 = Buffer.from(await AudioStream.transformToByteArray()).toString('base64')
+    log('read')
+    return { audioBase64 }
+  } catch (error) {
+    // The player got no audio, so the characters are not spent: otherwise every retry, or a Polly outage,
+    // would use up the allowance of the guest and of everyone for nothing.
+    const returned = await returnQuota('speak', guestId, now, text.length).then(
+      () => true,
+      () => false,
+    )
+    log(returned ? 'polly failed, characters returned' : 'polly failed, characters not returned')
+    throw error
+  }
 }

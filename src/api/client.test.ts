@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { levels } from '../content'
-import { askBoth, finishLevel, speak } from './client'
+import { askBoth, finishLevel } from './client'
 
 const aws = vi.hoisted(() => ({
   outputs: undefined as object | undefined,
@@ -243,7 +243,6 @@ describe('finishLevel', () => {
   })
 })
 
-// The audios stay in memory for the whole visit, so each test reads its own text.
 let messages = 0
 const newMessage = () => `Abue, soy Tomi. ${++messages}`
 const read = () => aws.speech.mockResolvedValue({ data: { audioBase64: 'bXAz' } })
@@ -258,6 +257,13 @@ function expectNoAudioBecause(reason: string) {
 }
 
 describe('speak', () => {
+  // The audios and the limit reached stay in memory for the whole visit, so each test starts a new one.
+  let speak: typeof import('./client').speak
+  beforeEach(async () => {
+    vi.resetModules()
+    ;({ speak } = await import('./client'))
+  })
+
   test('sends the text, as a guest, and returns an audio URL', async () => {
     read()
     const text = newMessage()
@@ -308,6 +314,40 @@ describe('speak', () => {
     expectNoAudioBecause('the backend sent none')
   })
 
+  test('once the limit is reached, no other text is asked for', async () => {
+    aws.speech.mockResolvedValue({ data: { audioBase64: null } })
+    await speak(newMessage())
+    warn.mockReset()
+
+    expect(await speak(newMessage())).toBeUndefined()
+    expect(await speak(newMessage())).toBeUndefined()
+
+    expect(aws.speech).toHaveBeenCalledTimes(1)
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  test('a text heard before the limit was reached still plays', async () => {
+    read()
+    const heard = newMessage()
+    await speak(heard)
+    aws.speech.mockResolvedValue({ data: { audioBase64: null } })
+    await speak(newMessage())
+
+    expect(await speak(heard)).toBe(audioUrl)
+    expect(aws.speech).toHaveBeenCalledTimes(2)
+  })
+
+  test.each([
+    ['a request that fails', () => aws.speech.mockRejectedValueOnce(new TypeError('Failed to fetch'))],
+    ['an error of the backend', () => aws.speech.mockResolvedValueOnce({ data: null, errors: [{ errorType: 'Lambda:Unhandled' }] })],
+  ])('%s is not taken for the limit: the next text is asked for', async (_name, fail) => {
+    fail()
+    await speak(newMessage())
+    read()
+
+    expect(await speak(newMessage())).toBe(audioUrl)
+  })
+
   test('returns nothing after 12 seconds without a reply', async () => {
     vi.useFakeTimers()
     aws.speech.mockReturnValue(new Promise(() => {}))
@@ -320,6 +360,40 @@ describe('speak', () => {
 
     expect(settled).toBe(true)
     expectNoAudioBecause('timed out')
+  })
+
+  // The backend charges the text when it starts, so asking again after a late reply would charge it twice.
+  test('a reply that comes after the wait is kept: the next call takes it, with no second request', async () => {
+    vi.useFakeTimers()
+    let arrive: (reply: object) => void = () => {}
+    aws.speech.mockReturnValue(new Promise((resolve) => (arrive = resolve)))
+    const text = newMessage()
+    const first = speak(text)
+    await vi.advanceTimersByTimeAsync(12_000)
+    expect(await first).toBeUndefined()
+
+    const second = speak(text)
+    arrive({ data: { audioBase64: 'bXAz' } })
+
+    expect(await second).toBe(audioUrl)
+    expect(await speak(text)).toBe(audioUrl)
+    expect(aws.speech).toHaveBeenCalledTimes(1)
+  })
+
+  test('a request that never answers is dropped after a minute, so the text can be asked for again', async () => {
+    vi.useFakeTimers()
+    aws.speech.mockReturnValueOnce(new Promise(() => {}))
+    const text = newMessage()
+    void speak(text)
+    await vi.advanceTimersByTimeAsync(59_999)
+    read()
+    expect(aws.speech).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1)
+
+    expect(await speak(text)).toBe(audioUrl)
+    expect(aws.speech).toHaveBeenCalledTimes(2)
+    expect(warn.mock.calls.join(' ')).toContain('no reply in a minute')
+    expect(warn.mock.calls.join(' ')).not.toContain('Tomi')
   })
 
   test('without a backend configuration it returns nothing, calls nothing and does not warn', async () => {

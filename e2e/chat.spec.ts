@@ -121,6 +121,46 @@ test('a browser that asks for another tap leaves "Escuchar" ready, not unavailab
   await expect(listen).toBeEnabled()
 })
 
+test('a browser that refuses twice in a row makes "Escuchar" say the audio is not available', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('play() needs a user gesture', 'NotAllowedError'))
+  })
+  await page.goto('/#chat')
+  const listen = chatA(page).locator('.listen').first()
+
+  await listen.click()
+  await expect(listen).toHaveText('Cargando…')
+  await expect(listen).toHaveText('Escuchar')
+  await listen.click()
+
+  await expect(listen).toHaveText('Audio no disponible')
+  await expect(listen).toBeDisabled()
+})
+
+test('a refusal after an audio that played is the first one again, not the second', async ({ page }) => {
+  await page.addInitScript(() => {
+    // Refused, played, refused: only the first and the third are refusals, and they are not in a row.
+    let taps = 0
+    HTMLMediaElement.prototype.play = () =>
+      ++taps === 2 ? Promise.resolve() : Promise.reject(new DOMException('play() needs a user gesture', 'NotAllowedError'))
+  })
+  await page.goto('/#chat')
+  const listen = chatA(page).locator('.listen').first()
+
+  await listen.click()
+  await expect(listen).toHaveText('Cargando…')
+  await expect(listen).toHaveText('Escuchar')
+  await listen.click()
+  await expect(listen).toHaveText('Detener')
+  await listen.click()
+  await expect(listen).toHaveText('Escuchar')
+  await listen.click()
+  await expect(listen).toHaveText('Cargando…')
+
+  await expect(listen).toHaveText('Escuchar')
+  await expect(listen).toBeEnabled()
+})
+
 test('a valid free question gets both answers after the typing', async ({ page }, testInfo) => {
   await page.goto('/#chat')
   await waitUntilIdle(page)

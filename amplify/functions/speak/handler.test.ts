@@ -1,4 +1,4 @@
-import { DynamoDBClient, TransactionCanceledException, TransactWriteItemsCommand } from '@aws-sdk/client-dynamodb'
+import { DynamoDBClient, TransactionCanceledException, type TransactWriteItemsCommand } from '@aws-sdk/client-dynamodb'
 import { PollyClient } from '@aws-sdk/client-polly'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { handler } from './handler'
@@ -15,19 +15,27 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-// Only AWS is replaced: the quota table and Polly.
-function fakeAws({ quota = true } = {}) {
+// Only AWS is replaced: the quota table and Polly. The table's second call is the one that gives characters back.
+function fakeAws({ quota = true, polly: pollyDoes = 'reads', giveBack = true } = {}) {
+  let tableCalls = 0
   const table = vi.spyOn(DynamoDBClient.prototype, 'send').mockImplementation((async () => {
+    tableCalls++
     if (!quota) {
       const CancellationReasons = [{ Code: 'ConditionalCheckFailed' }]
       throw new TransactionCanceledException({ message: 'cancelled', $metadata: {}, CancellationReasons })
     }
+    if (tableCalls === 2 && !giveBack) throw new Error('table not available')
   }) as never)
-  const polly = vi.spyOn(PollyClient.prototype, 'send').mockImplementation((async () => ({
-    AudioStream: { transformToByteArray: async () => new TextEncoder().encode('mp3 bytes') },
-  })) as never)
+  const polly = vi.spyOn(PollyClient.prototype, 'send').mockImplementation((async () => {
+    if (pollyDoes === 'fails') throw new Error('ThrottlingException')
+    if (pollyDoes === 'empty') return {}
+    return { AudioStream: { transformToByteArray: async () => new TextEncoder().encode('mp3 bytes') } }
+  }) as never)
   return { table, polly }
 }
+
+const amountsOf = (command: unknown, name: ':amount' | ':back') =>
+  (command as TransactWriteItemsCommand).input.TransactItems!.map(({ Update }) => Update!.ExpressionAttributeValues![name].N)
 
 const speak = (said: string, identity: object = { cognitoIdentityId: 'guest-1' }) =>
   handler({ arguments: { text: said }, identity } as never, {} as never, () => {})
@@ -85,6 +93,60 @@ describe('speak', () => {
     expect(await speak(text)).toEqual({})
 
     expect(polly).not.toHaveBeenCalled()
+  })
+
+  test('a read that works gives nothing back', async () => {
+    const { table } = fakeAws()
+
+    await speak(text)
+
+    expect(table).toHaveBeenCalledTimes(1)
+  })
+
+  test.each([
+    ['Polly throws', 'fails', 'ThrottlingException'],
+    ['Polly sends no audio', 'empty', 'no audio from Polly'],
+  ] as const)('when %s it gives the characters back and the call fails', async (_name, polly, message) => {
+    const { table } = fakeAws({ polly })
+
+    await expect(speak(text)).rejects.toThrow(message)
+
+    expect(table).toHaveBeenCalledTimes(2)
+    expect(amountsOf(table.mock.calls[1][0], ':back')).toEqual(['-15', '-15', '-15'])
+  })
+
+  test('it gives back to the counters it took from, also when the call goes past midnight', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] }).setSystemTime(new Date('2026-12-12T23:59:59Z'))
+    const { table, polly } = fakeAws({ polly: 'fails' })
+    polly.mockImplementation((async () => {
+      vi.setSystemTime(new Date('2026-12-13T00:00:03Z'))
+      throw new Error('ThrottlingException')
+    }) as never)
+
+    await expect(speak(text)).rejects.toThrow()
+
+    vi.useRealTimers()
+    const counters = (call: number) =>
+      (table.mock.calls[call][0] as unknown as TransactWriteItemsCommand).input.TransactItems!.map(({ Update }) => Update!.Key!.pk.S)
+    expect(counters(1)).toEqual(counters(0))
+  })
+
+  test('a failure while giving back is logged and does not hide the Polly error', async () => {
+    fakeAws({ polly: 'fails', giveBack: false })
+
+    await expect(speak(text)).rejects.toThrow('ThrottlingException')
+
+    expect(log.mock.calls.join(' ')).toContain('polly failed, characters not returned')
+  })
+
+  test('a Polly failure has its own outcome in the log, without the text', async () => {
+    fakeAws({ polly: 'fails' })
+
+    await expect(speak(text)).rejects.toThrow()
+
+    expect(log).toHaveBeenCalledTimes(1)
+    expect(log.mock.calls.join(' ')).toContain('"outcome":"polly failed, characters returned"')
+    expect(log.mock.calls.join(' ')).not.toContain('Tomi')
   })
 
   test('logs how the call went, never the text', async () => {
