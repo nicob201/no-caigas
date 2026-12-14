@@ -448,7 +448,7 @@ Al alcanzar un tope el juego sigue funcionando con respuestas preparadas. El top
 
 ### ¿Se le pueden sumar cargos a la cuenta de AWS?
 
-Esto es lo que verificamos, lo que no, y lo que queda por confirmar.
+Esto es lo que dice AWS y lo que verificamos en la cuenta.
 
 **Qué dice AWS** (documentación oficial, [Choosing a plan](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html), leída el 13 de diciembre de 2026):
 
@@ -456,17 +456,17 @@ Esto es lo que verificamos, lo que no, y lo que queda por confirmar.
 - Al terminar, **la cuenta se cierra sola** y se pierde el acceso a los recursos y los datos. AWS los retiene 90 días antes de borrarlos, y en ese plazo se puede pasar a un plan pago para conservarlos.
 - Se cobra recién cuando alguien pasa a un **plan pago**. Algunas acciones lo hacen automáticamente, por ejemplo sumar la cuenta a AWS Organizations.
 
-**Qué significa para el proyecto** (según lo que se comprobó en la cuenta el 12 de diciembre de 2026: plan gratuito, con 160 USD de crédito hasta junio de 2027):
+**Qué significa para el proyecto** (según lo que se comprobó en la cuenta el 14 de diciembre de 2026: plan gratuito, con 177,81 USD de crédito restante hasta junio de 2027):
 
 - Mientras la cuenta siga en el plan gratuito, **no puede haber cargos**. El riesgo es el contrario: cuando se acabe el crédito o pasen los seis meses, la demo deja de funcionar.
 - No hay credenciales de AWS en el repositorio, así que la licencia abierta no le da acceso a nadie a la cuenta. Quien quiera correr el backend lo despliega en **su propia** cuenta.
 - Los límites de uso de arriba acotan el gasto de IA en el peor caso a unos 95 USD por entorno, dentro del crédito.
 
-**Qué falta confirmar** (le corresponde a Nico, que administra la cuenta):
+**Qué se confirmó** (14 de diciembre de 2026):
 
-- [ ] Que la cuenta siga en el plan gratuito y no se haya pasado a uno pago.
-- [ ] Que existan las alertas de presupuesto de 30, 60 y 90 USD.
-- [ ] Qué se hace con la app después de la evaluación: dejarla correr hasta que termine el plan o borrar la app de Amplify.
+- [x] La cuenta sigue en el plan gratuito y no se pasó a uno pago.
+- [x] Existen las alertas de presupuesto de 30, 60 y 90 USD, con aviso por correo. Miden el gasto antes de aplicar el crédito.
+- [x] Después de la evaluación, la app queda corriendo hasta que termine el plan gratuito.
 
 ## Comparación con otras opciones
 
@@ -616,7 +616,6 @@ gantt
 - [ ] Medir 30 preguntas libres o más en staging y el costo real de 1.000 partidas.
 - [ ] Probar el juego con personas mayores y ajustar lo que haga falta.
 - [ ] Reducir los casos en que un filtro reemplaza una respuesta correcta (issue #46).
-- [ ] Confirmar las alertas de presupuesto y qué se hace con la cuenta de AWS después de la evaluación.
 - [ ] Grabar el video de la demo, de 4:30 como máximo (issue #21).
 
 ## Equipo
