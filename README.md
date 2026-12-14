@@ -404,7 +404,7 @@ El criterio de aceptación era que 9 de cada 10 respuestas sonaran naturales. Ni
 | Tipo | Herramienta | Cantidad |
 |---|---|---|
 | Unitarias: reglas del juego, contenido de los niveles, funciones de AWS con un cliente simulado | Vitest | 318 pruebas |
-| Recorridos de punta a punta (celular y computadora), sin backend | Playwright | 289 pasan y 143 se omiten a propósito (hay pruebas que solo corresponden a un tamaño de pantalla) |
+| Recorridos de punta a punta (celular y computadora), sin backend | Playwright | 299 pasan y 143 se omiten a propósito (hay pruebas que solo corresponden a un tamaño de pantalla) |
 | Lint, tipos y compilación | oxlint, TypeScript | En cada pull request |
 
 GitHub Actions corre todo en cada pull request, sin acceso a AWS.

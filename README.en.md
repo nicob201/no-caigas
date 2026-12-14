@@ -406,7 +406,7 @@ The acceptance criterion was that 9 out of 10 answers sound natural. Nico and Pa
 | Type | Tool | Count |
 |---|---|---|
 | Unit: game rules, level content, AWS functions with a fake client | Vitest | 318 tests |
-| End-to-end journeys (phone and computer), with no backend | Playwright | 289 pass and 143 are skipped on purpose (some tests only apply to one screen size) |
+| End-to-end journeys (phone and computer), with no backend | Playwright | 299 pass and 143 are skipped on purpose (some tests only apply to one screen size) |
 | Lint, types and build | oxlint, TypeScript | On every pull request |
 
 GitHub Actions runs everything on every pull request, with no AWS access.
