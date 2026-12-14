@@ -12,9 +12,15 @@ const limits: Record<Operation, { guest: number; day: number; total?: number }> 
 const dynamo = new DynamoDBClient({ region: 'us-east-2' })
 const twoDays = 2 * 24 * 60 * 60
 
+// The counters an operation of this guest adds to: the guest's day, everyone's day and, if it has one, the total.
+function counterKeys(operation: Operation, guestId: string, now: Date) {
+  const today = `quota#${operation}#${now.toISOString().slice(0, 10)}`
+  return { mine: `${today}#${guestId}`, everyone: `${today}#all`, ever: `quota#${operation}#total` }
+}
+
 export async function takeQuota(operation: Operation, guestId: string, now: Date, amount = 1) {
   const { guest, day, total } = limits[operation]
-  const today = `quota#${operation}#${now.toISOString().slice(0, 10)}`
+  const keys = counterKeys(operation, guestId, now)
   const expiresAt = Math.floor(now.getTime() / 1000) + twoDays
 
   const add = (pk: string, limit: number, expiry?: number) => ({
@@ -32,8 +38,8 @@ export async function takeQuota(operation: Operation, guestId: string, now: Date
     },
   })
 
-  const TransactItems = [add(`${today}#${guestId}`, guest, expiresAt), add(`${today}#all`, day, expiresAt)]
-  if (total) TransactItems.push(add(`quota#${operation}#total`, total))
+  const TransactItems = [add(keys.mine, guest, expiresAt), add(keys.everyone, day, expiresAt)]
+  if (total) TransactItems.push(add(keys.ever, total))
 
   try {
     // ponytail: a write conflict on the shared counters fails the request and the
@@ -47,4 +53,24 @@ export async function takeQuota(operation: Operation, guestId: string, now: Date
     if (reached) return false
     throw error
   }
+}
+
+// Gives back what takeQuota took, when the work it paid for did not happen. Pass the same `now`, so the
+// day is the same one. A counter never goes below zero: if one would, nothing is given back and it throws.
+export async function returnQuota(operation: Operation, guestId: string, now: Date, amount = 1) {
+  const { mine, everyone, ever } = counterKeys(operation, guestId, now)
+  const subtract = (pk: string) => ({
+    Update: {
+      TableName: process.env.COUNTERS_TABLE,
+      Key: { pk: { S: pk } },
+      UpdateExpression: 'ADD #n :back',
+      ConditionExpression: '#n >= :amount',
+      ExpressionAttributeNames: { '#n': 'n' },
+      ExpressionAttributeValues: { ':back': { N: String(-amount) }, ':amount': { N: String(amount) } },
+    },
+  })
+
+  const TransactItems = [subtract(mine), subtract(everyone)]
+  if (limits[operation].total) TransactItems.push(subtract(ever))
+  await dynamo.send(new TransactWriteItemsCommand({ TransactItems }))
 }

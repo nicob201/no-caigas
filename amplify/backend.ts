@@ -7,8 +7,9 @@ import { auth } from './auth/resource'
 import { data } from './data/resource'
 import { askBoth } from './functions/ask-both/resource'
 import { finishLevel } from './functions/finish-level/resource'
+import { speak } from './functions/speak/resource'
 
-const backend = defineBackend({ auth, data, askBoth, finishLevel })
+const backend = defineBackend({ auth, data, askBoth, finishLevel, speak })
 
 // The game has no accounts, so nobody may create one through the public API.
 backend.auth.resources.cfnResources.cfnUserPool.adminCreateUserConfig = {
@@ -75,4 +76,13 @@ allow(['dynamodb:UpdateItem'], counters.tableArn)
 backend.finishLevel.addEnvironment('COUNTERS_TABLE', counters.tableName)
 backend.finishLevel.resources.lambda.addToRolePolicy(
   new PolicyStatement({ actions: ['dynamodb:UpdateItem'], resources: [counters.tableArn] }),
+)
+
+// The voice: the table for the usage limits and Polly. SynthesizeSpeech has no resource to name.
+backend.speak.addEnvironment('COUNTERS_TABLE', counters.tableName)
+backend.speak.resources.lambda.addToRolePolicy(
+  new PolicyStatement({ actions: ['dynamodb:UpdateItem'], resources: [counters.tableArn] }),
+)
+backend.speak.resources.lambda.addToRolePolicy(
+  new PolicyStatement({ actions: ['polly:SynthesizeSpeech'], resources: ['*'] }),
 )

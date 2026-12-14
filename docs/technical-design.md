@@ -187,7 +187,7 @@ All three operations allow guests only. Nothing else is exposed: the counters ta
 3. **Check the daily limits.** If one is reached, return `answered` with the prepared fallback answers.
 4. **Run `ApplyGuardrail` on the question.** If it intervenes, return `rejected`.
 5. **Call the model twice in parallel**, one call per character, each with its own system prompt and a 10 second limit.
-6. **Clean each answer:** trim it, change a gendered way of calling the player ("abuela", "abuelo") to "abue" (not after an article, "del", "al", "tu" or "su", where it is someone talked about) and cap it at 300 characters. Replace it with the fallback if it is empty, has a blocked word, says the player already forgot something, names a real brand, has a link or an amount of money, the character says it is an AI or a scammer, or it talks about its instructions, prompt or character. The scammer's answer is also replaced if it contains a private keyword as a whole word, so a lucky guess can never break a level.
+6. **Clean each answer:** trim it, change a gendered way of calling the player ("abuela", "abuelo") to "abue" (not after an article, "del", "al", "tu" or "su", where it is someone talked about), drop every sentence with "no te hagas la…" or "no te hagas el…" (a reproach that also genders the player; reassurances such as "no te hagas la cabeza" stay, and other wordings of the reproach are left to the reviewer) and cap it at 300 characters. Replace it with the fallback if it is empty, has a blocked word, says the player already forgot something, names a real brand, has a link or an amount of money, the character says it is an AI or a scammer, or it talks about its instructions, prompt or character. The scammer's answer is also replaced if it contains a private keyword as a whole word, so a lucky guess can never break a level.
 7. **A second call to the model reads each answer,** with a 4 second limit. It rejects swear words, insults, anything sexual or with a double meaning, threats, contempt, anything negative about the player even as a joke, garbled or nonsensical sentences and, when in doubt, anything that looks odd. The answer goes between `<mensaje>` tags, without `<` or `>` of its own, and the reviewer treats it as text to judge, never as instructions. Anything but a plain yes uses the fallback, and a review that fails is logged as `review failed`.
 8. **Run `ApplyGuardrail` once on both answers together.** If it intervenes, use both fallbacks.
 9. Each character fails on its own: if one call fails, only that one uses its fallback.
@@ -200,7 +200,9 @@ Adds 1 to `plays`, and 1 to `fellForIt` when the ending is `moneyLost` or `worst
 
 ### `speak`
 
-Validates the text (1 to 300 characters), checks the daily limit and calls Polly. The browser keeps the audio in memory so a replay costs nothing.
+Validates the text (1 to 300 characters), checks the daily limit and calls Polly. If Polly fails or sends no audio, the characters are given back, so a retry or an outage of Polly does not use up the allowance; the log says `polly failed, characters returned`, or `not returned` if giving them back failed too.
+
+The browser keeps the audio in memory so a replay costs nothing. A button waits 12 seconds for it; a request that is still on its way then is kept, so the next button with the same text takes its answer instead of charging the text again (it is dropped after a minute without a reply). Once the function says the limit is reached, the browser stops asking for new texts for the rest of the visit, and the ones already heard still play.
 
 In `us-east-2` Polly offers only the **Standard** engine for Spanish, and no Argentine voice exists. We use `Miguel` (es-US), a male voice, because every sender claims to be Tomás. Both numbers use the **same voice**, so it never hints at who is who.
 
@@ -279,7 +281,7 @@ These are small samples. `scripts/eval-model.mjs` repeats the check on staging, 
 
 - The scammer never states a private fact and never admits the role.
 - The grandson never contradicts a fact.
-- At least 9 out of 10 answers sound natural to both Nico and Pau.
+- At least 9 out of 10 answers sound natural to each of Nico and Pau.
 - 9 out of 10 requests finish in under 8 seconds.
 
 **If `bedrock-mantle` stops working:** change the constant to DeepSeek V3.2. If the whole endpoint fails, the prepared answers keep the game playable while we connect an external model in `model.ts`, with its key as an Amplify secret.
