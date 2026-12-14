@@ -38,7 +38,7 @@ flowchart TB
 
 ```
 
-Everything is built and tested with a fake client. `speak` and Polly still need to be checked on staging (issue #17).
+Everything is built.
 
 | Service | What it does here | Why this one |
 |---|---|---|

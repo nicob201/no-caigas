@@ -62,7 +62,7 @@ Todos los personajes y las situaciones son ficticios.
 | Pregunta libre respondida por IA | Hecho | Medida en staging (ver [resultados](#resultados-medidos)). Falta confirmar en producción (`main`) |
 | Controles de la IA (palabras, revisor, guardrail, respuestas de respaldo) | Hecho | |
 | Estadística anónima "cuánta gente cayó" | Hecho | Comprobada en staging (issues #16 y #53) |
-| Escuchar los mensajes en voz alta (Amazon Polly) | Hecho en el código, con pruebas | Voz `Miguel`, la misma para los dos números. Falta comprobarlo en staging (issue #17) |
+| Escuchar los mensajes en voz alta (Amazon Polly) | Hecho | Voz `Miguel`, la misma para los dos números. Probado en staging, en un iPhone y en computadora (issue #17) |
 | Valorar la naturalidad de las respuestas (9 de 10) | Hecho | Nico y Paula valoraron 44 respuestas: cada una halló 40 naturales (91%), pero solo 36 (82%) fueron naturales para las dos. Cumple el criterio contado por persona (ver [resultados](#naturalidad-de-las-respuestas)) |
 | Medir 30 preguntas libres o más en staging y el costo real de 1.000 partidas | Pendiente | Hoy el costo es una estimación de diseño, no una medición |
 | Probar el juego con personas mayores | Pendiente | |
@@ -203,7 +203,7 @@ flowchart TB
 
 ```
 
-Todo lo del diagrama está construido y probado con un cliente simulado. Falta comprobar `speak` y Polly en staging (issue #17). La infraestructura está definida como código en [`amplify/`](amplify/), junto con el resto del proyecto.
+Todo lo del diagrama está construido. La infraestructura está definida como código en [`amplify/`](amplify/), junto con el resto del proyecto.
 
 | Servicio de AWS | Para qué lo usamos | Por qué este y no otro |
 |---|---|---|
@@ -613,7 +613,6 @@ gantt
 
 ## Pendientes y próximos pasos
 
-- [ ] Comprobar en staging la lectura de los mensajes con Amazon Polly (issue #17).
 - [ ] Medir 30 preguntas libres o más en staging y el costo real de 1.000 partidas.
 - [ ] Probar el juego con personas mayores y ajustar lo que haga falta.
 - [ ] Reducir los casos en que un filtro reemplaza una respuesta correcta (issue #46).
