@@ -8,7 +8,7 @@ A free web game, with no sign-up, that teaches older adults to recognize message
 
 The game itself is in Spanish (Rioplatense, the way people speak in Argentina), because that is who it is for. This page is the English backup of the [Spanish README](README.md).
 
-[**Play the demo**](https://main.d3kq16olu307xn.amplifyapp.com/) · Video (pending) · [Architecture](docs/architecture.md) · [Technical design](docs/technical-design.md) · [Model evaluation](docs/model-evaluation.md)
+[**Play the demo**](https://main.d3kq16olu307xn.amplifyapp.com/) · [Architecture](docs/architecture.md) · [Technical design](docs/technical-design.md) · [Model evaluation](docs/model-evaluation.md)
 
 ![Four screens of the game on a phone: home, chat with both numbers, decision and ending](docs/img/portada.jpg)
 
@@ -61,14 +61,14 @@ Last updated: 14 December 2026. The project is being built during the hackathon:
 | Part | Status | Detail |
 |---|---|---|
 | Complete game: 3 levels, 4 endings, summary | Done | Phone and computer. The full run is tested with Playwright |
-| Free question answered by AI | Done | Measured on staging (see [results](#measured-results)). Still to confirm in production (`main`) |
+| Free question answered by AI | Done | Measured on staging (see [results](#measured-results)). Checked in production (14 December) |
 | AI safeguards (words, reviewer, guardrail, fallback answers) | Done | |
 | Anonymous statistic "how many people fell for it" | Done | Checked on staging (issues #16 and #53) |
 | Listen to the messages aloud (Amazon Polly) | Done | Voice `Miguel`, the same for both numbers. Tested on staging, on an iPhone and on a computer (issue #17) |
 | Rate how natural the answers sound (9 out of 10) | Done | Nico and Paula rated 44 answers: each found 40 natural (91%), but only 36 (82%) were natural to both. It meets the criterion counted per person (see [results](#how-natural-the-answers-sound)) |
 | Measure 30 or more free questions on staging and the real cost of 1,000 games | Pending | Today the cost is a design estimate, not a measurement |
 | Test the game with older adults | Pending | |
-| Demo video (4:30 at most) | Pending | Issue #21 |
+| Demo video (4:30 at most) | Done | Delivered with the hackathon submission form (issue #21) |
 
 ## The problem
 
@@ -326,7 +326,7 @@ There is more detail, including the game state diagram and the delivery flow, in
 - **Nothing the player types is stored or logged.** Logs keep the operation, level, outcome, duration and model.
 - **Notices before playing:** before the first level the game says that the story is fictional, that an AI writes some answers and that real personal data should not be typed.
 - **Personal data is rejected** in the free question: emails, links and long numbers, plus the Bedrock Guardrails filter for phone and card numbers and patterns of Argentine ID and bank account numbers.
-- **Least privilege.** Each function can do only what it needs: call the model, use the one guardrail and the one table.
+- **Least privilege.** Each function can do only what it needs: the free question one calls the model, uses the one guardrail and writes to the counters table; the voice one uses Amazon Polly and that table; the statistic one, only the table.
 - **There are no secrets in the project.** No keys in the repository or in GitHub. Access to the model uses a short-lived token signed with the role of the Lambda. The `amplify_outputs.json` file only holds public identifiers and is still kept out of git.
 - **AI text is always shown as text.** It is never interpreted as HTML.
 - **Nobody can create accounts** through the public API.
@@ -618,7 +618,6 @@ gantt
 - [ ] Measure 30 or more free questions on staging and the real cost of 1,000 games.
 - [ ] Test the game with older adults and adjust what is needed.
 - [ ] Reduce the cases where a filter replaces a right answer (issue #46).
-- [ ] Record the demo video, 4:30 at most (issue #21).
 
 ## Team
 
