@@ -64,7 +64,7 @@ Last updated: 14 December 2026. The project is being built during the hackathon:
 | Free question answered by AI | Done | Measured on staging (see [results](#measured-results)). Still to confirm in production (`main`) |
 | AI safeguards (words, reviewer, guardrail, fallback answers) | Done | |
 | Anonymous statistic "how many people fell for it" | Done | Checked on staging (issues #16 and #53) |
-| Listen to the messages aloud (Amazon Polly) | Done in code, with tests | Voice `Miguel`, the same for both numbers. Still to check on staging (issue #17) |
+| Listen to the messages aloud (Amazon Polly) | Done | Voice `Miguel`, the same for both numbers. Tested on staging, on an iPhone and on a computer (issue #17) |
 | Rate how natural the answers sound (9 out of 10) | Done | Nico and Paula rated 44 answers: each found 40 natural (91%), but only 36 (82%) were natural to both. It meets the criterion counted per person (see [results](#how-natural-the-answers-sound)) |
 | Measure 30 or more free questions on staging and the real cost of 1,000 games | Pending | Today the cost is a design estimate, not a measurement |
 | Test the game with older adults | Pending | |
@@ -205,7 +205,7 @@ flowchart TB
 
 ```
 
-Everything in the diagram is built and tested with a fake client. `speak` and Polly still need to be checked on staging (issue #17). The infrastructure is defined as code in [`amplify/`](amplify/), next to the rest of the project.
+Everything in the diagram is built. The infrastructure is defined as code in [`amplify/`](amplify/), next to the rest of the project.
 
 | AWS service | What we use it for | Why this one |
 |---|---|---|
@@ -615,7 +615,6 @@ gantt
 
 ## Pending and next steps
 
-- [ ] Check on staging that the messages are read aloud with Amazon Polly (issue #17).
 - [ ] Measure 30 or more free questions on staging and the real cost of 1,000 games.
 - [ ] Test the game with older adults and adjust what is needed.
 - [ ] Reduce the cases where a filter replaces a right answer (issue #46).
