@@ -58,7 +58,7 @@ This lowers the risk a lot, but no check of free text can promise it is zero.
 | Grandson contradicts a private fact | 0 | 0 |
 | Requests under 8 seconds | 48 of 48 | 20 of 24 |
 | Median and slowest request | 1.3 s, 2.8 s | 2.6 s, 10.0 s |
-| Answers sound natural (9 of 10, Nico and Pau) | 40 of 44 each, 36 of 44 to both | not rated |
+| Answers sound natural (9 of 10, Nico and Pau) | 40 of 44 each, 36 of 44 to both (staging run) | not rated |
 
 DeepSeek was measured before the last changes to the filters; the character prompts were the same.
 
