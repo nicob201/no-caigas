@@ -8,7 +8,9 @@ A free web game, with no sign-up, that teaches older adults to recognize message
 
 The game itself is in Spanish (Rioplatense, the way people speak in Argentina), because that is who it is for. This page is the English backup of the [Spanish README](README.md).
 
-[**Play the demo**](https://main.d3kq16olu307xn.amplifyapp.com/) · [Architecture](docs/architecture.md) · [Technical design](docs/technical-design.md) · [Model evaluation](docs/model-evaluation.md)
+[**Play the demo**](https://main.d3kq16olu307xn.amplifyapp.com/) · [**Permanent version, no AI**](https://nicob201.github.io/no-caigas/) · [Architecture](docs/architecture.md) · [Technical design](docs/technical-design.md) · [Model evaluation](docs/model-evaluation.md)
+
+The demo uses the AI and works as long as the project's AWS account exists, until June 2027 at the latest. The permanent version does not depend on AWS: it has no free question and no statistic, and its voice is audio generated beforehand with Amazon Polly.
 
 ![Four screens of the game on a phone: home, chat with both numbers, decision and ending](docs/img/portada.jpg)
 
@@ -504,10 +506,11 @@ npm run dev         # the game at http://localhost:5173, with prepared answers
 Without the backend configuration file, the game works fully with the prepared answers. That is also how the tests run.
 
 ```bash
-npm test            # 318 unit tests (Vitest)
+npm test            # 320 unit tests (Vitest)
 npm run lint        # oxlint
 npm run typecheck   # TypeScript, frontend and backend
 npm run build       # production build
+npm run build:static   # the permanent version, without AWS (GitHub Pages publishes it)
 npx playwright install chromium   # first time only
 npm run e2e         # end-to-end journeys (Playwright)
 ```
@@ -525,6 +528,7 @@ src/
   game/        game rules: pure functions, no React or AWS
   content/     the three levels and the endings, as data
   api/         client.ts: the only file of the app that talks to AWS
+  audio/       the voice of the permanent version: one file per fixed message
   ui/          screens, styles, avatars and icons
 amplify/
   backend.ts   resources, permissions, guardrail and counters table
@@ -535,7 +539,7 @@ amplify/
     finish-level/  the anonymous statistic
     quota.ts       the usage limits
 e2e/           Playwright journeys
-scripts/       eval-model.mjs (measurements) and screenshots.mjs (pictures)
+scripts/       eval-model.mjs (measurements), screenshots.mjs (pictures) and generate-audio.mjs (voice)
 docs/          technical design, levels, model evaluation, credits
 ```
 

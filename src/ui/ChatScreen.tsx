@@ -20,7 +20,7 @@ type Props = {
   freeQuestion: FreeQuestionStatus
   freeQuestionNotice?: string
   onAsk: (questionId: string) => void
-  onAskFree: (text: string) => void
+  onAskFree?: (text: string) => void // without it, there is no free question
   onReady: () => void
   onListen?: (text: string) => Promise<string | undefined> // without it, no "Escuchar"
 }
@@ -189,12 +189,12 @@ export function ChatScreen({
 
   function sendFree(event: FormEvent) {
     event.preventDefault()
-    if (!busy) onAskFree(draft)
+    if (!busy) onAskFree?.(draft)
   }
 
   function goDecide() {
     if (busy) return
-    if (freeQuestion === 'available' && !reminded) {
+    if (onAskFree && freeQuestion === 'available' && !reminded) {
       setReminded(true)
       setReminderOpen(true)
       return
@@ -259,44 +259,45 @@ export function ChatScreen({
             ))}
           </ul>
         )}
-        {freeQuestion === 'available' ? (
-          <form className="free" noValidate onSubmit={sendFree}>
-            <h3>{t.ownQuestion}</h3>
-            <p className="hint">{t.ownQuestionHint}</p>
-            <label htmlFor={id('free')}>{t.ownQuestionLabel}</label>
-            <textarea
-              id={id('free')}
-              ref={(el) => {
-                freeInputs.current[where] = el
-              }}
-              maxLength={140}
-              rows={2}
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              aria-describedby={freeQuestionNotice ? id('notice') : undefined}
-            />
-            {freeQuestionNotice && (
-              <p className="notice-error" id={id('notice')} role="alert">
-                <Icon name="info" />
-                {freeQuestionNotice}
+        {onAskFree &&
+          (freeQuestion === 'available' ? (
+            <form className="free" noValidate onSubmit={sendFree}>
+              <h3>{t.ownQuestion}</h3>
+              <p className="hint">{t.ownQuestionHint}</p>
+              <label htmlFor={id('free')}>{t.ownQuestionLabel}</label>
+              <textarea
+                id={id('free')}
+                ref={(el) => {
+                  freeInputs.current[where] = el
+                }}
+                maxLength={140}
+                rows={2}
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                aria-describedby={freeQuestionNotice ? id('notice') : undefined}
+              />
+              {freeQuestionNotice && (
+                <p className="notice-error" id={id('notice')} role="alert">
+                  <Icon name="info" />
+                  {freeQuestionNotice}
+                </p>
+              )}
+              <div className="row">
+                <span className="counter">{t.characters(draft.length)}</span>
+                <button type="submit" className="btn btn-secondary" aria-disabled={busy || undefined}>
+                  {t.sendToBoth}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="free">
+              <h3>{t.ownQuestion}</h3>
+              <p className="state" role="status">
+                <Icon name={freeQuestion === 'waiting' ? 'clock' : 'check'} />
+                {freeQuestion === 'waiting' ? t.waitingAnswers : notices.freeQuestionUsed}
               </p>
-            )}
-            <div className="row">
-              <span className="counter">{t.characters(draft.length)}</span>
-              <button type="submit" className="btn btn-secondary" aria-disabled={busy || undefined}>
-                {t.sendToBoth}
-              </button>
             </div>
-          </form>
-        ) : (
-          <div className="free">
-            <h3>{t.ownQuestion}</h3>
-            <p className="state" role="status">
-              <Icon name={freeQuestion === 'waiting' ? 'clock' : 'check'} />
-              {freeQuestion === 'waiting' ? t.waitingAnswers : notices.freeQuestionUsed}
-            </p>
-          </div>
-        )}
+          ))}
         <button
           type="button"
           className="btn btn-primary btn-wide"
@@ -447,27 +448,29 @@ export function ChatScreen({
         {questionsOpen && <div className="panel">{panel('dialog')}</div>}
       </dialog>
 
-      <dialog ref={reminderDialog} aria-labelledby={`${uid}-reminder`} onClose={() => setReminderOpen(false)}>
-        <div className="stack">
-          <h2 id={`${uid}-reminder`}>{t.reminderTitle}</h2>
-          <p className="text-large">{t.reminderText}</p>
-          <div className="actions">
-            <button type="button" className="btn btn-primary" onClick={askOwnQuestion}>
-              {t.reminderAsk}
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => {
-                setReminderOpen(false)
-                onReady()
-              }}
-            >
-              {t.reminderDecide}
-            </button>
+      {onAskFree && (
+        <dialog ref={reminderDialog} aria-labelledby={`${uid}-reminder`} onClose={() => setReminderOpen(false)}>
+          <div className="stack">
+            <h2 id={`${uid}-reminder`}>{t.reminderTitle}</h2>
+            <p className="text-large">{t.reminderText}</p>
+            <div className="actions">
+              <button type="button" className="btn btn-primary" onClick={askOwnQuestion}>
+                {t.reminderAsk}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  setReminderOpen(false)
+                  onReady()
+                }}
+              >
+                {t.reminderDecide}
+              </button>
+            </div>
           </div>
-        </div>
-      </dialog>
+        </dialog>
+      )}
     </main>
   )
 }
