@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { askBoth, finishLevel, speak } from './api/client'
+import { savedAudio } from './audio/saved'
 import { Game } from './Game'
 import { Preview } from './ui/Preview'
 
@@ -16,7 +17,7 @@ export default function App() {
   }, [])
 
   // The preview shows screens with the free question, so the permanent version has none.
-  if (isStatic) return <Game />
+  if (isStatic) return <Game onListen={savedAudio} />
 
   return hash ? <Preview hash={hash} /> : <Game ask={askBoth} finish={finishLevel} onListen={speak} />
 }

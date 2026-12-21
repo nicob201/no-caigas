@@ -91,3 +91,19 @@ test('keeps the focus in the panel after the third question', async ({ page }, t
 
   await expect(questions.getByRole('heading', { name: 'Preguntales a los dos' })).toBeFocused()
 })
+
+test('plays the saved voice', async ({ page }) => {
+  // The button says "Detener" before the browser has played anything, so wait for the audio itself.
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      this.addEventListener('playing', () => (document.body.dataset.playing = this.currentSrc))
+      return play.call(this)
+    }
+  })
+  await openChat(page)
+
+  await page.getByRole('region', { name: 'Conversación con el Número A' }).getByRole('button', { name: 'Escuchar' }).first().click()
+
+  await expect(page.locator('body')).toHaveAttribute('data-playing', /\/no-caigas\/assets\/.+\.mp3$|^data:audio\//)
+})
