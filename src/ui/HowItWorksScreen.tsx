@@ -5,7 +5,7 @@ import { useTitleFocus } from './useTitleFocus'
 import './fit.css'
 import './HowItWorksScreen.css'
 
-export function HowItWorksScreen({ onContinue }: { onContinue: () => void }) {
+export function HowItWorksScreen({ withFreeQuestion, onContinue }: { withFreeQuestion: boolean; onContinue: () => void }) {
   const titleRef = useTitleFocus()
   const { settling } = useSettling(true)
 
@@ -16,7 +16,7 @@ export function HowItWorksScreen({ onContinue }: { onContinue: () => void }) {
           {t.title}
         </h1>
         <ol className="how-list">
-          {t.steps.map((step) => (
+          {t.steps(withFreeQuestion).map((step) => (
             <li key={step}>{step}</li>
           ))}
         </ol>
@@ -26,7 +26,7 @@ export function HowItWorksScreen({ onContinue }: { onContinue: () => void }) {
         </p>
         <div className="story-notice" role="note">
           <Icon name="info" />
-          <p>{notices.beforeFirstLevel}</p>
+          <p>{withFreeQuestion ? notices.beforeFirstLevel : notices.fictionalStory}</p>
         </div>
       </div>
       <button type="button" className="btn btn-primary btn-large" onClick={onContinue}>

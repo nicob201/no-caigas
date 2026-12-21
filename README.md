@@ -6,7 +6,9 @@
 
 Un videojuego web, gratuito y sin registro, que enseña a personas mayores a reconocer estafas por mensaje **practicando** en lugar de leyendo consejos. Hecho para el Hackathon AWS desde Cero (Código Facilito × AWS), Reto 4: Videojuegos.
 
-[**Jugar la demo**](https://main.d3kq16olu307xn.amplifyapp.com/) · [Arquitectura](docs/architecture.md) · [Diseño técnico](docs/technical-design.md) · [Medición del modelo](docs/model-evaluation.md)
+[**Jugar la demo**](https://main.d3kq16olu307xn.amplifyapp.com/) · [**Versión permanente, sin IA**](https://nicob201.github.io/no-caigas/) · [Arquitectura](docs/architecture.md) · [Diseño técnico](docs/technical-design.md) · [Medición del modelo](docs/model-evaluation.md)
+
+La demo usa la IA y funciona mientras exista la cuenta de AWS del proyecto, como máximo hasta junio de 2027. La versión permanente no depende de AWS: no tiene la pregunta libre ni la estadística, y la voz son audios generados antes con Amazon Polly.
 
 ![Cuatro pantallas del juego en un celular: inicio, chat con los dos números, decisión y final](docs/img/portada.jpg)
 
@@ -502,10 +504,11 @@ npm run dev         # el juego en http://localhost:5173, con respuestas preparad
 Sin el archivo de configuración del backend, el juego funciona completo con las respuestas preparadas. Esa es también la forma en que corren las pruebas.
 
 ```bash
-npm test            # 318 pruebas unitarias (Vitest)
+npm test            # 320 pruebas unitarias (Vitest)
 npm run lint        # oxlint
 npm run typecheck   # TypeScript, frontend y backend
 npm run build       # compilación de producción
+npm run build:static   # la versión permanente, sin AWS (la publica GitHub Pages)
 npx playwright install chromium   # solo la primera vez
 npm run e2e         # recorridos de punta a punta (Playwright)
 ```
@@ -523,6 +526,7 @@ src/
   game/        reglas del juego: funciones puras, sin React ni AWS
   content/     los tres niveles y los finales, como datos
   api/         client.ts: el único archivo de la app que habla con AWS
+  audio/       la voz de la versión permanente: un audio por mensaje fijo
   ui/          pantallas, estilos, avatares e íconos
 amplify/
   backend.ts   recursos, permisos, guardrail y tabla de contadores
@@ -533,7 +537,7 @@ amplify/
     finish-level/  la estadística anónima
     quota.ts       los límites de uso
 e2e/           recorridos de Playwright
-scripts/       eval-model.mjs (mediciones) y screenshots.mjs (capturas)
+scripts/       eval-model.mjs (mediciones), screenshots.mjs (capturas) y generate-audio.mjs (voz)
 docs/          diseño técnico, niveles, medición del modelo, créditos
 ```
 

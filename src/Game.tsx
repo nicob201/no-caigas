@@ -27,7 +27,7 @@ const other = (id: ContactId): ContactId => (id === 'A' ? 'B' : 'A')
 type Props = {
   start?: () => GameState // where the game begins; the screen preview begins on any screen
   notice?: string // what the free question shows when the game begins
-  ask: (level: Level, question: string) => Promise<AskResult> // never rejects
+  ask?: (level: Level, question: string) => Promise<AskResult> // never rejects; without it, there is no free question
   onListen?: (text: string) => Promise<string | undefined> // without it, the messages have no "Escuchar"
   finish?: (levelId: LevelId, ending: Ending) => Promise<number | undefined> // never rejects; the figure of the ending, if there is one
   fellForItPercent?: number // a fixed figure for the screen preview; the one from `finish` wins. Without any, the ending has no statistic
@@ -47,7 +47,7 @@ export function Game({ start = createInitialState, notice: firstNotice, ask, onL
   const retry = () => startLevel(state.levelIndex)
   const next = () => (state.levelIndex + 1 < levels.length ? startLevel(state.levelIndex + 1) : dispatch({ type: 'showSummary' }))
 
-  function askFree(text: string) {
+  function askFree(ask: NonNullable<Props['ask']>, text: string) {
     const check = validateQuestion(text)
     setNotice(check.ok ? undefined : notices.questionRejected)
     if (!check.ok) return
@@ -76,7 +76,7 @@ export function Game({ start = createInitialState, notice: firstNotice, ask, onL
   if (state.phase === 'home')
     return <HomeScreen player={state.player} onStart={(player) => dispatch({ type: 'start', player })} />
 
-  if (state.phase === 'howItWorks') return <HowItWorksScreen onContinue={() => startLevel(0)} />
+  if (state.phase === 'howItWorks') return <HowItWorksScreen withFreeQuestion={!!ask} onContinue={() => startLevel(0)} />
 
   if (state.phase === 'intro')
     return (
@@ -145,7 +145,7 @@ export function Game({ start = createInitialState, notice: firstNotice, ask, onL
       freeQuestion={state.freeQuestion}
       freeQuestionNotice={notice}
       onAsk={(questionId) => dispatch({ type: 'askQuestion', questionId })}
-      onAskFree={askFree}
+      onAskFree={ask && ((text) => askFree(ask, text))}
       onReady={() => dispatch({ type: 'readyToDecide' })}
       onListen={onListen}
     />

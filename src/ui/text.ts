@@ -7,6 +7,8 @@ export const notices = {
     'Esta historia es ficticia. Algunas respuestas las escribe una inteligencia artificial. No escribas datos personales reales.',
   questionRejected: 'Esa pregunta no se puede enviar. Probá con otra, sin datos personales, teléfonos ni enlaces.',
   freeQuestionUsed: 'Ya usaste tu pregunta libre en este nivel.',
+  // Instead of beforeFirstLevel where there is no free question: nothing to type and no AI to warn about.
+  fictionalStory: 'Esta historia es ficticia.',
 }
 
 // The rest are the proposals in section 3 of docs/design-plan.md. Nico decides the final wording here.
@@ -104,9 +106,9 @@ export const homeText = {
 
 export const howItWorksText = {
   title: 'Cómo se juega',
-  steps: [
+  steps: (withFreeQuestion: boolean) => [
     'Te escriben dos números. Los dos dicen ser Tomás.',
-    'Elegí 3 preguntas y escribí una tuya. Les llegan a los dos, así podés comparar.',
+    `Elegí 3 preguntas${withFreeQuestion ? ' y escribí una tuya' : ''}. Les llegan a los dos, así podés comparar.`,
     'Decidí a quién ayudar y a quién bloquear.',
   ],
   noClock: 'No hay reloj. Tomate el tiempo que necesites.',
