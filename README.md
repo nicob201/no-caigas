@@ -6,9 +6,9 @@
 
 Un videojuego web, gratuito y sin registro, que enseña a personas mayores a reconocer estafas por mensaje **practicando** en lugar de leyendo consejos. Hecho para el Hackathon AWS desde Cero (Código Facilito × AWS), Reto 4: Videojuegos.
 
-[**Jugar la demo**](https://main.d3kq16olu307xn.amplifyapp.com/) · [**Versión permanente, sin IA**](https://nicob201.github.io/no-caigas/) · [Arquitectura](docs/architecture.md) · [Diseño técnico](docs/technical-design.md) · [Medición del modelo](docs/model-evaluation.md)
+[**Jugar**](https://nicob201.github.io/no-caigas/) · [Versión con IA, hasta junio de 2027](https://main.d3kq16olu307xn.amplifyapp.com/) · [Arquitectura](docs/architecture.md) · [Diseño técnico](docs/technical-design.md) · [Medición del modelo](docs/model-evaluation.md)
 
-La demo usa la IA y funciona mientras exista la cuenta de AWS del proyecto, como máximo hasta junio de 2027. La versión permanente no depende de AWS: no tiene la pregunta libre ni la estadística, y la voz son audios generados antes con Amazon Polly.
+El primer link es la versión permanente, que no depende de AWS: no tiene la pregunta libre ni la estadística, y la voz son audios generados antes con Amazon Polly. La versión con IA es la que se entregó en el hackathon y la que describe este documento. Funciona mientras exista la cuenta de AWS del proyecto, como máximo hasta junio de 2027.
 
 ![Cuatro pantallas del juego en un celular: inicio, chat con los dos números, decisión y final](docs/img/portada.jpg)
 
@@ -460,7 +460,7 @@ Esto es lo que dice AWS y lo que verificamos en la cuenta.
 
 **Qué significa para el proyecto** (según lo que se comprobó en la cuenta el 14 de diciembre de 2026: plan gratuito, con 177,81 USD de crédito restante hasta junio de 2027):
 
-- Mientras la cuenta siga en el plan gratuito, **no puede haber cargos**. El riesgo es el contrario: cuando se acabe el crédito o pasen los seis meses, la demo deja de funcionar.
+- Mientras la cuenta siga en el plan gratuito, **no puede haber cargos**. El riesgo es el contrario: cuando se acabe el crédito o pasen los seis meses, la versión con IA deja de funcionar. La permanente sigue.
 - No hay credenciales de AWS en el repositorio, así que la licencia abierta no le da acceso a nadie a la cuenta. Quien quiera correr el backend lo despliega en **su propia** cuenta.
 - Los límites de uso de arriba acotan el gasto de IA en el peor caso a unos 95 USD por entorno, dentro del crédito.
 
