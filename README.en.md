@@ -8,9 +8,9 @@ A free web game, with no sign-up, that teaches older adults to recognize message
 
 The game itself is in Spanish (Rioplatense, the way people speak in Argentina), because that is who it is for. This page is the English backup of the [Spanish README](README.md).
 
-[**Play the demo**](https://main.d3kq16olu307xn.amplifyapp.com/) · [**Permanent version, no AI**](https://nicob201.github.io/no-caigas/) · [Architecture](docs/architecture.md) · [Technical design](docs/technical-design.md) · [Model evaluation](docs/model-evaluation.md)
+[**Play**](https://nicob201.github.io/no-caigas/) · [Version with AI, until June 2027](https://main.d3kq16olu307xn.amplifyapp.com/) · [Architecture](docs/architecture.md) · [Technical design](docs/technical-design.md) · [Model evaluation](docs/model-evaluation.md)
 
-The demo uses the AI and works as long as the project's AWS account exists, until June 2027 at the latest. The permanent version does not depend on AWS: it has no free question and no statistic, and its voice is audio generated beforehand with Amazon Polly.
+The first link is the permanent version, which does not depend on AWS: it has no free question and no statistic, and its voice is audio generated beforehand with Amazon Polly. The version with AI is the one submitted to the hackathon and the one this document describes. It works as long as the project's AWS account exists, until June 2027 at the latest.
 
 ![Four screens of the game on a phone: home, chat with both numbers, decision and ending](docs/img/portada.jpg)
 
@@ -462,7 +462,7 @@ This is what AWS says and what we checked on the account.
 
 **What this means for the project** (according to what was checked on the account on 14 December 2026: free plan, with 177.81 USD of credit left until June 2027):
 
-- While the account stays on the free plan, **there cannot be charges**. The risk is the opposite: when the credit runs out or six months pass, the demo stops working.
+- While the account stays on the free plan, **there cannot be charges**. The risk is the opposite: when the credit runs out or six months pass, the version with AI stops working. The permanent one stays.
 - There are no AWS credentials in the repository, so the open license gives nobody access to the account. Anyone who wants to run the backend deploys it in **their own** account.
 - The usage limits above cap the AI spending in the worst case at about 95 USD per environment, within the credit.
 
