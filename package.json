@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:static": "tsc -b && vite build --mode static --base=/no-caigas/",
     "lint": "oxlint",
     "preview": "vite preview",
     "typecheck": "tsc -b && tsc --noEmit -p amplify",
